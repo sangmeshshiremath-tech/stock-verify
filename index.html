@@ -718,6 +718,32 @@ body[data-tab=wt] .fchip.addx{display:none}
 #namebox input:focus{border-color:var(--accent)}
 #namebox .nbe{min-height:18px;color:#C62828;font-size:13.5px;font-weight:500}
 #namebox button{height:52px;border:0;border-radius:18px;background:var(--accent);color:var(--surface);font-size:16px;font-weight:500}
+
+/* ---------- v5.2 summary dashboard ---------- */
+.phero{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:18px;padding:18px 18px;border-radius:28px;background:linear-gradient(135deg,var(--bar1),var(--bar2));color:#fff;box-shadow:var(--e2);margin-bottom:4px}
+.ring{position:relative;width:92px;height:92px;flex:none}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.rtr{stroke:rgba(255,255,255,.22)}
+.rpr{stroke:#FFC83A;transition:stroke-dashoffset 1s var(--ease)}
+.ring>b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-size:26px;font-weight:500}
+.ring>b small{font-size:13px;margin-left:1px;opacity:.85}
+.htx{min-width:0;display:grid;gap:3px}
+.htx span{font-size:12px;letter-spacing:.09em;text-transform:uppercase;opacity:.8}
+.htx strong{font-family:var(--f-head);font-size:19px;font-weight:500;line-height:1.25}
+.htx small{font-size:13px;opacity:.88}
+.tsec h4{margin:18px 6px 8px;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.tiles.g2{grid-template-columns:1fr 1fr;gap:10px}
+.tiles.g2 .tile:last-child:nth-child(odd){grid-column:1/-1}
+.tiles.g3{grid-template-columns:repeat(3,1fr);gap:8px}
+.g3 .tile{padding:12px 10px;border-radius:18px}
+.g3 .tile b{font-size:28px}
+.g3 .tile span{font-size:12.5px}
+.g3 .tile small{font-size:11px}
+.sum.anim .phero{animation:tin .5s var(--ease) both}
+.sum.anim .tile{animation:tin .5s var(--ease) both;animation-delay:calc(var(--i,0)*45ms + 120ms)}
+@keyframes tin{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sum.anim .tile,.sum.anim .phero{animation:none}.rpr{transition:none}}
 </style>
 
 <div class="wrap"><div class="col">
@@ -764,7 +790,7 @@ body[data-tab=wt] .fchip.addx{display:none}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">by</span><span class="nm">Sangmesh Hiremath</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">v5.1 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">by</span><span class="nm">Sangmesh Hiremath</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">v5.2 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -787,7 +813,7 @@ body[data-tab=wt] .fchip.addx{display:none}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 5.1</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 5.2</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -804,7 +830,8 @@ body[data-tab=wt] .fchip.addx{display:none}
 (function(){
 'use strict';
 var KEY='lrchk.v1';
-var S={idate:'',ia:'Sangmesh Hiremath',hobr:'',bid:null,bname:'',confirmDel:null,rate:'',rateU:'tonne',kgf:8,fileName:'',sample:false,items:[],excess:[],dups:0,q:'',filter:'all',tab:'check',open:null,last:null,confirmNew:false,confirmBulk:false,numeric:true,mapperRows:null};
+var sumAnim=false;
+var S={idate:'',ia:'',hobr:'',bid:null,bname:'',confirmDel:null,rate:'',rateU:'tonne',kgf:8,fileName:'',sample:false,items:[],excess:[],dups:0,q:'',filter:'all',tab:'check',open:null,last:null,confirmNew:false,confirmBulk:false,numeric:true,mapperRows:null};
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var norm=function(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')};
@@ -835,7 +862,7 @@ function carryOver(name,items){
     return {excess:d.excess||[]};
   }catch(e){return null}
 }
-function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=d.ia||'Sangmesh Hiremath';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=d.filter||'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});return true}catch(e){return false}}
+function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=d.filter||'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});return true}catch(e){return false}}
 function wipe(){backupPrev();try{localStorage.removeItem(KEY)}catch(e){}}
 
 /* ---------- status helpers ---------- */
@@ -1123,7 +1150,7 @@ function refresh(){
   Array.prototype.forEach.call(tabs,function(b){var on=b.getAttribute('data-tab')===S.tab;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   $('#q').placeholder=S.tab==='sum'?'Search LR number':'Type LR number';
   $('#pane-check').hidden=S.tab==='sum';
-  $('#pane-sum').hidden=S.tab!=='sum';
+  var wasH=$('#pane-sum').hidden;$('#pane-sum').hidden=S.tab!=='sum';if(S.tab==='sum'&&wasH)sumAnim=true;
   document.body.setAttribute('data-tab',S.tab);
   $('#qclear').hidden=!S.q;
   if(S.tab==='sum')renderSummary();else{renderFilters(c);renderResults()}
@@ -1557,7 +1584,7 @@ function brOpen(id){
   else brSync();
   var s=b.snap;
   S.fileName=s.fileName||'Stock sheet';S.sample=!!s.sample;S.items=s.items;S.excess=s.excess||[];S.dups=s.dups||0;S.kgf=s.kgf||8;S.rate=s.rate||'';S.rateU=s.rateU||'tonne';
-  S.idate=s.idate||'';S.ia=s.ia||'Sangmesh Hiremath';S.hobr=s.hobr||'';
+  S.idate=s.idate||'';S.ia=(s.ia&&s.ia!=='Sangmesh Hiremath')?s.ia:'';S.hobr=s.hobr||'';
   S.bid=b.id;S.bname=b.name;S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;S.xform=null;
   S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});
   save();setup();show('work');refresh();toast('Opened: '+b.name);
@@ -1688,7 +1715,7 @@ function brStatement(id,kind){
   if(id){b=brList().filter(function(x){return x.id===id})[0];if(!b||!b.snap){toast('Branch not found');return}}
   var keep={idate:S.idate,ia:S.ia,hobr:S.hobr,items:S.items,excess:S.excess,kgf:S.kgf,rate:S.rate,rateU:S.rateU,fileName:S.fileName,sample:S.sample,dups:S.dups,bname:S.bname};
   try{
-    if(b){var s=b.snap;S.items=s.items||[];S.excess=s.excess||[];S.kgf=s.kgf||8;S.rate=s.rate||'';S.rateU=s.rateU||'tonne';S.fileName=s.fileName||'';S.sample=!!s.sample;S.dups=s.dups||0;S.bname=b.name;S.idate=s.idate||isoDate(b.savedAt);S.ia=s.ia||'Sangmesh Hiremath';S.hobr=s.hobr||''}
+    if(b){var s=b.snap;S.items=s.items||[];S.excess=s.excess||[];S.kgf=s.kgf||8;S.rate=s.rate||'';S.rateU=s.rateU||'tonne';S.fileName=s.fileName||'';S.sample=!!s.sample;S.dups=s.dups||0;S.bname=b.name;S.idate=s.idate||isoDate(b.savedAt);S.ia=(s.ia&&s.ia!=='Sangmesh Hiremath')?s.ia:'';S.hobr=s.hobr||''}
     if(!S.items.length){toast('Nothing to export');return}
     if(kind==='ho')hoReport();else fullExport(b?b.savedAt:Date.now());
   }catch(e){toast('Could not build the statement')}
@@ -1738,7 +1765,7 @@ function dmy(iso){var p=String(iso||'').split('-');return p.length===3?p[2]+'.'+
 function hoBranch(){return String(S.hobr||S.bname||'').trim()}
 function hoHead(){return ['S N','LR No','Art','Branch & Inspection Date','Total LR No as per Stock','Total Articles as per Stock','Default / BKG Branch','Actual Weight','Charged Weight','Physical Weight','CFT Weight','Diff (Kg)','Card Rate','Diff Freight','Double Freight','Loss Recovery','Total Loss Recovery','Concern Staff / Agent','Name of IA']}
 function hoAoa(){
-  var br=hoBranch(),lbl=(br?br+' - ':'')+dmy(S.idate||isoToday()),tl=S.items.length,ta=sumNoa(S.items),ia=String(S.ia||'Sangmesh Hiremath').trim();
+  var br=hoBranch(),lbl=(br?br+' - ':'')+dmy(S.idate||isoToday()),tl=S.items.length,ta=sumNoa(S.items),ia=String(S.ia||TMN||'').trim();
   var out=[hoHead()];
   wtItems().forEach(function(i,k,arr){
     var last=k===arr.length-1;
@@ -1809,7 +1836,7 @@ function hoReport(){
 }
 function hoSection(){
   var n=wtItems().length;if(!n)return '';
-  return '<section class="grp st-info"><header><h3>HO weight report</h3><span>'+n+' weighed LRs, in the HO underweight format</span></header><div class="labbox"><label>Branch name<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label><div class="two"><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><label>Name of IA<input id="hoia" class="hoia" type="text" autocomplete="off" value="'+esc(S.ia||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel)</button><p class="hint2">Fills S N, LR No, Art, branch and date, stock totals (on the last LR row only), booking branch, actual, charged and physical weight, Diff (physical minus charged) and Name of IA.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>HO weight report</h3><span>'+n+' weighed LRs, in the HO underweight format</span></header><div class="labbox"><label>Branch name<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label><div class="two"><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><label>Name of IA<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel)</button><p class="hint2">Fills S N, LR No, Art, branch and date, stock totals (on the last LR row only), booking branch, actual, charged and physical weight, Diff (physical minus charged) and Name of IA.</p></div></section>';
 }
 function weightDash(){
   var w=wtItems();if(!w.length)return '';
@@ -1947,25 +1974,35 @@ function tilePanel(){
 }
 function renderSummary(){
   if(S.q.trim()){$('#pane-sum').innerHTML=sumSearchHtml(S.q.trim());return}
-  var c=counts(),g=groups(),h='<div class="sum">';
+  var c=counts(),g=groups(),h='';
   var ws=wtStats(),acctL=S.items.filter(function(i){return i.md==='A'}),acctN=acctL.length,acctDone=acctL.filter(cftDims).length;
   function tb(k,cls,lab,val,small){return '<button type="button" class="tile '+cls+' tilebtn'+(S.tileOpen===k?' on':'')+'" data-act="tile" data-k="'+k+'"><span>'+lab+'</span><b>'+val+'</b><small>'+small+'</small></button>'}
-  h+='<div class="tiles">'+
-    tb('total','','Total LRs',c.total,c.noa+' articles')+
-    tb('ok','st-ok','All found',c.ok,sumNoa(g.ok)+' articles')+
-    tb('warn','st-warn','Short',c.warn,g.warn.reduce(function(s,i){return s+i.noa-i.found},0)+' articles missing')+
-    tb('bad','st-bad','Not found',c.bad,sumNoa(g.bad)+' articles')+
-    tb('idle','','Not checked',c.idle,sumNoa(g.idle)+' articles')+
-    tb('cr','st-cr','CR stock',c.cr,sumNoa(g.cr)+' articles delivered')+
-    tb('wt','st-info','Weights taken',ws.n,'of '+c.total+' LRs')+
-    (remCount()?tb('rem','st-note','Remarks',remCount(),'LRs with a remark'):'')+
-    (ws.n?tb('lift','st-info','Lifted on scale',liftedTotal().toFixed(1),'kg · '+tonStr(liftedTotal())):'')+
-    (ws.n?tb('loss','st-loss','Weight loss',ws.loss,ws.kg.toFixed(2)+' kg over charged'):'')+
-    (acctN?tb('acct','st-acct','A · Account party',acctN,'CFT done '+acctDone+' · pending '+(acctN-acctDone)):'')+
-    tb('excess','st-info','Excess',exList('excess').length,exQty('excess')+' articles')+
-    tb('crr','st-info','CR raised',exList('cr').length,exQty('cr')+' articles')+
-    tb('ho','st-info','HO line stock',exList('ho').length,exQty('ho')+' articles')+
-    '</div>';
+  var ti=0,done=c.total-c.idle,pct=c.total?Math.round(done*100/c.total):0,CIRC=201.06;
+  function tb2(k,cls,lab,val,small){return tb(k,cls,lab,val,small).replace('<button type="button" class="tile','<button style="--i:'+(ti++)+'" type="button" class="tile')}
+  var anim=sumAnim;sumAnim=false;
+  h='<div class="sum'+(anim?' anim':'')+'">'+
+    '<div class="phero"><div class="ring"><svg viewBox="0 0 80 80" width="92" height="92"><circle class="rtr" cx="40" cy="40" r="32"/><circle class="rpr" cx="40" cy="40" r="32" style="stroke-dasharray:'+CIRC+';stroke-dashoffset:'+(anim?CIRC:CIRC*(1-pct/100))+'" data-to="'+(CIRC*(1-pct/100))+'"/></svg><b>'+pct+'<small>%</small></b></div>'+
+    '<div class="htx"><span>Audit progress</span><strong>'+done+' of '+c.total+' LRs checked</strong><small>'+c.found+' of '+c.noa+' articles found</small></div></div>'+
+    '<div class="tsec"><h4>Stock check</h4><div class="tiles g2">'+
+    tb2('total','','Total LRs',c.total,c.noa+' articles')+
+    tb2('ok','st-ok','All found',c.ok,sumNoa(g.ok)+' articles')+
+    tb2('warn','st-warn','Short',c.warn,g.warn.reduce(function(s,i){return s+i.noa-i.found},0)+' articles missing')+
+    tb2('bad','st-bad','Not found',c.bad,sumNoa(g.bad)+' articles')+
+    tb2('idle','','Not checked',c.idle,sumNoa(g.idle)+' articles')+
+    tb2('cr','st-cr','CR stock',c.cr,sumNoa(g.cr)+' articles delivered')+
+    (remCount()?tb2('rem','st-note','Remarks',remCount(),'LRs with a remark'):'')+
+    '</div></div>'+
+    '<div class="tsec"><h4>Weight</h4><div class="tiles g2">'+
+    tb2('wt','st-info','Weights taken',ws.n,'of '+c.total+' LRs')+
+    (ws.n?tb2('lift','st-info','Lifted on scale',liftedTotal().toFixed(1),'kg \u00b7 '+tonStr(liftedTotal())):'')+
+    (ws.n?tb2('loss','st-loss','Weight loss',ws.loss,ws.kg.toFixed(2)+' kg over charged'):'')+
+    '</div></div>'+
+    (acctN?'<div class="tsec"><h4>Account party</h4><div class="tiles g2">'+tb2('acct','st-acct','A \u00b7 Account party',acctN,'CFT done '+acctDone+' \u00b7 pending '+(acctN-acctDone))+'</div></div>':'')+
+    '<div class="tsec"><h4>Extra stock</h4><div class="tiles g3">'+
+    tb2('excess','st-info','Excess',exList('excess').length,exQty('excess')+' articles')+
+    tb2('crr','st-info','CR raised',exList('cr').length,exQty('cr')+' articles')+
+    tb2('ho','st-info','HO line',exList('ho').length,exQty('ho')+' articles')+
+    '</div></div>';
   h+=tilePanel();
   h+='<p class="arts">Articles on sheet <b>'+c.noa+'</b> · found <b>'+c.found+'</b> · missing <b>'+(c.noa-c.found)+'</b></p>';
   h+=weightDash();
@@ -1999,6 +2036,13 @@ function renderSummary(){
   h+='<details class="grp st-ok"><summary>Green · All found<span>'+g.ok.length+' LRs · '+sumNoa(g.ok)+' articles</span></summary>'+(g.ok.length?table(g.ok,'ok'):'<p class="none">Nothing fully found yet.</p>')+'</details>';
   h+='</div>';
   $('#pane-sum').innerHTML=h;
+  if(anim)runSumAnim();
+}
+function runSumAnim(){
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    var r=document.querySelector('.rpr');if(r)r.style.strokeDashoffset=r.getAttribute('data-to');
+    document.querySelectorAll('.tile b').forEach(function(b){var t=b.textContent.trim();if(!/^\d+$/.test(t)||+t<2)return;var n=+t,t0=null;function step(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/600);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);else b.textContent=n}b.textContent='0';requestAnimationFrame(step)});
+  })});
 }
 function summaryText(){
   var c=counts(),g=groups(),L=[];
@@ -2333,7 +2377,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=51;
+  var APPV=52;
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
