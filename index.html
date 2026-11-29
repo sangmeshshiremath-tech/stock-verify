@@ -744,6 +744,13 @@ body[data-tab=wt] .fchip.addx{display:none}
 .sum.anim .tile{animation:tin .5s var(--ease) both;animation-delay:calc(var(--i,0)*45ms + 120ms)}
 @keyframes tin{from{opacity:0;transform:translateY(18px) scale(.95)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.sum.anim .tile,.sum.anim .phero{animation:none}.rpr{transition:none}}
+
+/* v5.3: bottom navigation removed; the top Stock / Weight / Summary buttons are the only navigation */
+#botnav,.botnav{display:none!important}
+.wrap{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}
+body.kb .wrap{padding-bottom:40vh!important}
+.fab{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+html{scroll-padding-bottom:30px}
 </style>
 
 <div class="wrap"><div class="col">
@@ -790,7 +797,7 @@ body[data-tab=wt] .fchip.addx{display:none}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">by</span><span class="nm">Sangmesh Hiremath</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">v5.2 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">by</span><span class="nm">Sangmesh Hiremath</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">v5.3 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -813,7 +820,7 @@ body[data-tab=wt] .fchip.addx{display:none}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 5.2</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 5.3</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -2377,7 +2384,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=52;
+  var APPV=53;
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
