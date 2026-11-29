@@ -753,6 +753,7 @@ body.kb .wrap{padding-bottom:40vh!important}
 html{scroll-padding-bottom:30px}
 
 /* v5.4: search gets its own full-width row, tab buttons sit in a row below, so a long LR is fully visible */
+.fab{display:none!important}
 #qrow{flex-wrap:wrap;row-gap:8px}
 #qrow .qbox{flex:1 1 100%}
 #qrow .dashgrp{flex:1 1 100%;gap:8px}
@@ -809,7 +810,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">by</span><span class="nm">Sangmesh Hiremath</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">v5.4 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">by</span><span class="nm">Sangmesh Hiremath</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V1 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -832,7 +833,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 5.4</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 1</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -2397,7 +2398,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=54;
+  var APPV=56; /* internal build number; shown as V1 (57 -> V1.1, 66 -> V2) */
+  function vlabel(n){var v=(n-56)/10+1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
@@ -2409,7 +2411,7 @@ else{show('upload');updRestore()}
     if(location.protocol.indexOf('http')===0&&!/claudeusercontent|claude\.ai/.test(location.host)){
       fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
         var m=t.match(/var APPV=(\d+)/);
-        if(m&&+m[1]>APPV&&vb){vb.textContent='New version '+(m[1]/10).toFixed(1)+' ready · tap to update';vb.classList.add('new')}
+        if(m&&+m[1]>APPV&&vb){vb.textContent='New version '+vlabel(+m[1])+' ready · tap to update';vb.classList.add('new')}
       }).catch(function(){});
     }
   }catch(e){}
