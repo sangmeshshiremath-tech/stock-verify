@@ -764,7 +764,7 @@ body[data-tab=wt] .fchip.addx{display:none}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">by</span><span class="nm">Sangmesh Hiremath</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">v5.0 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">by</span><span class="nm">Sangmesh Hiremath</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">v5.1 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -787,7 +787,7 @@ body[data-tab=wt] .fchip.addx{display:none}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 5.0</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 5.1</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -988,18 +988,54 @@ function setup(){
 function show(v){$('#upload').hidden=v!=='upload';$('#work').hidden=v!=='work';$('#botnav').hidden=v!=='work';if(v==='upload')renderBrHome();window.scrollTo(0,0)}
 
 var SAMPLE=[
-[1,'1114043370',2,'AUTO PARTS','BTD','65.00/90',1],[2,'1081145810',1,'CLOTH','BLYA','26.60/35',3],[3,'9030929370',2,'CLOTH','SBCRTD','8.00/16',2],
-[4,'9029103231',1,'HOME APPLIANCE','SBCWFR','35.00/113',1],[5,'1095388921',2,'BEARINGS','MRICTY','50.50/60',4],[6,'1109552492',1,'MOTOR PARTS','DLIMPDO','9.00/40',42],
-[7,'1107993532',1,'CLOTH','MMBSVE','10.00/50',1],[8,'1111484472',4,'MOTOR PARTS','DLINCR','1.00/40',51],[9,'1114659672',1,'AUTO PARTS','DLIMPDO','28.00/70',4],
-[10,'9030415023',2,'COSMATIC ITEMS','SBCCP','19.00/20',2],[11,'1103690304',1,'DETERGENTS','SBCRNB','15.00/20',7],[12,'1115641204',1,'CLOTH','MMBKN','17.00/50',1],
-[13,'1110482764',2,'FOOD ITEMS','PULCLTPT','27.70/50',18],[14,'1112454794',2,'CLOTH','SBCSDB','35.00/55',1],[15,'9025849884',22,'PLASTIC ITEMS','HSR','923.00/930',4],
-[16,'9030260025',1,'COSMATIC ITEMS','SBCKMD','10.00/20',1],[17,'904366965',1,'FOOT WEAR GOODS','KNPIA','48.00/50',1],[18,'1085519065',2,'MACHINERY ITEMS','MKD','43.70/50',2],
-[19,'1114745056',1,'CLOTH','SRTSLA','71.00/75',34],[20,'904366967',8,'FOOT WEAR GOODS','KNPIA','115.00/115',1],[21,'1107687857',1,'AGRO CHEMICALS','HSN','15.00/20',1],
-[22,'1090978267',1,'HARDWARE','CMEKTR','18.00/40',1],[23,'1090978297',1,'ELECTRICAL GOODS','CMEKTR','3.00/40',1],[24,'1107938148',1,'AUTO PARTS','MPM','17.00/40',2],
-[25,'1100445678',3,'GENERAL ITEMS','BPL','42.00/60',2],[26,'9031025678',2,'CLOTH','SBCRTD','18.00/30',5],
-[27,'11200335678',4,'ELECTRICAL GOODS','MMBKN','88.00/110',3],[28,'11300775678',1,'PLASTIC ITEMS','HSR','12.00/20',1]
+[1, "1111259411", 3, "MACHINERY ITEMS", "RKL", "369.00/480", "2", "2026-11-23", "T"],
+[2, "1107111242", 3, "INDUSTRIAL GOODS", "HYCIP", "83.00/90", "23", "2026-11-02", "P"],
+[3, "9030062103", 2, "AGRO CHEMICALS", "NHRM", "40.00/50", "1", "2026-11-24", "A"],
+[4, "1106695513", 4, "CLOTH", "BLT", "352.00/355", "42", "2026-10-14", "T"],
+[5, "9028910274", 4, "POULTRY ITEMS", "PUUD", "112.80/120", "46", "2026-10-10", "P"],
+[6, "1114733054", 2, "AUTO OIL ITEMS", "MYSTPT", "420.00/420", "4", "2026-11-21", "T"],
+[7, "1112093504", 1, "CLOTH", "IDLMD", "91.20/100", "18", "2026-11-07", "T"],
+[8, "1113144294", 2, "AGRO CHEMICALS", "HRR", "17.00/20", "1", "2026-11-24", "T"],
+[9, "1103826304", 1, "CHEMICALS", "SBCBSB", "26.00/30", "1", "2026-11-24", "T"],
+[10, "1106700375", 1, "CLOTH", "BLT", "90.00/90", "13", "2026-11-12", "T"],
+[11, "1117120665", 2, "CLOTH", "ADIRT", "68.00/90", "1", "2026-11-24", "T"],
+[12, "1113144295", 7, "AGRO CHEMICALS", "HRR", "82.00/90", "1", "2026-11-24", "T"],
+[13, "1106698105", 4, "CLOTH", "BLT", "364.00/365", "27", "2026-10-29", "T"],
+[14, "9030062076", 2, "AGRO CHEMICALS", "NHRM", "19.97/40", "2", "2026-11-23", "A"],
+[15, "1099077986", 1, "PLASTIC ITEMS", "SBCNTY", "11.00/40", "22", "2026-11-03", "T"],
+[16, "1115344278", 2, "OFFICE STATIONERY", "SRS", "67.00/70", "2", "2026-11-23", "P"],
+[17, "1107057918", 20, "TARPAULIN PRODUCTS", "HSR", "642.00/650", "2", "2026-11-23", "T"],
+[18, "1107689468", 2, "MEDICINE", "HSN", "23.00/30", "5", "2026-11-20", "P"],
+[19, "1117168889", 1, "SOLAR ITEMS", "MDY", "39.20/140", "4", "2026-11-21", "P"],
+[20, "1115860270", 1, "MOTOR PARTS", "MYS", "2.00/20", "6", "2026-11-19", "T"],
+[21, "1102027220", 1, "CLOTH", "SRTGA", "57.00/60", "25", "2026-10-31", "T"],
+[22, "1115860491", 1, "ELECTRICAL GOODS", "MYS", "3.00/20", "2", "2026-11-23", "T"],
+[23, "1106242921", 3, "GENERAL ITEMS", "TVL", "85.00/90", "1", "2026-11-24", "T"],
+[24, "9028366641", 1, "ELECTRONIC GOODS", "SBCSG", "10.20/30", "1", "2026-11-24", "A"],
+[25, "1112097081", 1, "CLOTH", "IDLMD", "70.00/90", "1", "2026-11-24", "T"],
+[26, "1116888401-W", 6, "PLASTER OF PARIS", "ADIKTD", "152.00/160", "2", "2026-11-23", "T"],
+[27, "1115860532", 1, "MACHINERY ITEMS", "MYS", "1.00/20", "2", "2026-11-23", "T"],
+[28, "9030584963", 3, "ELECTRICAL GOODS", "SBCKM", "36.00/110", "2", "2026-11-23", "P"],
+[29, "1104301064", 1, "MACHINERY ITEMS", "KGL", "44.00/50", "4", "2026-11-21", "T"],
+[30, "1115464494", 3, "AGRO CHEMICALS", "HBLAPMC", "19.00/60", "2", "2026-11-23", "T"],
+[31, "1116296904", 1, "CLOTH", "SRTBN", "67.00/85", "2", "2026-11-23", "T"],
+[32, "1104281415", 1, "BEARINGS", "SBCKPBK", "4.00/20", "2", "2026-11-23", "P"],
+[33, "1089362785", 2, "AGRO CHEMICALS", "DVGTPT", "20.00/20", "4", "2026-11-21", "P"],
+[34, "1103254025", 1, "GENERAL ITEMS", "SBCAB", "48.00/220", "6", "2026-11-19", "T"],
+[35, "1081146455", 12, "AGRO CHEMICALS", "BLYA", "121.40/130", "5", "2026-11-20", "T"],
+[36, "1116296905", 1, "CLOTH", "SRTBN", "47.00/60", "2", "2026-11-23", "T"],
+[37, "1116297235", 2, "CLOTH", "SRTBN", "135.00/135", "1", "2026-11-24", "T"],
+[38, "1105575976", 1, "BOOKS", "MPR", "26.00/40", "1", "2026-11-24", "T"],
+[39, "1111940007-W", 10, "INDUSTRIAL GOODS", "HYCP", "520.00/520", "1", "2026-11-24", "T"],
+[40, "1111912028", 1, "FOOD ITEMS", "CNITPT", "13.00/40", "2", "2026-11-23", "P"],
+[41, "1106833938-W", 2, "AGRO CHEMICALS", "JSP", "52.00/60", "4", "2026-11-21", "T"],
+[42, "1112135858", 9, "AGRICULTURAL GOODS", "PUKLI", "108.00/110", "1", "2026-11-24", "T"],
+[43, "9029450399", 7, "SOLAR ITEMS", "SBCSKT", "200.00/260", "8", "2026-11-17", "P"],
+[44, "1115651349", 1, "CLOTH", "SRTSM", "40.00/40", "8", "2026-11-17", "T"],
+[45, "1108484449", 1, "CLOTH", "SRTSI", "68.00/70", "23", "2026-11-02", "T"],
+[46, "1108708209", 3, "ROPES", "CNIENR", "219.00/220", "2", "2026-11-23", "T"]
 ];
-function sampleItems(){return SAMPLE.map(function(r,i){return {id:i,sl:r[0],lr:r[1],noa:r[2],desc:r[3],stn:r[4],wt:r[5],days:String(r[6]),found:null}})}
+function sampleItems(){return SAMPLE.map(function(r,i){return {id:i,sl:r[0],lr:r[1],noa:r[2],desc:r[3],stn:r[4],wt:r[5],days:String(r[6]),indt:r[7],md:r[8],found:null}})}
 
 /* ---------- toast ---------- */
 var tt;
@@ -2053,7 +2089,7 @@ document.addEventListener('click',function(e){
     case 'wtclear':S.wtUpto='';S.wtHide=true;save();refresh();break;
     case 'wtfile':{var wf=$('#indtfile');if(wf)wf.click();break}
     case 'gocheck':{var gi=S.items.filter(function(x){return String(x.id)===String(id)})[0];var gw=el.getAttribute('data-w')==='1';if(gw&&gi&&earlier(gi))S.wtHide=false;S.tab=gw?'wt':'check';S.filter='all';S.wf='all';S.open=id;}refresh();window.scrollTo(0,0);setTimeout(function(){var rw=document.querySelector('.row[data-id="'+id+'"]');if(rw)rw.scrollIntoView({block:'start'})},60);break;
-    case 'sample':start('Sample: GKP stock statement, 16 Oct 2026',sampleItems(),0,true);break;
+    case 'sample':start('Sample: Kollegal (KLL) stock statement, 25 Nov 2026',sampleItems(),0,true);break;
     case 'map-go':{
       var m={lr:+$('#m-lr').value,noa:+$('#m-noa').value,desc:$('#m-desc').value===''?null:+$('#m-desc').value};
       var r=extract(S.mapperRows,m);
@@ -2297,7 +2333,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=50;
+  var APPV=51;
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
