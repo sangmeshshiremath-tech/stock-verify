@@ -841,7 +841,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V2.1 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V2.4 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -864,7 +864,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 2.1</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 2.4</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -882,14 +882,14 @@ html{scroll-padding-bottom:30px}
 'use strict';
 var KEY='lrchk.v1';
 var sumAnim=false;
-var S={idate:'',ia:'',hobr:'',bid:null,bname:'',confirmDel:null,rate:'',rateU:'tonne',kgf:8,fileName:'',sample:false,items:[],excess:[],dups:0,q:'',filter:'all',tab:'check',open:null,last:null,confirmNew:false,confirmBulk:false,numeric:true,mapperRows:null};
+var S={idate:'',ia:'',hobr:'',bcode:'',eid:'',bid:null,bname:'',confirmDel:null,rate:'',rateU:'tonne',kgf:8,fileName:'',sample:false,items:[],excess:[],dups:0,q:'',filter:'all',tab:'check',open:null,last:null,confirmNew:false,confirmBulk:false,numeric:true,mapperRows:null,tmC:[],tmLog:[],tmPend:null,tmUndo:null,split:null};
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var norm=function(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')};
 
 /* ---------- storage (optional convenience) ---------- */
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,wtUpto:S.wtUpto,wtHide:S.wtHide,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,savedAt:Date.now()}));S.saveOk=true;S.savedAt=new Date()}
+  try{localStorage.setItem(KEY,JSON.stringify({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,split:S.split,savedAt:Date.now()}));S.saveOk=true;S.savedAt=new Date()}
   catch(e){S.saveOk=false}
   brSync();
   showSaved();
@@ -913,7 +913,7 @@ function carryOver(name,items){
     return {excess:d.excess||[]};
   }catch(e){return null}
 }
-function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=d.filter||'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});return true}catch(e){return false}}
+function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=d.filter||'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=d.tmC||[];S.tmLog=d.tmLog||[];S.split=d.split||null;S.bcode=d.bcode||'';S.eid=d.eid||'';return true}catch(e){return false}}
 function wipe(){backupPrev();try{localStorage.removeItem(KEY)}catch(e){}}
 
 /* ---------- status helpers ---------- */
@@ -1052,7 +1052,7 @@ function showMapper(rows,name){
 function start(name,items,dups,sample){
   backupPrev();
   var kept=carryOver(name,items);
-  S.bid=null;S.bname='';S.idate='';S.hobr='';S.wtUpto='';S.wtHide=false;S.wtBr='';S.wtBrOn=false;S.wf='todo';S.fileName=name;S.items=items;S.dups=dups;S.sample=sample;S.excess=kept?kept.excess:[];S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;
+  S.tmC=[];S.tmLog=[];S.tmPend=null;S.tmUndo=null;S.split=null;S.bcode='';S.bid=null;S.bname='';S.idate='';S.hobr='';S.wtUpto='';S.wtHide=false;S.wtBr='';S.wtBrOn=false;S.wf='todo';S.fileName=name;S.items=items;S.dups=dups;S.sample=sample;S.excess=kept?kept.excess:[];S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;
   S.numeric=items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});
   save();setup();show('work');refresh();
   var q=$('#q');q.value='';
@@ -1688,22 +1688,22 @@ function byAgg(i){var m={},o=[];(i.by||[]).forEach(function(b){var k=b.n||'Audit
 function byText(i){return byAgg(i).map(function(x){return x.cr?x.n+' (CR stock)':x.q>0?x.n+' '+x.q+(x.q===1?' article':' articles'):x.n+' (not found)'}).join(' · ')}
 function wByText(i){return (physOf(i)>0&&i.pw&&i.pw.by)?String(i.pw.by):''}
 function audStats(){
-  var m={},o=[];function g(n){if(!m[n]){m[n]={n:n,lrs:0,arts:0,nf:0,cr:0,wt:0,kg:0};o.push(m[n])}return m[n]}
+  var m={},o=[];function g(n){if(!m[n]){m[n]={n:n,lrs:0,arts:0,nf:0,cr:0,wt:0,kg:0,sh:0};o.push(m[n])}return m[n]}
   S.items.forEach(function(i){
-    byAgg(i).forEach(function(x){var r=g(x.n);r.lrs++;r.arts+=x.q;if(x.cr)r.cr++;else if(!x.q)r.nf++});
+    byAgg(i).forEach(function(x){var r=g(x.n);r.lrs++;r.arts+=x.q;if(x.cr)r.cr++;else if(!x.q)r.nf++;if(!x.cr&&x.q>0&&st(i)==='warn')r.sh++});
     var wb=wByText(i);if(wb){var nm=wb.split(' + ');nm.forEach(function(n){var r=g(n);r.wt++;r.kg+=physOf(i)/nm.length})}
   });
   return o;
 }
 function audAoa(){
-  var a2=[['Auditor','LRs checked (stock)','Articles found','Not found LRs','CR stock LRs','LRs weighed','Weight taken (kg)']];
-  audStats().forEach(function(r){a2.push([r.n,r.lrs,r.arts,r.nf,r.cr,r.wt,rd2(r.kg)])});
+  var a2=[['Auditor','LRs checked (stock)','Articles found','Short LRs','Not found LRs','CR stock LRs','LRs weighed','Weight taken (kg)']];
+  audStats().forEach(function(r){a2.push([r.n,r.lrs,r.arts,r.sh,r.nf,r.cr,r.wt,rd2(r.kg)])});
   return a2;
 }
 function auditorSection(){
   var l=audStats();if(!l.length)return '';
-  return '<section class="grp st-info"><header><h3>Who checked what</h3><span>Stock and weights by each auditor</span></header><div class="tw"><table><thead><tr><th>Auditor</th><th class="n">LRs checked</th><th class="n">Articles found</th><th class="n">Not found LRs</th><th class="n">CR stock</th><th class="n">LRs weighed</th></tr></thead><tbody>'+
-    l.map(function(r){return '<tr><td><b>'+esc(r.n)+'</b></td><td class="n">'+r.lrs+'</td><td class="n">'+r.arts+'</td><td class="n">'+r.nf+'</td><td class="n">'+r.cr+'</td><td class="n">'+r.wt+'</td></tr>'}).join('')+'</tbody></table></div></section>';
+  return '<section class="grp st-info"><header><h3>Who checked what</h3><span>Stock and weights by each auditor</span></header><div class="tw"><table><thead><tr><th>Auditor</th><th class="n">LRs checked</th><th class="n">Articles found</th><th class="n">Short LRs</th><th class="n">Not found LRs</th><th class="n">CR stock</th><th class="n">LRs weighed</th></tr></thead><tbody>'+
+    l.map(function(r){return '<tr><td><b>'+esc(r.n)+'</b></td><td class="n">'+r.lrs+'</td><td class="n">'+r.arts+'</td><td class="n">'+r.sh+'</td><td class="n">'+r.nf+'</td><td class="n">'+r.cr+'</td><td class="n">'+r.wt+'</td></tr>'}).join('')+'</tbody></table></div></section>';
 }
 function askName(){
   if(document.getElementById('namebox'))return;
@@ -1797,6 +1797,7 @@ function renderFilters(c){
     return;
   }
   var f=[['all','All',c.total],['idle','Not checked',c.idle],['ok','All found',c.ok],['warn','Short',c.warn],['bad','Not found',c.bad],['cr','CR stock',c.cr]];
+  if(S.split&&shareRange())f.push(['mine','My share',shareRange().n]);
   el.innerHTML=f.map(function(x){return '<button type="button" class="fchip st-'+x[0]+(S.filter===x[0]?' on':'')+'" data-act="filter" data-f="'+x[0]+'">'+x[1]+' <b>'+x[2]+'</b></button>'}).join('')+'<button type="button" class="fchip addx" data-act="xopen" data-k="excess">+ Excess / CR raised / HO line</button>';
 }
 function wtLabel(i){
@@ -1975,7 +1976,7 @@ function renderResults(){
     if(hid&&list.length)h+='<p class="note">'+hid+' more LR'+(hid>1?'s':'')+' ending '+esc(q)+' hidden by your filters.'+'</p>';
   }else{
     if(W){var wf=S.wf||'todo';list=vis(S.items).filter(function(i){return wf==='all'||(wf==='done'?wDone(i):!wDone(i))});if(!list.length)h+='<p class="empty">'+(wf==='todo'?'Nothing left to weigh in this list.':'Nothing in this list.')+'</p>'}
-    else{list=S.items.filter(function(i){return S.filter==='all'||st(i)===S.filter});if(!list.length)h+='<p class="empty">Nothing in this list.</p>'}
+    else{list=S.items.filter(function(i){return S.filter==='all'||(S.filter==='mine'?inShare(i):st(i)===S.filter)});if(!list.length)h+='<p class="empty">Nothing in this list.</p>'}
   }
   h+=list.map(function(i){return rowHtml(i,!!q||S.open===i.id)}).join('');
   if(q&&list.length&&!W)h+='<button type="button" class="link" data-act="xopen" data-k="excess">LR not on the sheet? Add excess or CR raised</button>';
@@ -2170,7 +2171,7 @@ function labourAmt(){
 var BKEY='lrchk.branches.v1';
 function brList(){try{var r=localStorage.getItem(BKEY),a=r?JSON.parse(r):[];return Array.isArray(a)?a:[]}catch(e){return []}}
 function brWrite(a){try{localStorage.setItem(BKEY,JSON.stringify(a));return true}catch(e){return false}}
-function snapNow(){return {fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,idate:S.idate,ia:S.ia,hobr:S.hobr}}
+function snapNow(){return {fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid}}
 function brSync(){
   if(!S.bid)return;
   try{var a=brList(),k;for(k=0;k<a.length;k++){if(a[k].id===S.bid){a[k].snap=snapNow();a[k].savedAt=Date.now();brWrite(a);return}}}catch(e){}
@@ -2196,7 +2197,7 @@ function brOpen(id){
   else brSync();
   var s=b.snap;
   S.fileName=s.fileName||'Stock sheet';S.sample=!!s.sample;S.items=s.items;S.excess=s.excess||[];S.dups=s.dups||0;S.kgf=s.kgf||8;S.rate=s.rate||'';S.rateU=s.rateU||'tonne';
-  S.idate=s.idate||'';S.ia=(s.ia&&s.ia!=='Sangmesh Hiremath')?s.ia:'';S.hobr=s.hobr||'';
+  S.idate=s.idate||'';S.ia=(s.ia&&s.ia!=='Sangmesh Hiremath')?s.ia:'';S.hobr=s.hobr||'';S.bcode=s.bcode||'';S.eid=s.eid||S.eid||'';
   S.bid=b.id;S.bname=b.name;S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;S.xform=null;
   S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});
   save();setup();show('work');refresh();toast('Opened: '+b.name);
@@ -2248,13 +2249,10 @@ function tmSend(share){
     return DL.save({filename:fname,data:new TextEncoder().encode(txt)}).then(function(){toast('File saved: '+list.length+' LRs'+'. Send it on WhatsApp.')},function(e){if(e&&e.code==='declined')return;toast('Could not save the file')});
   });
 }
-function tmMerge(d){
-  if(!d||d.app!=='stock-verify-work'||!Array.isArray(d.items)){toast('This is not a Stock Verify check file');return}
+function tmCore(d){
   var map={};S.items.forEach(function(i){map[tmKey(i)]=i});
   var matched=0,added=0,same=0,clashes=[],un=0,wAdd=0;
   d.items.forEach(function(t){if(map[t.k])matched++;else un++});
-  if(d.items.length&&matched<Math.max(1,Math.ceil(d.items.length*0.5))){toast('This file is from a different stock sheet. Only '+matched+' of '+d.items.length+' LRs match.');return}
-  backupPrev();
   d.items.forEach(function(t){
     var i=map[t.k];if(!i)return;
     var th={found:t.found==null?null:t.found,cr:!!t.cr,hist:t.hist||null,by:t.by||null};
@@ -2289,29 +2287,84 @@ function tmMerge(d){
     if(S.excess.some(function(m){return [m.kind,m.lr,m.lr4,m.crno,m.qty,m.note].join('|')===key}))return;
     S.excess.push({id:Date.now()+n,kind:x.kind,crno:x.crno||'',lr:x.lr||'',lr4:x.lr4||'',qty:x.qty,wt:x.wt||'',desc:x.desc||'',stn:x.stn||'',note:x.note||'',at:x.at||Date.now()});exAdd++;
   });
-  S.team={label:d.label||'Partner',added:added,same:same,clashes:clashes,exAdd:exAdd,un:un,wAdd:wAdd};
-  save();toast('Merged from '+S.team.label);refresh();
+  return {label:d.label||'Partner',added:added,same:same,clashes:clashes,exAdd:exAdd,un:un,wAdd:wAdd,matched:matched};
 }
-function tmClear(id,type){S.team.clashes=S.team.clashes.filter(function(c){return !(c.id===id&&c.type===type)})}
+function tmMerge(d){
+  if(!d||d.app!=='stock-verify-work'||!Array.isArray(d.items)){toast('This is not a Stock Verify check file');return}
+  var map={},matched=0;S.items.forEach(function(i){map[tmKey(i)]=i});
+  d.items.forEach(function(t){if(map[t.k])matched++});
+  if(d.items.length&&matched<Math.max(1,Math.ceil(d.items.length*0.5))){toast('This file is from a different stock sheet. Only '+matched+' of '+d.items.length+' LRs match.');return}
+  var snap=JSON.stringify({i:S.items,e:S.excess});
+  var res=tmCore(d);
+  var back=JSON.parse(snap);S.items=back.i;S.excess=back.e;
+  S.tmPend={d:d,res:res};refresh();
+  setTimeout(function(){var x=$('#tmpend');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})},60);
+}
+function tmApply(){
+  var p=S.tmPend;if(!p)return;
+  var snap=JSON.stringify({i:S.items,e:S.excess,c:S.tmC,l:S.tmLog});
+  backupPrev();S.tmUndo=snap;try{localStorage.setItem(KEY+'.tmundo',snap)}catch(e){}
+  var res=tmCore(p.d);
+  res.clashes.forEach(function(c){c.from=res.label;S.tmC=S.tmC.filter(function(x){return !(x.id===c.id&&x.type===c.type)});S.tmC.push(c)});
+  S.tmLog.push({label:res.label,added:res.added,same:res.same,wAdd:res.wAdd,exAdd:res.exAdd,un:res.un,cl:res.clashes.length,at:Date.now()});
+  S.tmPend=null;save();toast('Merged from '+res.label);refresh();
+}
+function tmUndoNow(){
+  var r=S.tmUndo;if(!r){try{r=localStorage.getItem(KEY+'.tmundo')}catch(e){}}
+  if(!r){toast('Nothing to undo');return}
+  try{var b=JSON.parse(r);S.items=b.i;S.excess=b.e;S.tmC=b.c||[];S.tmLog=b.l||[];S.tmPend=null;S.tmUndo=null;try{localStorage.removeItem(KEY+'.tmundo')}catch(e){}save();toast('Last merge undone');refresh()}catch(e){toast('Could not undo')}
+}
+function tmClear(id,type){S.tmC=S.tmC.filter(function(c){return !(c.id===id&&c.type===type)});save()}
+function tmCanUndo(){if(S.tmUndo)return true;try{return !!localStorage.getItem(KEY+'.tmundo')}catch(e){return false}}
 function tmPanel(){
-  var t=S.team;if(!t)return '';
-  var h='<div class="tmres"><b>Merged from '+esc(t.label)+'</b><br>'+t.added+' stock checks added · '+t.same+' already the same'+(t.wAdd?' · '+t.wAdd+' weights added':'')+' · '+t.clashes.length+' clash'+(t.clashes.length===1?'':'es')+(t.exAdd?' · '+t.exAdd+' excess / CR / HO entries added':'')+(t.un?' · '+t.un+' of their LRs not on your sheet (ignored)':'')+'</div>';
-  if(t.clashes.length){
-    h+='<p class="tmnote">Both of you recorded these LRs differently. If each of you counted different articles of the same LR (for example 2 and 3 of 5), tap Add both.</p>';
-    t.clashes.forEach(function(c){var i=S.items[c.id];if(!i)return;
-      var mine,theirs,both='';
+  var h='';
+  var p=S.tmPend;
+  if(p){var r=p.res;
+    h+='<div class="tmres" id="tmpend"><b>Preview: file from '+esc(r.label)+'</b><br>Nothing is changed yet.<br>'+r.added+' new stock checks · '+r.same+' already the same'+(r.wAdd?' · '+r.wAdd+' weights':'')+(r.exAdd?' · '+r.exAdd+' excess / CR / HO entries':'')+' · <b>'+r.clashes.length+' clash'+(r.clashes.length===1?'':'es')+'</b>'+(r.un?' · '+r.un+' LRs not on your sheet (ignored)':'')+'<div class="acts2" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ok" data-act="tmapply">Apply merge</button><button type="button" class="btn line" data-act="tmcancel">Cancel</button></div></div>';
+  }
+  if(S.tmLog.length){
+    h+='<div class="tmres"><b>Merged so far ('+S.tmLog.length+')</b>'+S.tmLog.map(function(m){return '<br>'+esc(m.label)+': '+m.added+' added · '+m.same+' same'+(m.wAdd?' · '+m.wAdd+' weights':'')+(m.exAdd?' · '+m.exAdd+' excess':'')+' · '+m.cl+' clash'+(m.cl===1?'':'es')}).join('')+(tmCanUndo()?'<div style="margin-top:8px"><button type="button" class="btn line" data-act="tmundo">Undo last merge</button></div>':'')+'</div>';
+  }
+  if(S.tmC.length){
+    h+='<p class="tmnote"><b>'+S.tmC.length+' clash'+(S.tmC.length===1?'':'es')+' waiting.</b> They stay here, even after you merge the next file, until you choose. If each of you counted different articles of the same LR (for example 2 and 3 of 5), tap Add both.</p>';
+    S.tmC.forEach(function(c){var i=S.items[c.id];if(!i)return;
+      var mine,theirs,both='',lab=c.from||'Partner';
       if(c.type==='weight'){mine=physOf(i).toFixed(2)+' kg';theirs=tmPhys(c.th.pw).toFixed(2)+' kg';both='<button type="button" data-act="tmboth" data-id="'+i.id+'">Add both (parts of one lot)</button>'}
       else{mine=tmLab(i,i.noa);theirs=tmLab(c.th,i.noa);if(c.sum){var sm=Math.min(i.noa,(i.found||0)+(c.th.found||0));both='<button type="button" data-act="tmboth" data-id="'+i.id+'" data-t="stock">Add both: '+(i.found||0)+' + '+(c.th.found||0)+' = '+sm+' of '+i.noa+'</button>'}}
-      h+='<div class="tmcl"><div><b>'+lrHtml(i.lr,i)+'</b> · NOA '+i.noa+' · '+(c.type==='weight'?'Physical weight':'Stock check')+'</div><div class="vs"><span>Mine: <b>'+esc(mine)+'</b></span><span>'+esc(t.label)+': <b>'+esc(theirs)+'</b></span></div><div class="acts2"><button type="button" data-act="tmmine" data-id="'+i.id+'" data-t="'+c.type+'">Keep mine</button><button type="button" data-act="tmtheirs" data-id="'+i.id+'" data-t="'+c.type+'">Use '+esc(t.label)+'</button>'+both+'</div></div>';
+      h+='<div class="tmcl"><div><b>'+lrHtml(i.lr,i)+'</b> · NOA '+i.noa+' · '+(c.type==='weight'?'Physical weight':'Stock check')+'</div><div class="vs"><span>Mine: <b>'+esc(mine)+'</b></span><span>'+esc(lab)+': <b>'+esc(theirs)+'</b></span></div><div class="acts2"><button type="button" data-act="tmmine" data-id="'+i.id+'" data-t="'+c.type+'">Keep mine</button><button type="button" data-act="tmtheirs" data-id="'+i.id+'" data-t="'+c.type+'">Use '+esc(lab)+'</button>'+both+'</div></div>';
     });
     h+='<button type="button" class="btn line" data-act="tmmineall">Keep mine for all remaining</button>';
   }
   return h;
 }
+/* split the sheet between auditors */
+function shareRange(){
+  var sp=S.split,t=S.items.length;if(!sp||!t)return null;
+  var size=Math.ceil(t/sp.n),a=(sp.k-1)*size,b=Math.min(t,sp.k*size);
+  if(a>=b)return null;
+  return {a:a,b:b,n:b-a,sl1:S.items[a].sl,sl2:S.items[b-1].sl};
+}
+function inShare(i){var r=shareRange();return !!r&&i.id>=r.a&&i.id<r.b}
+function splitBox(){
+  var sp=S.split||{n:2,k:1},t=S.items.length,h='<div class="tmres"><b>Split the work</b><br><span class="tmnote">Divide the sheet equally by order, so each auditor gets their own block of LRs. Everyone picks the same number of auditors and their own number.</span><div class="acts2" style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><label style="flex:1;min-width:120px">Auditors<select id="spn">';
+  for(var n=2;n<=8;n++)h+='<option value="'+n+'"'+(sp.n===n?' selected':'')+'>'+n+'</option>';
+  h+='</select></label><label style="flex:1;min-width:120px">I am auditor no.<select id="spk">';
+  for(var k=1;k<=8;k++)h+='<option value="'+k+'"'+(sp.k===k?' selected':'')+'>'+k+'</option>';
+  h+='</select></label></div><div class="acts2" style="display:flex;gap:8px"><button type="button" class="btn info" data-act="splitset">Set my share</button>'+(S.split?'<button type="button" class="btn line" data-act="splitclear">Clear</button>':'')+'</div>';
+  var r=shareRange();
+  if(S.split&&r){
+    var done=0;for(var x=r.a;x<r.b;x++)if(S.items[x].found!=null)done++;
+    h+='<p style="margin:8px 0 0"><b>My share:</b> sheet No. '+r.sl1+' to '+r.sl2+' · '+r.n+' LRs · '+done+' checked · '+(r.n-done)+' left</p><button type="button" class="btn line" data-act="splitshow" style="margin-top:6px">Show only my LRs</button>';
+    var size=Math.ceil(t/S.split.n);h+='<p class="tmnote" style="margin-top:8px">';
+    for(var q=1;q<=S.split.n;q++){var a=(q-1)*size,b=Math.min(t,q*size);if(a<b)h+='Auditor '+q+': No. '+S.items[a].sl+' to '+S.items[b-1].sl+' ('+(b-a)+' LRs)'+(q===S.split.k?' ← you':'')+'<br>'}
+    h+='</p>';
+  }else if(t&&S.split)h+='<p class="tmnote">No LRs in this share.</p>';
+  return h+'</div>';
+}
 function teamSection(){
   return '<section class="grp st-info"><header><h3>Two or more auditors</h3><span>Combine stock checks and weights done on different phones</span></header><div class="labbox">'+
     '<p class="tmnote">Everyone loads the same stock sheet and works from their own end. At the end, each partner taps Share, picks WhatsApp and sends the file. The collecting person long-presses the file in WhatsApp, saves it to the phone, then taps Merge. The file carries the stock check, remarks, weights, CFT and excess entries.</p>'+
-    '<label>Your name for the file<input id="tmname" class="tmname" type="text" maxlength="40" placeholder="e.g. Ravi" value="'+esc(TMN)+'"></label>'+
+    splitBox()+'<label>Your name for the file<input id="tmname" class="tmname" type="text" maxlength="40" placeholder="e.g. Ravi" value="'+esc(TMN)+'"></label>'+
     '<div class="acts"><button type="button" class="btn info" data-act="tmshare">Share my work on WhatsApp</button><button type="button" class="btn line" data-act="tmsend">Save my work as a file</button><button type="button" class="btn line" data-act="tmpick">Merge a partner\'s file</button></div>'+
     tmPanel()+'</div></section>';
 }
@@ -2325,13 +2378,13 @@ function branchSection(){
 function brStatement(id,kind){
   var b=null;
   if(id){b=brList().filter(function(x){return x.id===id})[0];if(!b||!b.snap){toast('Branch not found');return}}
-  var keep={idate:S.idate,ia:S.ia,hobr:S.hobr,items:S.items,excess:S.excess,kgf:S.kgf,rate:S.rate,rateU:S.rateU,fileName:S.fileName,sample:S.sample,dups:S.dups,bname:S.bname};
+  var keep={bcode:S.bcode,eid:S.eid,idate:S.idate,ia:S.ia,hobr:S.hobr,items:S.items,excess:S.excess,kgf:S.kgf,rate:S.rate,rateU:S.rateU,fileName:S.fileName,sample:S.sample,dups:S.dups,bname:S.bname};
   try{
-    if(b){var s=b.snap;S.items=s.items||[];S.excess=s.excess||[];S.kgf=s.kgf||8;S.rate=s.rate||'';S.rateU=s.rateU||'tonne';S.fileName=s.fileName||'';S.sample=!!s.sample;S.dups=s.dups||0;S.bname=b.name;S.idate=s.idate||isoDate(b.savedAt);S.ia=(s.ia&&s.ia!=='Sangmesh Hiremath')?s.ia:'';S.hobr=s.hobr||''}
+    if(b){var s=b.snap;S.items=s.items||[];S.excess=s.excess||[];S.kgf=s.kgf||8;S.rate=s.rate||'';S.rateU=s.rateU||'tonne';S.fileName=s.fileName||'';S.sample=!!s.sample;S.dups=s.dups||0;S.bname=b.name;S.bcode=s.bcode||'';S.idate=s.idate||isoDate(b.savedAt);S.ia=(s.ia&&s.ia!=='Sangmesh Hiremath')?s.ia:'';S.hobr=s.hobr||''}
     if(!S.items.length){toast('Nothing to export');return}
     if(kind==='ho')hoReport();else fullExport(b?b.savedAt:Date.now());
   }catch(e){toast('Could not build the statement')}
-  finally{S.items=keep.items;S.excess=keep.excess;S.kgf=keep.kgf;S.rate=keep.rate;S.rateU=keep.rateU;S.fileName=keep.fileName;S.sample=keep.sample;S.dups=keep.dups;S.bname=keep.bname;S.idate=keep.idate;S.ia=keep.ia;S.hobr=keep.hobr}
+  finally{S.items=keep.items;S.excess=keep.excess;S.kgf=keep.kgf;S.rate=keep.rate;S.rateU=keep.rateU;S.fileName=keep.fileName;S.sample=keep.sample;S.dups=keep.dups;S.bname=keep.bname;S.idate=keep.idate;S.ia=keep.ia;S.hobr=keep.hobr;S.bcode=keep.bcode;S.eid=keep.eid}
 }
 function fullExport(ts){
   var c=counts(),g=groups(),w=wtItems(),pa=0,pc=0,pp=0,pl=0,ws=wtStats(),fb=summaryText();
@@ -2359,7 +2412,7 @@ function fullExport(ts){
   function sheet(aoa,cols,name){var x=XLSX.utils.aoa_to_sheet(aoa);x['!cols']=cols.map(function(n){return {wch:n}});XLSX.utils.book_append_sheet(wb,x,name)}
   sheet(dash,[44,18,18],'Dashboard');
   sheet(all,[6,16,18,7,7,13,13,18,19,19,19,20,7,24,28,30,16],'All LRs');
-  if(audStats().length)sheet(audAoa(),[22,18,14,14,13,12,16],'Auditors');
+  if(audStats().length)sheet(audAoa(),[22,18,14,12,14,13,12,16],'Auditors');
   if(w.length){sheet(weightAoa(),[6,16,18,7,18,19,19,19,20,15,9,24,28],'Weight check');sheet(labourAoa(),LABW,'Labour lifted')}
   if(S.excess.length){
     var ea=[['Type','LR No / Name','From (Booking Stn)','Articles','Weight (kg)','Description','Note']];
@@ -2375,7 +2428,7 @@ function isoDate(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMont
 function isoToday(){return isoDate(Date.now())}
 function dmy(iso){var p=String(iso||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:String(iso||'')}
 function hoBranch(){return String(S.hobr||S.bname||'').trim()}
-function hoHead(){return ['S N','LR No','Art','Branch & Inspection Date','Total LR No as per Stock','Total Articles as per Stock','Default / BKG Branch','Actual Weight','Charged Weight','Physical Weight','CFT Weight','Diff (Kg)','Card Rate','Diff Freight','Double Freight','Loss Recovery','Total Loss Recovery','Concern Staff / Agent','Name of IA']}
+function hoHead(){return ['S N','LR No','Art','Branch Code','Branch Name','Date of Inspection','Total LR No as per Stock','Total Articles as per Stock','Default / BKG Branch','Actual Weight','Charged Weight','Physical Weight','CFT Weight','Diff (Kg)','Card Rate','Diff Freight','Double Freight','Loss Recovery','Total Loss Recovery','Concern Staff / Agent','Employee ID','Name of IA']}
 function hoCat(i){if(!(i.cft&&cftDims(i)))return '';var c=cftCat(cftPerKg(i));return c==='w'?'WEIGHTY':c==='s'?'SEMI WEIGHTY':c==='n'?'NORMAL':''}
 function hoCftData(){
   var its=S.items.filter(function(i){return i.cft&&cftDims(i)});
@@ -2398,12 +2451,12 @@ function hoCftData(){
   return {head:head,rows:rows};
 }
 function hoAoa(){
-  var br=hoBranch(),lbl=(br?br+' - ':'')+dmy(S.idate||isoToday()),tl=S.items.length,ta=sumNoa(S.items),ia=String(S.ia||TMN||'').trim();
+  var br=hoBranch(),bc=String(S.bcode||'').trim(),eid=String(S.eid||'').trim(),dt=dmy(S.idate||isoToday()),tl=S.items.length,ta=sumNoa(S.items),ia=String(S.ia||TMN||'').trim();
   var out=[hoHead()];
   wtItems().forEach(function(i,k,arr){
     var last=k===arr.length-1;
-    var a=awtOf(i),c=cwtOf(i),p=physOf(i);
-    out.push([k+1,String(i.lr),i.noa,lbl,last?tl:'',last?ta:'',i.stn||'',a>0?rd2(a):'',c>0?rd2(c):'',rd2(p),hoCat(i),c>0?rd2(p-c):'','','','','','','',ia]);
+    var a=awtOf(i),c=cwtOf(i),p=physOf(i),cw=(i.cft&&cftDims(i))?cftWt(i):0,useC=cw>p,hi=useC?cw:p;
+    out.push([k+1,String(i.lr),i.noa,bc,br,dt,last?tl:'',last?ta:'',i.stn||'',a>0?rd2(a):'',c>0?rd2(c):'',useC?'':rd2(p),useC?rd2(cw):'',c>0?rd2(hi-c):'','','','','','','',eid,ia]);
   });
   return out;
 }
@@ -2414,7 +2467,7 @@ function hoReportPlain(){
   if(!DL||typeof XLSX==='undefined'){copyTsv(tsv);return}
   try{
     var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols']=[5,16,6,26,14,16,16,11,11,11,14,9,9,10,10,10,12,18,20].map(function(n){return {wch:n}});
+    ws['!cols']=[5,16,6,11,22,14,14,16,16,11,11,11,14,9,9,10,10,10,12,18,12,20].map(function(n){return {wch:n}});
     XLSX.utils.book_append_sheet(wb,ws,'UNDERWEIGHT');
     var cdp=hoCftData();if(cdp)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cdp.head].concat(cdp.rows)),'CFT DETAILS');
     var safe=hoBranch().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'branch';
@@ -2425,10 +2478,10 @@ function hoReportPlain(){
 function xmlEsc(s){return String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function colLtr(n){var s='',m;n++;while(n>0){m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 function hoXlsx(aoa,cd){
-  var head=['S N','LR No','Art','Branch &\nInspection Date','Total LR No\nas per Stock','Total Articles\nas per Stock','Default / BKG\nBranch','Actual\nWeight','Charged\nWeight','Physical\nWeight','CFT\nWeight','Diff\n(Kg)','Card\nRate','Diff\nFreight','Double\nFreight','Loss\nRecovery','Total Loss\nRecovery','Concern\nStaff / Agent','Name of IA'];
-  var yellow={4:1,5:1,12:1,16:1,17:1,18:1};
-  var DS=[3,4,5,4,6,6,4,7,7,7,7,8,6,8,7,7,6,9,10];
-  var cm=[0.9525,3.2015,0.8996,6.2971,6.1913,6.4294,5.424,3.6248,4.1275,4.0481,3.9,2.4077,2.8046,3.0692,3.81,3.7306,5.0535,5.2652,4.7625];
+  var head=['S N','LR No','Art','Branch\nCode','Branch\nName','Date of\nInspection','Total LR No\nas per Stock','Total Articles\nas per Stock','Default / BKG\nBranch','Actual\nWeight','Charged\nWeight','Physical\nWeight','CFT\nWeight','Diff\n(Kg)','Card\nRate','Diff\nFreight','Double\nFreight','Loss\nRecovery','Total Loss\nRecovery','Concern\nStaff / Agent','Employee\nID','Name of IA'];
+  var yellow={6:1,7:1,14:1,18:1,19:1,20:1,21:1};
+  var DS=[3,4,5,5,4,5,6,6,4,7,7,7,7,8,6,8,7,7,6,9,9,10];
+  var cm=[0.9525,3.2015,0.8996,2.6,4.2,3.2,6.1913,6.4294,5.424,3.6248,4.1275,4.0481,3.9,2.4077,2.8046,3.0692,3.81,3.7306,5.0535,5.2652,3.2,4.7625];
   var cols=cm.map(function(c,i){var w=Math.round(((c*37.795-5)/7)*100)/100;return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('');
   var rows=aoa.map(function(r,ri){
     var cells=r.map(function(v,ci){
@@ -2467,7 +2520,18 @@ function hoXlsx(aoa,cd){
   return z.generateAsync({type:'uint8array',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 function hoFile(){var safe=hoBranch().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'branch';return 'HO-weight-report-'+safe+'-'+dmy(S.idate||isoToday())+'.xlsx'}
+function hoMissing(){
+  var f=[['hobc',S.bcode,'Branch code'],['hobr',hoBranch(),'Branch name'],['hoeid',S.eid,'Employee ID'],['hoia',S.ia||TMN,'Name of IA']];
+  var miss=f.filter(function(x){return !String(x[1]||'').trim()});
+  document.querySelectorAll('.hobc,.hobr,.hoeid,.hoia').forEach(function(e){e.style.borderColor='';e.style.background=''});
+  if(!miss.length)return false;
+  miss.forEach(function(m){document.querySelectorAll('.'+m[0]).forEach(function(e){e.style.borderColor='#d32f2f';e.style.background='#fdecea'})});
+  var el=document.querySelector('.'+miss[0][0]);if(el){try{el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true})}catch(e){}}
+  toast('Fill in '+miss.map(function(m){return m[2]}).join(', ')+' to download');
+  return true;
+}
 function hoReport(){
+  if(hoMissing())return;
   if(!hoBranch()){toast('Type the branch name first');return}
   if(!wtItems().length){toast('No weights entered yet');return}
   if(!DL||typeof JSZip==='undefined'){hoReportPlain();return}
@@ -2547,11 +2611,11 @@ function wgMake(){
 function repSection(){
   var n=wtItems().length,rows=wgRows(),brs={};rows.forEach(function(r){brs[r.br]=1});var nb=Object.keys(brs).length;
   if(!n&&!rows.length)return '';
-  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and labour statements</span></header><div class="labbox"><label>Branch name<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label><div class="two"><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><label>Name of IA<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the HO underweight format: S N, LR No, Art, branch and date, booking branch, actual, charged and physical weight, Diff and Name of IA.</p><button type="button" class="btn info" data-act="wgmake">Details of weighty goods (Excel) · '+rows.length+' LRs</button><p class="hint2">CFT details of account party (A) LRs and weighty LRs, branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches, in your DETAILS OF WEIGHTY GOODS format. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labxlsx">Labour statement (Excel) \u00b7 '+n+' LRs</button><p class="hint2">What labour actually lifted on the scale, line by line. To add a rate and see the amount, use Labour payment statement further down.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and labour statements</span></header><div class="labbox"><div class="two" style="grid-template-columns:1fr 2fr"><label>Branch code*<input id="hobc" class="hobc" type="text" autocomplete="off" value="'+esc(S.bcode||'')+'" placeholder="e.g. 1234"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label></div><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><div class="two" style="grid-template-columns:1fr 1.6fr"><label>Employee ID*<input id="hoeid" class="hoeid" type="text" autocomplete="off" value="'+esc(S.eid||'')+'" placeholder="e.g. 12345"></label><label>Name of IA*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the HO underweight format: S N, LR No, Art, branch code, branch name, inspection date, booking branch, actual, charged and physical weight, Diff, Employee ID and Name of IA.</p><button type="button" class="btn info" data-act="wgmake">Details of weighty goods (Excel) · '+rows.length+' LRs</button><p class="hint2">CFT details of account party (A) LRs and weighty LRs, branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches, in your DETAILS OF WEIGHTY GOODS format. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labxlsx">Labour statement (Excel) \u00b7 '+n+' LRs</button><p class="hint2">What labour actually lifted on the scale, line by line. To add a rate and see the amount, use Labour payment statement further down.</p></div></section>';
 }
 function hoSection(){
   var n=wtItems().length;if(!n)return '';
-  return '<section class="grp st-info"><header><h3>HO weight report</h3><span>'+n+' weighed LRs, in the HO underweight format</span></header><div class="labbox"><label>Branch name<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label><div class="two"><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><label>Name of IA<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel)</button><p class="hint2">Fills S N, LR No, Art, branch and date, stock totals (on the last LR row only), booking branch, actual, charged and physical weight, Diff (physical minus charged) and Name of IA.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>HO weight report</h3><span>'+n+' weighed LRs, in the HO underweight format</span></header><div class="labbox"><div class="two" style="grid-template-columns:1fr 2fr"><label>Branch code*<input id="hobc" class="hobc" type="text" autocomplete="off" value="'+esc(S.bcode||'')+'" placeholder="e.g. 1234"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label></div><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><div class="two" style="grid-template-columns:1fr 1.6fr"><label>Employee ID*<input id="hoeid" class="hoeid" type="text" autocomplete="off" value="'+esc(S.eid||'')+'" placeholder="e.g. 12345"></label><label>Name of IA*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel)</button><p class="hint2">Fills S N, LR No, Art, branch code, branch name, inspection date, stock totals (on the last LR row only), booking branch, actual, charged and physical weight, Diff (physical minus charged) and Name of IA.</p></div></section>';
 }
 function weightDash(){
   var w=wtItems();if(!w.length)return '';
@@ -2873,9 +2937,15 @@ document.addEventListener('click',function(e){
     case 'tmshare':tmSend(true);break;
     case 'narrow':{var nv=el.getAttribute('data-v')||'';S.q=nv;var nq=$('#q');nq.value=nv;nq.focus();refresh();break}
     case 'tmpick':{var tf=$('#tmfile');if(tf)tf.click();break}
-    case 'tmmine':if(S.team){tmClear(id,el.getAttribute('data-t'));refresh()}break;
-    case 'tmmineall':if(S.team){S.team.clashes=[];refresh()}break;
-    case 'tmtheirs':case 'tmboth':if(S.team){var ty=el.getAttribute('data-t')||'weight',cc=S.team.clashes.filter(function(c){return c.id===id&&c.type===ty})[0];if(cc){var it9=S.items[id];
+    case 'tmmine':tmClear(id,el.getAttribute('data-t'));refresh();break;
+    case 'tmapply':tmApply();break;
+    case 'tmcancel':S.tmPend=null;refresh();break;
+    case 'tmundo':tmUndoNow();break;
+    case 'splitset':{var sn=parseInt($('#spn').value,10)||2,sk=parseInt($('#spk').value,10)||1;if(sk>sn)sk=sn;S.split={n:sn,k:sk};save();refresh();toast('Your share is set');break}
+    case 'splitclear':S.split=null;if(S.filter==='mine')S.filter='all';save();refresh();break;
+    case 'splitshow':S.filter='mine';S.tab='check';S.q='';S.open=null;save();refresh();window.scrollTo(0,0);break;
+    case 'tmmineall':S.tmC=[];save();refresh();break;
+    case 'tmtheirs':case 'tmboth':if(S.tmC){var ty=el.getAttribute('data-t')||'weight',cc=S.tmC.filter(function(c){return c.id===id&&c.type===ty})[0];if(cc){var it9=S.items[id];
       if(ty==='stock'&&act==='tmboth'){var m9=it9.found||0,t9=cc.th.found||0;it9.hist=((it9.hist&&it9.hist.length)?it9.hist:[m9]).concat(t9);it9.found=Math.min(it9.noa,m9+t9);it9.cr=false;it9.by=(it9.by||[]).concat(cc.th.by||[])}
       else if(ty==='stock'){it9.found=cc.th.found;it9.hist=cc.th.hist;it9.cr=cc.th.cr;it9.by=cc.th.by}
       else if(act==='tmboth'){var base=tmRows(it9.pw);it9.pw={rows:base.concat(cc.th.pw.rows),by:[it9.pw&&it9.pw.by,cc.th.pw.by].filter(Boolean).join(' + ')}}
@@ -2941,7 +3011,7 @@ document.addEventListener('click',function(e){
       S.confirmBulk=false;S.items.forEach(function(i){if(i.found==null)i.found=0});save();toast('Unchecked LRs marked as not found');refresh();break;
     case 'new':
       if(!S.confirmNew){S.confirmNew=true;refresh();setTimeout(function(){if(S.confirmNew){S.confirmNew=false;if(!$('#work').hidden)refresh()}},4000);return}
-      S.confirmNew=false;wipe();S.bid=null;S.bname='';S.idate='';S.hobr='';S.items=[];S.excess=[];S.q='';show('upload');showErr('');updRestore();break;
+      S.confirmNew=false;wipe();S.bid=null;S.bname='';S.idate='';S.hobr='';S.bcode='';S.items=[];S.excess=[];S.q='';show('upload');showErr('');updRestore();break;
   }
 });
 $('#q').addEventListener('input',function(){
@@ -3010,8 +3080,10 @@ document.addEventListener('change',function(e){
 document.addEventListener('input',function(e){
   var t=e.target;if(!t.classList)return;
   if(t.classList.contains('tmname')){TMN=t.value.replace(/\s+/g,' ').trim();try{localStorage.setItem(TMK,TMN)}catch(e){}}
-  else if(t.classList.contains('hobr')){S.hobr=t.value;save()}
-  else if(t.classList.contains('hoia')){S.ia=t.value;save()}
+  else if(t.classList.contains('hobr')){S.hobr=t.value;save();t.style.borderColor='';t.style.background=''}
+  else if(t.classList.contains('hoia')){S.ia=t.value;save();t.style.borderColor='';t.style.background=''}
+  else if(t.classList.contains('hobc')){S.bcode=t.value;save();t.style.borderColor='';t.style.background=''}
+  else if(t.classList.contains('hoeid')){S.eid=t.value;save();t.style.borderColor='';t.style.background=''}
 });
 document.addEventListener('change',function(e){
   var t=e.target;
@@ -3101,7 +3173,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=69; /* internal build number; 59 is shown as V1.1 */
+  var APPV=72; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
