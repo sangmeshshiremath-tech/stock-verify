@@ -798,6 +798,20 @@ html{scroll-padding-bottom:30px}
 
 .minnote{margin:8px 0;padding:10px 12px;border-radius:12px;background:rgba(255,200,61,.18);border:1px solid rgba(255,200,61,.6);font-size:13px;line-height:1.4}
 .hostate{margin:4px 0 8px;font-size:13px;opacity:.85}
+
+.cbar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--line);margin:0 14px 10px}
+.cbar i{display:block;height:100%;box-shadow:inset -2px 0 0 var(--surface)}
+.lrchip .cbar{margin:6px 0 0;width:100%}
+.adot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
+.achart .abar{display:flex;height:26px;border-radius:9px;overflow:hidden;background:var(--line);margin:8px 0}
+.aseg{border:0;padding:0;height:100%;min-width:6px;box-shadow:inset -2px 0 0 var(--surface);cursor:pointer}
+.achips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.achip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left}
+.achip.on{border-color:var(--accent);background:var(--accent-bg)}
+.achip i{width:14px;height:14px;border-radius:50%;flex:none}
+.achip span{display:flex;flex-direction:column}
+.achip small{color:var(--ink2);font-size:12px}
+.anm{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;text-align:left}
 </style>
 
 <div class="wrap"><div class="col">
@@ -844,7 +858,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V2.8 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V2.9 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -867,7 +881,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 2.8</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 2.9</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -885,14 +899,14 @@ html{scroll-padding-bottom:30px}
 'use strict';
 var KEY='lrchk.v1';
 var sumAnim=false;
-var S={idate:'',ia:'',hobr:'',bcode:'',eid:'',bid:null,bname:'',confirmDel:null,rate:'',rateU:'tonne',kgf:8,fileName:'',sample:false,items:[],excess:[],dups:0,q:'',filter:'all',tab:'check',open:null,last:null,confirmNew:false,confirmBulk:false,numeric:true,mapperRows:null,tmC:[],tmLog:[],tmPend:null,tmUndo:null,split:null};
+var S={idate:'',ia:'',hobr:'',bcode:'',eid:'',bid:null,bname:'',confirmDel:null,rate:'',rateU:'tonne',kgf:8,fileName:'',sample:false,items:[],excess:[],dups:0,q:'',filter:'all',tab:'check',open:null,last:null,confirmNew:false,confirmBulk:false,numeric:true,mapperRows:null,tmC:[],tmLog:[],tmPend:null,tmUndo:null,split:null,acol:{},audOpen:null};
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var norm=function(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')};
 
 /* ---------- storage (optional convenience) ---------- */
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,split:S.split,savedAt:Date.now()}));S.saveOk=true;S.savedAt=new Date()}
+  try{localStorage.setItem(KEY,JSON.stringify({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,split:S.split,acol:S.acol,savedAt:Date.now()}));S.saveOk=true;S.savedAt=new Date()}
   catch(e){S.saveOk=false}
   brSync();
   showSaved();
@@ -916,7 +930,7 @@ function carryOver(name,items){
     return {excess:d.excess||[]};
   }catch(e){return null}
 }
-function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=d.filter||'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=d.tmC||[];S.tmLog=d.tmLog||[];S.split=d.split||null;S.bcode=d.bcode||'';S.eid=d.eid||'';return true}catch(e){return false}}
+function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=d.filter||'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=d.tmC||[];S.tmLog=d.tmLog||[];S.split=d.split||null;S.bcode=d.bcode||'';S.eid=d.eid||'';S.acol=d.acol||{};return true}catch(e){return false}}
 function wipe(){backupPrev();try{localStorage.removeItem(KEY)}catch(e){}}
 
 /* ---------- status helpers ---------- */
@@ -1696,6 +1710,24 @@ function toast(msg,undo){
 function whoNow(){return TMN||'Auditor'}
 function byAgg(i){var m={},o=[];(i.by||[]).forEach(function(b){var k=b.n||'Auditor';if(!m[k]){m[k]={n:k,q:0,cr:false};o.push(m[k])}if(b.cr)m[k].cr=true;else if(b.q>0)m[k].q+=b.q});return o}
 function byText(i){return byAgg(i).map(function(x){return x.cr?x.n+' (CR stock)':x.q>0?x.n+' '+x.q+(x.q===1?' article':' articles'):x.n+' (not found)'}).join(' · ')}
+/* colour per auditor: colours that the app does not already use for status (green, orange, red, blue, yellow, purple, teal) */
+var ACOLS=['#D6247F','#8A5A2B','#607D8B','#9AB51E','#4B3FB8','#3AA0E8','#263238','#F48FB1'];
+function acolor(n){n=n||'Auditor';if(S.acol[n]==null){var used={};Object.keys(S.acol).forEach(function(k){used[S.acol[k]]=1});var x=0;while(used[x]&&x<ACOLS.length)x++;S.acol[n]=x%ACOLS.length}return ACOLS[S.acol[n]]}
+function teamNames(){var m={},o=[];S.items.forEach(function(i){byAgg(i).forEach(function(x){if((x.q>0||x.cr)&&!m[x.n]){m[x.n]=1;o.push(x.n)}})});return o}
+function teamOn(){return teamNames().length>1||S.tmLog.length>0}
+function adot(n){return '<i class="adot" style="background:'+acolor(n)+'"></i>'}
+function byHtml(i){if(!teamOn())return esc(byText(i));return byAgg(i).map(function(x){return adot(x.n)+esc(x.cr?x.n+' (CR stock)':x.q>0?x.n+' '+x.q+(x.q===1?' article':' articles'):x.n+' (not found)')}).join(' &nbsp;·&nbsp; ')}
+function colBar(i){if(!teamOn())return '';var a=byAgg(i).filter(function(x){return x.q>0});if(!a.length)return '';var tot=a.reduce(function(m,x){return m+x.q},0),den=Math.max(i.noa,tot);
+  return '<div class="cbar" role="img" aria-label="'+esc(byText(i))+'">'+a.map(function(x){return '<i style="width:'+(x.q/den*100)+'%;background:'+acolor(x.n)+'"></i>'}).join('')+'</div>'}
+function audList(n){return S.items.filter(function(i){return byAgg(i).some(function(x){return x.n===n&&(x.q>0||x.cr)})})}
+function audPanel(n){var l=audList(n);if(!l.length)return '';var arts=l.reduce(function(m,i){return m+byAgg(i).filter(function(x){return x.n===n}).reduce(function(a,x){return a+x.q},0)},0);
+  return '<div class="tpanel" id="apanel"><div class="tph"><b>'+adot(n)+esc(n)+' \u00b7 '+l.length+' LR'+(l.length>1?'s':'')+' \u00b7 '+arts+' article'+(arts===1?'':'s')+'</b><button type="button" class="link" data-act="audclose">Close</button></div><div class="chiprow">'+
+   l.map(function(i){var me=byAgg(i).filter(function(x){return x.n===n})[0],oth=byAgg(i).filter(function(x){return x.n!==n&&x.q>0});
+    return '<button type="button" class="lrchip" data-act="gocheck" data-w="0" data-id="'+i.id+'"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>'+(me.cr?'CR stock':me.q+' of '+i.noa+' article'+(i.noa>1?'s':''))+(oth.length?' \u00b7 also '+oth.map(function(x){return esc(x.n)+' '+x.q}).join(', '):'')+'</small>'+colBar(i)+'</button>'}).join('')+'</div><p class="hint2">Tap an LR to open it.</p></div>'}
+function audChart(){if(!teamOn())return '';var l=audStats().filter(function(r){return r.arts>0||r.cr});if(!l.length)return '';
+  var noa=sumNoa(S.items)||1,tot=l.reduce(function(m,r){return m+r.arts},0),den=Math.max(noa,tot);
+  return '<div class="tsec achart"><h4>Who found what</h4><div class="abar" role="img" aria-label="Articles found by each auditor">'+l.filter(function(r){return r.arts>0}).map(function(r){return '<button type="button" class="aseg" data-act="audopen" data-n="'+esc(r.n)+'" aria-label="'+esc(r.n)+' '+r.arts+' articles" style="width:'+(r.arts/den*100)+'%;background:'+acolor(r.n)+'"></button>'}).join('')+'</div>'+
+   '<p class="hint2">The grey part is articles not found or not checked yet. Tap a colour to see the LRs.</p><div class="achips">'+l.map(function(r){return '<button type="button" class="achip'+(S.audOpen===r.n?' on':'')+'" data-act="audopen" data-n="'+esc(r.n)+'"><i style="background:'+acolor(r.n)+'"></i><span><b>'+esc(r.n)+'</b><small>'+r.arts+' articles \u00b7 '+r.lrs+' LR'+(r.lrs===1?'':'s')+'</small></span></button>'}).join('')+'</div>'+(S.audOpen?audPanel(S.audOpen):'')+'</div>'}
 function wByText(i){return (physOf(i)>0&&i.pw&&i.pw.by)?String(i.pw.by):''}
 function audStats(){
   var m={},o=[];function g(n){if(!m[n]){m[n]={n:n,lrs:0,arts:0,nf:0,cr:0,wt:0,kg:0,sh:0};o.push(m[n])}return m[n]}
@@ -1713,7 +1745,7 @@ function audAoa(){
 function auditorSection(){
   var l=audStats();if(!l.length)return '';
   return '<section class="grp st-info"><header><h3>Who checked what</h3><span>Stock and weights by each auditor</span></header><div class="tw"><table><thead><tr><th>Auditor</th><th class="n">LRs checked</th><th class="n">Articles found</th><th class="n">Short LRs</th><th class="n">Not found LRs</th><th class="n">CR stock</th><th class="n">LRs weighed</th></tr></thead><tbody>'+
-    l.map(function(r){return '<tr><td><b>'+esc(r.n)+'</b></td><td class="n">'+r.lrs+'</td><td class="n">'+r.arts+'</td><td class="n">'+r.sh+'</td><td class="n">'+r.nf+'</td><td class="n">'+r.cr+'</td><td class="n">'+r.wt+'</td></tr>'}).join('')+'</tbody></table></div></section>';
+    l.map(function(r){return '<tr><td><b>'+(teamOn()?'<button type="button" class="anm" data-act="audopen" data-n="'+esc(r.n)+'">'+adot(r.n)+esc(r.n)+'</button>':esc(r.n))+'</b></td><td class="n">'+r.lrs+'</td><td class="n">'+r.arts+'</td><td class="n">'+r.sh+'</td><td class="n">'+r.nf+'</td><td class="n">'+r.cr+'</td><td class="n">'+r.wt+'</td></tr>'}).join('')+'</tbody></table></div></section>';
 }
 function askName(){
   if(document.getElementById('namebox'))return;
@@ -1828,7 +1860,7 @@ function rowHtml(i,open){
     '<span class="sl">'+esc(i.sl)+'</span><span class="lr">'+lrHtml(i.lr,i)+'</span>'+
     '<span class="noa"><small>NOA</small><b>'+i.noa+'</b></span>'+
     '<span class="meta">'+(i.remark?'<span class="rbadge">REMARK</span>':'')+esc(meta)+'</span><span class="pill">'+esc(pill)+'</span></button>'+
-    (open?ctlHtml(i,st(i)):extraHtml(i))+'</article>';
+    (W?'':colBar(i))+(open?ctlHtml(i,st(i)):extraHtml(i))+'</article>';
 }
 function bringRow(){
   var rw=document.querySelector('#results .row');if(!rw)return;
@@ -1873,7 +1905,7 @@ function ctlHtml(i,s){
     if(earlier(i))h+='<p class="note">Weight already taken earlier by the previous auditor (came to godown '+esc(dmy(i.indt))+').</p>';
     return h+pwBlock(i)+cftBlock(i)+remarkHtml(i)+'</div>';
   }
-  if(i.by&&i.by.length)h+='<p class="byl"><b>Checked by:</b> '+esc(byText(i))+'</p>';
+  if(i.by&&i.by.length)h+='<p class="byl"><b>Checked by:</b> '+byHtml(i)+'</p>';
   h+='<div class="big">'+
     '<button type="button" class="btn ok'+(s==='ok'?' on':'')+'" data-act="all" data-id="'+i.id+'">All found<small>'+i.noa+' of '+i.noa+'</small></button>'+
     '<button type="button" class="btn bad'+(s==='bad'?' on':'')+'" data-act="none" data-id="'+i.id+'">Not found<small>0 of '+i.noa+'</small></button></div>';
@@ -2243,7 +2275,8 @@ function tmSend(share){
     if(has)list.push(o);
   });
   Promise.resolve().then(function(){
-    var d={app:'stock-verify-work',v:2,label:TMN||'Auditor',sheet:S.fileName,total:S.items.length,noa:sumNoa(S.items),at:Date.now(),items:list,excess:S.excess.map(function(x){return {kind:x.kind,crno:x.crno,lr:x.lr,lr4:x.lr4,qty:x.qty,wt:x.wt,desc:x.desc,stn:x.stn,note:x.note,at:x.at}})};
+    teamNames().concat([TMN||'Auditor']).forEach(acolor);
+    var d={app:'stock-verify-work',v:2,label:TMN||'Auditor',acol:S.acol,sheet:S.fileName,total:S.items.length,noa:sumNoa(S.items),at:Date.now(),items:list,excess:S.excess.map(function(x){return {kind:x.kind,crno:x.crno,lr:x.lr,lr4:x.lr4,qty:x.qty,wt:x.wt,desc:x.desc,stn:x.stn,note:x.note,at:x.at}})};
     var txt=JSON.stringify(d),safe=(TMN||'auditor').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'auditor';
     var fname='Stock-check-'+safe+'-'+isoToday()+'.json';
     if(share){
@@ -2308,6 +2341,8 @@ function tmMerge(d){
   var snap=JSON.stringify({i:S.items,e:S.excess});
   var res=tmCore(d);
   var back=JSON.parse(snap);S.items=back.i;S.excess=back.e;
+  var pa={},po=[];d.items.forEach(function(t){var seen={};(t.by||[]).forEach(function(b){var n=b.n||'Auditor';if(!pa[n]){pa[n]={n:n,lrs:0,arts:0};po.push(pa[n])}if(!seen[n]){seen[n]=1;if(b.q>0||b.cr)pa[n].lrs++}if(b.q>0)pa[n].arts+=b.q})});
+  res.pa=po.filter(function(x){return x.lrs>0});
   S.tmPend={d:d,res:res};refresh();
   setTimeout(function(){var x=$('#tmpend');if(x)x.scrollIntoView({block:'center',behavior:'smooth'})},60);
 }
@@ -2315,6 +2350,7 @@ function tmApply(){
   var p=S.tmPend;if(!p)return;
   var snap=JSON.stringify({i:S.items,e:S.excess,c:S.tmC,l:S.tmLog});
   backupPrev();S.tmUndo=snap;try{localStorage.setItem(KEY+'.tmundo',snap)}catch(e){}
+  if(p.d.acol){var uv={};Object.keys(S.acol).forEach(function(k){uv[S.acol[k]]=k});Object.keys(p.d.acol).forEach(function(n){var v=p.d.acol[n];if(S.acol[n]==null&&uv[v]==null&&v>=0&&v<ACOLS.length){S.acol[n]=v;uv[v]=n}})}
   var res=tmCore(p.d);
   res.clashes.forEach(function(c){c.from=res.label;S.tmC=S.tmC.filter(function(x){return !(x.id===c.id&&x.type===c.type)});S.tmC.push(c)});
   S.tmLog.push({label:res.label,added:res.added,same:res.same,wAdd:res.wAdd,exAdd:res.exAdd,un:res.un,cl:res.clashes.length,at:Date.now()});
@@ -2331,7 +2367,7 @@ function tmPanel(){
   var h='';
   var p=S.tmPend;
   if(p){var r=p.res;
-    h+='<div class="tmres" id="tmpend"><b>Preview: file from '+esc(r.label)+'</b><br>Nothing is changed yet.<br>'+r.added+' new stock checks · '+r.same+' already the same'+(r.wAdd?' · '+r.wAdd+' weights':'')+(r.exAdd?' · '+r.exAdd+' excess / CR / HO entries':'')+' · <b>'+r.clashes.length+' clash'+(r.clashes.length===1?'':'es')+'</b>'+(r.un?' · '+r.un+' LRs not on your sheet (ignored)':'')+'<div class="acts2" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ok" data-act="tmapply">Apply merge</button><button type="button" class="btn line" data-act="tmcancel">Cancel</button></div></div>';
+    h+='<div class="tmres" id="tmpend"><b>Preview: file from '+esc(r.label)+'</b><br>Nothing is changed yet.<br>'+r.added+' new stock checks · '+r.same+' already the same'+(r.wAdd?' · '+r.wAdd+' weights':'')+(r.exAdd?' · '+r.exAdd+' excess / CR / HO entries':'')+' · <b>'+r.clashes.length+' clash'+(r.clashes.length===1?'':'es')+'</b>'+(r.un?' · '+r.un+' LRs not on your sheet (ignored)':'')+(r.pa&&r.pa.length?'<br><b>Found in this file:</b><br>'+r.pa.map(function(x){return adot(x.n)+esc(x.n)+': '+x.lrs+' LR'+(x.lrs===1?'':'s')+' \u00b7 '+x.arts+' articles'}).join('<br>'):'')+'<div class="acts2" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ok" data-act="tmapply">Apply merge</button><button type="button" class="btn line" data-act="tmcancel">Cancel</button></div></div>';
   }
   if(S.tmLog.length){
     h+='<div class="tmres"><b>Merged so far ('+S.tmLog.length+')</b>'+S.tmLog.map(function(m){return '<br>'+esc(m.label)+': '+m.added+' added · '+m.same+' same'+(m.wAdd?' · '+m.wAdd+' weights':'')+(m.exAdd?' · '+m.exAdd+' excess':'')+' · '+m.cl+' clash'+(m.cl===1?'':'es')}).join('')+(tmCanUndo()?'<div style="margin-top:8px"><button type="button" class="btn line" data-act="tmundo">Undo last merge</button></div>':'')+'</div>';
@@ -2344,6 +2380,8 @@ function tmPanel(){
       else{mine=tmLab(i,i.noa);theirs=tmLab(c.th,i.noa);if(c.sum){var sm=Math.min(i.noa,(i.found||0)+(c.th.found||0));both='<button type="button" data-act="tmboth" data-id="'+i.id+'" data-t="stock">Add both: '+(i.found||0)+' + '+(c.th.found||0)+' = '+sm+' of '+i.noa+'</button>'}}
       h+='<div class="tmcl"><div><b>'+lrHtml(i.lr,i)+'</b> · NOA '+i.noa+' · '+(c.type==='weight'?'Physical weight':'Stock check')+'</div><div class="vs"><span>Mine: <b>'+esc(mine)+'</b></span><span>'+esc(lab)+': <b>'+esc(theirs)+'</b></span></div><div class="acts2"><button type="button" data-act="tmmine" data-id="'+i.id+'" data-t="'+c.type+'">Keep mine</button><button type="button" data-act="tmtheirs" data-id="'+i.id+'" data-t="'+c.type+'">Use '+esc(lab)+'</button>'+both+'</div></div>';
     });
+    var nb=S.tmC.filter(function(c){return c.type==='stock'&&c.sum}).length;
+    if(nb>1)h+='<button type="button" class="btn info" data-act="tmbothall" style="margin-bottom:8px">Add both for all '+nb+' partial clashes</button>';
     h+='<button type="button" class="btn line" data-act="tmmineall">Keep mine for all remaining</button>';
   }
   return h;
@@ -2705,7 +2743,7 @@ function extraHtml(i){
     var wb=wbadge(i);if(wb)p.push(wb);
     if(wByText(i))p.push('<b>Weighed by:</b> '+esc(wByText(i)));
     if(cftMissing(i)&&physOf(i)>0)p.push('<span class="wbadge bad">CFT missing</span>');
-  }else{if(i.hist&&i.hist.length>1)p.push('<b>Found in rounds:</b> '+i.hist.join(' + '));if(i.by&&i.by.length)p.push('<b>Checked by:</b> '+esc(byText(i)))}
+  }else{if(i.hist&&i.hist.length>1)p.push('<b>Found in rounds:</b> '+i.hist.join(' + '));if(i.by&&i.by.length)p.push('<b>Checked by:</b> '+byHtml(i))}
   return (p.length?'<p class="rmk">'+p.join(' &nbsp;·&nbsp; ')+'</p>':'')+(i.remark?'<p class="rnote"><b>REMARK</b>'+esc(i.remark)+'</p>':'');
 }
 function cftSection(){
@@ -2793,6 +2831,7 @@ function renderSummary(){
     tb2('cr','st-cr','CR stock',c.cr,sumNoa(g.cr)+' articles delivered')+
     (remCount()?tb2('rem','st-note','Remarks',remCount(),'LRs with a remark'):'')+
     '</div></div>'+
+    audChart()+
     '<div class="tsec"><h4>Weight</h4><div class="tiles g2">'+
     tb2('wt','st-info','Weights taken',ws.n,'of '+c.total+' LRs')+
     (ws.n?tb2('lift','st-info','Lifted on scale',liftedTotal().toFixed(1),'kg \u00b7 '+tonStr(liftedTotal())):'')+
@@ -2958,6 +2997,9 @@ document.addEventListener('click',function(e){
     case 'splitclear':S.split=null;if(S.filter==='mine')S.filter='all';save();refresh();break;
     case 'splitshow':S.filter='mine';S.tab='check';S.q='';S.open=null;save();refresh();window.scrollTo(0,0);break;
     case 'tmmineall':S.tmC=[];save();refresh();break;
+    case 'audopen':{var an=el.getAttribute('data-n');S.audOpen=S.audOpen===an?null:an;renderSummary();setTimeout(function(){var ap=$('#apanel');if(ap)ap.scrollIntoView({block:'nearest',behavior:'smooth'})},50);break}
+    case 'audclose':S.audOpen=null;renderSummary();break;
+    case 'tmbothall':{S.tmC.filter(function(c){return c.type==='stock'&&c.sum}).forEach(function(c){var it=S.items[c.id];if(!it)return;var m9=it.found||0,t9=c.th.found||0;it.hist=((it.hist&&it.hist.length)?it.hist:[m9]).concat(t9);it.found=Math.min(it.noa,m9+t9);it.cr=false;it.by=(it.by||[]).concat(c.th.by||[])});S.tmC=S.tmC.filter(function(c){return !(c.type==='stock'&&c.sum)});save();refresh();toast('Added both for all partial clashes');break}
     case 'tmtheirs':case 'tmboth':if(S.tmC){var ty=el.getAttribute('data-t')||'weight',cc=S.tmC.filter(function(c){return c.id===id&&c.type===ty})[0];if(cc){var it9=S.items[id];
       if(ty==='stock'&&act==='tmboth'){var m9=it9.found||0,t9=cc.th.found||0;it9.hist=((it9.hist&&it9.hist.length)?it9.hist:[m9]).concat(t9);it9.found=Math.min(it9.noa,m9+t9);it9.cr=false;it9.by=(it9.by||[]).concat(cc.th.by||[])}
       else if(ty==='stock'){it9.found=cc.th.found;it9.hist=cc.th.hist;it9.cr=cc.th.cr;it9.by=cc.th.by}
@@ -3186,7 +3228,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=76; /* internal build number; 59 is shown as V1.1 */
+  var APPV=77; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
