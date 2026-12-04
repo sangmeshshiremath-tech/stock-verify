@@ -802,6 +802,9 @@ html{scroll-padding-bottom:30px}
 .cbar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--line);margin:0 14px 10px}
 .cbar i{display:block;height:100%;box-shadow:inset -2px 0 0 var(--surface)}
 .lrchip .cbar{margin:6px 0 0;width:100%}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:8px 4px;font-size:13px;color:var(--ink2)}
+.clegend b{color:var(--ink)}
+.clegend span{white-space:nowrap}
 .adot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.15)}
 .achart .abar{display:flex;height:26px;border-radius:9px;overflow:hidden;background:var(--line);margin:8px 0}
 .aseg{border:0;padding:0;height:100%;min-width:6px;box-shadow:inset -2px 0 0 var(--surface);cursor:pointer}
@@ -858,7 +861,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V2.9 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V3 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -881,7 +884,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 2.9</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 3</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -1715,19 +1718,21 @@ var ACOLS=['#D6247F','#8A5A2B','#607D8B','#9AB51E','#4B3FB8','#3AA0E8','#263238'
 function acolor(n){n=n||'Auditor';if(S.acol[n]==null){var used={};Object.keys(S.acol).forEach(function(k){used[S.acol[k]]=1});var x=0;while(used[x]&&x<ACOLS.length)x++;S.acol[n]=x%ACOLS.length}return ACOLS[S.acol[n]]}
 function teamNames(){var m={},o=[];S.items.forEach(function(i){byAgg(i).forEach(function(x){if((x.q>0||x.cr)&&!m[x.n]){m[x.n]=1;o.push(x.n)}})});return o}
 function teamOn(){return teamNames().length>1||S.tmLog.length>0}
+function aname(n){return n+(n===TMN?' (you)':'')}
+function colLegend(){var l=teamNames();if(TMN&&l.indexOf(TMN)<0)l.unshift(TMN);if(l.length<2)return '';return '<div class="clegend"><b>Auditor colours:</b> '+l.map(function(n){return '<span>'+adot(n)+esc(aname(n))+'</span>'}).join('')+'</div>'}
 function adot(n){return '<i class="adot" style="background:'+acolor(n)+'"></i>'}
-function byHtml(i){if(!teamOn())return esc(byText(i));return byAgg(i).map(function(x){return adot(x.n)+esc(x.cr?x.n+' (CR stock)':x.q>0?x.n+' '+x.q+(x.q===1?' article':' articles'):x.n+' (not found)')}).join(' &nbsp;·&nbsp; ')}
+function byHtml(i){if(!teamOn())return esc(byText(i));return byAgg(i).map(function(x){return adot(x.n)+esc(x.cr?aname(x.n)+' (CR stock)':x.q>0?aname(x.n)+' '+x.q+(x.q===1?' article':' articles'):x.n+' (not found)')}).join(' &nbsp;·&nbsp; ')}
 function colBar(i){if(!teamOn())return '';var a=byAgg(i).filter(function(x){return x.q>0});if(!a.length)return '';var tot=a.reduce(function(m,x){return m+x.q},0),den=Math.max(i.noa,tot);
   return '<div class="cbar" role="img" aria-label="'+esc(byText(i))+'">'+a.map(function(x){return '<i style="width:'+(x.q/den*100)+'%;background:'+acolor(x.n)+'"></i>'}).join('')+'</div>'}
 function audList(n){return S.items.filter(function(i){return byAgg(i).some(function(x){return x.n===n&&(x.q>0||x.cr)})})}
 function audPanel(n){var l=audList(n);if(!l.length)return '';var arts=l.reduce(function(m,i){return m+byAgg(i).filter(function(x){return x.n===n}).reduce(function(a,x){return a+x.q},0)},0);
-  return '<div class="tpanel" id="apanel"><div class="tph"><b>'+adot(n)+esc(n)+' \u00b7 '+l.length+' LR'+(l.length>1?'s':'')+' \u00b7 '+arts+' article'+(arts===1?'':'s')+'</b><button type="button" class="link" data-act="audclose">Close</button></div><div class="chiprow">'+
+  return '<div class="tpanel" id="apanel"><div class="tph"><b>'+adot(n)+esc(aname(n))+' \u00b7 '+l.length+' LR'+(l.length>1?'s':'')+' \u00b7 '+arts+' article'+(arts===1?'':'s')+'</b><button type="button" class="link" data-act="audclose">Close</button></div><div class="chiprow">'+
    l.map(function(i){var me=byAgg(i).filter(function(x){return x.n===n})[0],oth=byAgg(i).filter(function(x){return x.n!==n&&x.q>0});
     return '<button type="button" class="lrchip" data-act="gocheck" data-w="0" data-id="'+i.id+'"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>'+(me.cr?'CR stock':me.q+' of '+i.noa+' article'+(i.noa>1?'s':''))+(oth.length?' \u00b7 also '+oth.map(function(x){return esc(x.n)+' '+x.q}).join(', '):'')+'</small>'+colBar(i)+'</button>'}).join('')+'</div><p class="hint2">Tap an LR to open it.</p></div>'}
 function audChart(){if(!teamOn())return '';var l=audStats().filter(function(r){return r.arts>0||r.cr});if(!l.length)return '';
   var noa=sumNoa(S.items)||1,tot=l.reduce(function(m,r){return m+r.arts},0),den=Math.max(noa,tot);
   return '<div class="tsec achart"><h4>Who found what</h4><div class="abar" role="img" aria-label="Articles found by each auditor">'+l.filter(function(r){return r.arts>0}).map(function(r){return '<button type="button" class="aseg" data-act="audopen" data-n="'+esc(r.n)+'" aria-label="'+esc(r.n)+' '+r.arts+' articles" style="width:'+(r.arts/den*100)+'%;background:'+acolor(r.n)+'"></button>'}).join('')+'</div>'+
-   '<p class="hint2">The grey part is articles not found or not checked yet. Tap a colour to see the LRs.</p><div class="achips">'+l.map(function(r){return '<button type="button" class="achip'+(S.audOpen===r.n?' on':'')+'" data-act="audopen" data-n="'+esc(r.n)+'"><i style="background:'+acolor(r.n)+'"></i><span><b>'+esc(r.n)+'</b><small>'+r.arts+' articles \u00b7 '+r.lrs+' LR'+(r.lrs===1?'':'s')+'</small></span></button>'}).join('')+'</div>'+(S.audOpen?audPanel(S.audOpen):'')+'</div>'}
+   '<p class="hint2">The grey part is articles not found or not checked yet. Tap a colour to see the LRs.</p><div class="achips">'+l.map(function(r){return '<button type="button" class="achip'+(S.audOpen===r.n?' on':'')+'" data-act="audopen" data-n="'+esc(r.n)+'"><i style="background:'+acolor(r.n)+'"></i><span><b>'+esc(aname(r.n))+'</b><small>'+r.arts+' articles \u00b7 '+r.lrs+' LR'+(r.lrs===1?'':'s')+'</small></span></button>'}).join('')+'</div>'+(S.audOpen?audPanel(S.audOpen):'')+'</div>'}
 function wByText(i){return (physOf(i)>0&&i.pw&&i.pw.by)?String(i.pw.by):''}
 function audStats(){
   var m={},o=[];function g(n){if(!m[n]){m[n]={n:n,lrs:0,arts:0,nf:0,cr:0,wt:0,kg:0,sh:0};o.push(m[n])}return m[n]}
@@ -1745,7 +1750,7 @@ function audAoa(){
 function auditorSection(){
   var l=audStats();if(!l.length)return '';
   return '<section class="grp st-info"><header><h3>Who checked what</h3><span>Stock and weights by each auditor</span></header><div class="tw"><table><thead><tr><th>Auditor</th><th class="n">LRs checked</th><th class="n">Articles found</th><th class="n">Short LRs</th><th class="n">Not found LRs</th><th class="n">CR stock</th><th class="n">LRs weighed</th></tr></thead><tbody>'+
-    l.map(function(r){return '<tr><td><b>'+(teamOn()?'<button type="button" class="anm" data-act="audopen" data-n="'+esc(r.n)+'">'+adot(r.n)+esc(r.n)+'</button>':esc(r.n))+'</b></td><td class="n">'+r.lrs+'</td><td class="n">'+r.arts+'</td><td class="n">'+r.sh+'</td><td class="n">'+r.nf+'</td><td class="n">'+r.cr+'</td><td class="n">'+r.wt+'</td></tr>'}).join('')+'</tbody></table></div></section>';
+    l.map(function(r){return '<tr><td><b>'+(teamOn()?'<button type="button" class="anm" data-act="audopen" data-n="'+esc(r.n)+'">'+adot(r.n)+esc(aname(r.n))+'</button>':esc(r.n))+'</b></td><td class="n">'+r.lrs+'</td><td class="n">'+r.arts+'</td><td class="n">'+r.sh+'</td><td class="n">'+r.nf+'</td><td class="n">'+r.cr+'</td><td class="n">'+r.wt+'</td></tr>'}).join('')+'</tbody></table></div></section>';
 }
 function askName(){
   if(document.getElementById('namebox'))return;
@@ -1989,6 +1994,7 @@ function narrowChips(list,q){
 }
 function renderResults(){
   var q=S.q.trim(),list,h='',W=S.tab==='wt';
+  if(!W&&teamOn())h+=colLegend();
   if(S.xform&&!W){$('#results').innerHTML=xformHtml();return}
   if(q){
     var all=matches(q),extra=0,qu=q.toUpperCase();
@@ -2367,7 +2373,7 @@ function tmPanel(){
   var h='';
   var p=S.tmPend;
   if(p){var r=p.res;
-    h+='<div class="tmres" id="tmpend"><b>Preview: file from '+esc(r.label)+'</b><br>Nothing is changed yet.<br>'+r.added+' new stock checks · '+r.same+' already the same'+(r.wAdd?' · '+r.wAdd+' weights':'')+(r.exAdd?' · '+r.exAdd+' excess / CR / HO entries':'')+' · <b>'+r.clashes.length+' clash'+(r.clashes.length===1?'':'es')+'</b>'+(r.un?' · '+r.un+' LRs not on your sheet (ignored)':'')+(r.pa&&r.pa.length?'<br><b>Found in this file:</b><br>'+r.pa.map(function(x){return adot(x.n)+esc(x.n)+': '+x.lrs+' LR'+(x.lrs===1?'':'s')+' \u00b7 '+x.arts+' articles'}).join('<br>'):'')+'<div class="acts2" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ok" data-act="tmapply">Apply merge</button><button type="button" class="btn line" data-act="tmcancel">Cancel</button></div></div>';
+    h+='<div class="tmres" id="tmpend"><b>Preview: file from '+esc(r.label)+'</b><br>Nothing is changed yet.<br>'+r.added+' new stock checks · '+r.same+' already the same'+(r.wAdd?' · '+r.wAdd+' weights':'')+(r.exAdd?' · '+r.exAdd+' excess / CR / HO entries':'')+' · <b>'+r.clashes.length+' clash'+(r.clashes.length===1?'':'es')+'</b>'+(r.un?' · '+r.un+' LRs not on your sheet (ignored)':'')+(r.pa&&r.pa.length?'<br><b>Found in this file:</b><br>'+r.pa.map(function(x){return adot(x.n)+esc(aname(x.n))+': '+x.lrs+' LR'+(x.lrs===1?'':'s')+' \u00b7 '+x.arts+' articles'}).join('<br>'):'')+'<div class="acts2" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn ok" data-act="tmapply">Apply merge</button><button type="button" class="btn line" data-act="tmcancel">Cancel</button></div></div>';
   }
   if(S.tmLog.length){
     h+='<div class="tmres"><b>Merged so far ('+S.tmLog.length+')</b>'+S.tmLog.map(function(m){return '<br>'+esc(m.label)+': '+m.added+' added · '+m.same+' same'+(m.wAdd?' · '+m.wAdd+' weights':'')+(m.exAdd?' · '+m.exAdd+' excess':'')+' · '+m.cl+' clash'+(m.cl===1?'':'es')}).join('')+(tmCanUndo()?'<div style="margin-top:8px"><button type="button" class="btn line" data-act="tmundo">Undo last merge</button></div>':'')+'</div>';
@@ -2413,7 +2419,7 @@ function splitBox(){
 function teamSection(){
   return '<section class="grp st-info"><header><h3>Two or more auditors</h3><span>Combine stock checks and weights done on different phones</span></header><div class="labbox">'+
     '<p class="tmnote">Everyone loads the same stock sheet and works from their own end. At the end, each partner taps Share, picks WhatsApp and sends the file. The collecting person long-presses the file in WhatsApp, saves it to the phone, then taps Merge. The file carries the stock check, remarks, weights, CFT and excess entries.</p>'+
-    splitBox()+'<label>Your name for the file<input id="tmname" class="tmname" type="text" maxlength="40" placeholder="e.g. Ravi" value="'+esc(TMN)+'"></label>'+
+    (teamOn()?colLegend():'')+splitBox()+'<label>Your name for the file<input id="tmname" class="tmname" type="text" maxlength="40" placeholder="e.g. Ravi" value="'+esc(TMN)+'"></label>'+
     '<div class="acts"><button type="button" class="btn info" data-act="tmshare">Share my work on WhatsApp</button><button type="button" class="btn line" data-act="tmsend">Save my work as a file</button><button type="button" class="btn line" data-act="tmpick">Merge a partner\'s file</button></div>'+
     tmPanel()+'</div></section>';
 }
@@ -3228,7 +3234,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=77; /* internal build number; 59 is shown as V1.1 */
+  var APPV=78; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
