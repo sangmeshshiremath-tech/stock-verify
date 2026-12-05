@@ -861,7 +861,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V3.1 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V3.2 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -884,7 +884,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 3.1</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 3.2</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -2788,7 +2788,7 @@ function sumSearchHtml(q){
   }
   return h+'</div>';
 }
-var TTITLE={total:'All LRs on the sheet',acct:'A · Account party LRs (CFT compulsory)',ok:'All found',warn:'Short',bad:'Not found',idle:'Not checked',cr:'CR stock (delivered during audit)',wt:'Weights taken',lift:'Labour lifted on scale',loss:'Weight loss (physical more than charged)',rem:'LRs with a remark',excess:'Excess',crr:'CR raised',ho:'HO line stock'};
+var TTITLE={total:'All LRs on the sheet',acct:'A · Account party LRs (CFT compulsory)',wty:'W · Weighty LRs',aw:'A + W · Account party and weighty LRs',ok:'All found',warn:'Short',bad:'Not found',idle:'Not checked',cr:'CR stock (delivered during audit)',wt:'Weights taken',lift:'Labour lifted on scale',loss:'Weight loss (physical more than charged)',rem:'LRs with a remark',excess:'Excess',crr:'CR raised',ho:'HO line stock'};
 function tileData(k){
   var g=groups(),ex=k==='excess'||k==='crr'||k==='ho';
   if(ex){var kind=k==='crr'?'cr':k;return {ex:true,list:exList(kind)}}
@@ -2797,6 +2797,8 @@ function tileData(k){
   else if(k==='wt'||k==='lift')l=wtItems();
   else if(k==='loss')l=S.items.filter(function(i){return wlossOf(i)>0}).sort(function(a,b){return wlossOf(b)-wlossOf(a)});
   else if(k==='rem')l=S.items.filter(hasRem);
+  else if(k==='wty')l=S.items.filter(function(i){return lrFlags(i).w}).sort(function(a,b){return (cftDims(a)?1:0)-(cftDims(b)?1:0)});
+  else if(k==='aw')l=S.items.filter(function(i){var f=lrFlags(i);return f.w&&f.a}).sort(function(a,b){return (cftDims(a)?1:0)-(cftDims(b)?1:0)});
   else if(k==='acct')l=S.items.filter(function(i){return i.md==='A'}).sort(function(a,b){return (cftDims(a)?1:0)-(cftDims(b)?1:0)});
   else l=g[k]||[];
   return {ex:false,list:l};
@@ -2807,7 +2809,7 @@ function tileChipSmall(k,i){
   if(k==='lift')return liftedOf(i).toFixed(2)+' kg lifted';
   if(k==='loss')return '+'+wlossOf(i).toFixed(2)+' kg';
   if(k==='rem')return String(i.remark).slice(0,40);
-  if(k==='acct')return (cftDims(i)?'CFT '+cftOf(i).toFixed(2):'CFT pending')+' · '+(physOf(i)>0?kgS(physOf(i))+' kg':'not weighed');
+  if(k==='acct'||k==='wty'||k==='aw')return (cftDims(i)?'CFT '+cftOf(i).toFixed(2):'CFT pending')+' · '+(physOf(i)>0?kgS(physOf(i))+' kg':'not weighed');
   if(k==='total')return stLab(i);
   return 'NOA '+i.noa;
 }
@@ -2816,7 +2818,7 @@ function tilePanel(){
   var d=tileData(k),l=d.list;if(!l.length)return '';
   var h='<div class="tpanel tp-'+k+'" id="tpanel"><div class="tph"><b>'+(TTITLE[k]||k)+' · '+l.length+(d.ex?(l.length>1?' entries':' entry'):' LR'+(l.length>1?'s':''))+'</b><button type="button" class="link" data-act="tileclose">Close</button></div><div class="chiprow">';
   if(d.ex)h+=l.map(function(x){return '<div class="lrchip"><span class="lrh">'+(x.lr||x.lr4?esc(x.lr||x.lr4):'No LR / name')+'</span><small>'+x.qty+' article'+(+x.qty>1?'s':'')+(x.crno?' · CR '+esc(x.crno):'')+(x.wt?' · '+esc(x.wt)+' kg':'')+(x.desc?' · '+esc(x.desc):'')+'</small>'+exActs(x,exKind(x))+'</div>'}).join('');
-  else h+=l.map(function(i){return '<button type="button" class="lrchip" data-act="gocheck" data-w="'+((k==='wt'||k==='lift'||k==='loss'||k==='acct')?1:0)+'" data-id="'+i.id+'"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>'+esc(tileChipSmall(k,i))+'</small></button>'}).join('');
+  else h+=l.map(function(i){return '<button type="button" class="lrchip" data-act="gocheck" data-w="'+((k==='wt'||k==='lift'||k==='loss'||k==='acct'||k==='wty'||k==='aw')?1:0)+'" data-id="'+i.id+'"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>'+esc(tileChipSmall(k,i))+'</small></button>'}).join('');
   h+='</div>'+(d.ex?'':'<p class="hint2">Tap an LR to open it.</p>')+'</div>';
   return h;
 }
@@ -2846,7 +2848,14 @@ function renderSummary(){
     (ws.n?tb2('lift','st-info','Lifted on scale',liftedTotal().toFixed(1),'kg \u00b7 '+tonStr(liftedTotal())):'')+
     (ws.n?tb2('loss','st-loss','Weight loss',ws.loss,ws.kg.toFixed(2)+' kg over charged'):'')+
     '</div></div>'+
-    (acctN?'<div class="tsec"><h4>Account party</h4><div class="tiles g2">'+tb2('acct','st-acct','A \u00b7 Account party',acctN,'CFT done '+acctDone+' \u00b7 pending '+(acctN-acctDone))+'</div></div>':'')+
+    (function(){var wl=S.items.filter(function(i){return lrFlags(i).w}),awl=wl.filter(function(i){return lrFlags(i).a});
+    if(!acctN&&!wl.length)return '';
+    function dn(l){return l.filter(cftDims).length}
+    return '<div class="tsec"><h4>Account party and weighty</h4><div class="tiles g2">'+
+      (acctN?tb2('acct','st-acct','A \u00b7 Account party',acctN,'CFT done '+acctDone+' \u00b7 pending '+(acctN-acctDone)):'')+
+      (wl.length?tb2('wty','st-loss','W \u00b7 Weighty',wl.length,'CFT done '+dn(wl)+' \u00b7 pending '+(wl.length-dn(wl))):'')+
+      (awl.length?tb2('aw','st-note','A + W \u00b7 Account party and weighty',awl.length,'CFT done '+dn(awl)+' \u00b7 pending '+(awl.length-dn(awl))):'')+
+      '</div></div>'})()+
     '<div class="tsec"><h4>Extra stock</h4><div class="tiles g3">'+
     tb2('excess','st-info','Excess',exList('excess').length,exQty('excess')+' articles')+
     tb2('crr','st-info','CR raised',exList('cr').length,exQty('cr')+' articles')+
@@ -3237,7 +3246,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=79; /* internal build number; 59 is shown as V1.1 */
+  var APPV=80; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
