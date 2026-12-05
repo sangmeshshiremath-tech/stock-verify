@@ -861,7 +861,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V3.2 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V3.5 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -884,7 +884,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 3.2</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 3.5</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -2187,7 +2187,7 @@ function labourNotes(rk){
 function labourAoa(){
   var rk=rateKg(),head=['Sl','LR No','From (Booking Stn)','Total articles (NOA)','What labour lifted on the scale','Articles lifted','Lifted on scale (kg)','Physical weight of whole LR (kg)'];
   if(rk)head.push('Amount (Rs)');
-  var out=[['','LABOUR LIFTED STATEMENT'],['','Branch: '+(hoBranch()||'-')+'   |   Date: '+dmy(S.idate||isoToday())],[],head],tl=0,tn=0,ta=0,tp=0;
+  var out=[['','LABOUR LIFTED STATEMENT'],['','Branch: '+(hoBranch()||'-')+'   |   Branch code: '+(String(S.bcode||'').trim()||'-')+'   |   Date: '+dmy(S.idate||isoToday())],['','Name of IA: '+(String(S.ia||TMN||'').trim()||'-')+'   |   Employee ID: '+(String(S.eid||'').trim()||'-')],[],head],tl=0,tn=0,ta=0,tp=0;
   wtItems().forEach(function(i){
     var l=liftedOf(i),pw=physOf(i),la=liftedArts(i);tl+=l;tn+=i.noa;ta+=la;tp+=pw;
     var r=[i.sl,String(i.lr),i.stn||'',i.noa,howWeighed(i),la||'',rd2(l),rd2(pw)];
@@ -2201,6 +2201,7 @@ function labourAoa(){
   return out;
 }
 function labourExport(){
+if(hoMissing())return;
   if(!wtItems().length){toast('No weights entered yet');return}
   var aoa=labourAoa(),tsv=aoa.map(function(r){return r.join('\t')}).join('\n');
   if(!DL||typeof XLSX==='undefined'){copyTsv(tsv);return}
@@ -2630,7 +2631,8 @@ function wgRows(kind){
   return out;
 }
 function wgX(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function wgBuild(rows,iaName,title){
+function wgBuild(rows,iaName,title,info){
+  info=info||{};
   var cols=[18.72,15.74,17.23,11.69,6.2,32.73,48.22,10.9,19.09,20.08,18];
   var L='ABCDEFGHIJK';
   function sc(ref,v,s){return '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+wgX(v)+'</t></is></c>'}
@@ -2639,8 +2641,8 @@ function wgBuild(rows,iaName,title){
   var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" zoomScale="90" zoomScaleNormal="90"/></sheetViews><sheetFormatPr defaultRowHeight="20.05"/><cols>'+cols.map(function(w,k){return '<col min="'+(k+1)+'" max="'+(k+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols><sheetData>';
   function blank(r){var s='<row r="'+r+'" ht="20.05" customHeight="1">';for(var k=0;k<11;k++)s+=ec(L[k]+r,2);return s+'</row>'}
   x+='<row r="1" ht="20.05" customHeight="1">'+sc('A1',title||'DETAILS OF WEIGHTY GOODS',2)+L.slice(1).split('').map(function(c){return ec(c+'1',2)}).join('')+'</row>';
-  x+=blank(2);
-  x+='<row r="3" ht="20.05" customHeight="1">'+sc('A3','INTERNAL AUDITOR NAME : '+(iaName||'______________________________'),2)+L.slice(1).split('').map(function(c){return ec(c+'3',2)}).join('')+'</row>';
+  x+='<row r="2" ht="20.05" customHeight="1">'+sc('A2','BRANCH NAME : '+(info.br||'')+'          BRANCH CODE : '+(info.bc||''),2)+L.slice(1).split('').map(function(c){return ec(c+'2',2)}).join('')+'</row>';
+  x+='<row r="3" ht="20.05" customHeight="1">'+sc('A3','INTERNAL AUDITOR NAME : '+(iaName||'______________________________')+'          EMPLOYEE ID : '+(info.eid||''),2)+L.slice(1).split('').map(function(c){return ec(c+'3',2)}).join('')+'</row>';
   x+=blank(4);
   var H=['VISITED\nBRANCH\nNAME','DATE','LR NO','Mode','ART','C/MENT\nBOOKED\nFROM\nBRANCH','MATERIAL\n& PKG','ACTUAL\nWEIGHT','A.WT X 1728 ÷ LBH','> 15 - WEIGHTY\n< 15 - NON-\nWEIGHTY','REMARKS'];
   x+='<row r="5" ht="73.1" customHeight="1">'+H.map(function(t,k){return sc(L[k]+'5',t,1)}).join('')+'</row>';
@@ -2660,18 +2662,19 @@ function wgBuild(rows,iaName,title){
   return z.generateAsync({type:'uint8array',compression:'DEFLATE'});
 }
 function wgMake(kind){
+  if(hoMissing())return;
   var rows=wgRows(kind);
   if(!rows.length){toast(kind==='a'?'No account party LRs with CFT yet':kind==='w'?'No weighty LRs with CFT yet':'No account party or weighty LRs with CFT yet');return}
   if(typeof JSZip==='undefined'||!DL){toast('Saving is not available here');return}
   var nm=kind==='a'?'Details-of-account-party-goods-':'Details-of-weighty-goods-',tt=kind==='a'?'DETAILS OF ACCOUNT PARTY GOODS':'DETAILS OF WEIGHTY GOODS';
-  wgBuild(rows,String(S.ia||TMN||'').trim(),tt).then(function(buf){
+  wgBuild(rows,String(S.ia||TMN||'').trim(),tt,{br:hoBranch(),bc:String(S.bcode||'').trim(),eid:String(S.eid||'').trim()}).then(function(buf){
     return DL.save({filename:nm+isoToday()+'.xlsx',data:buf}).then(function(){toast((kind==='a'?'Account party details':'Weighty goods details')+' saved ('+rows.length+' LRs)')},function(e){if(e&&e.code==='declined')return;toast('Could not save the file')});
   },function(){toast('Could not build the file')});
 }
 function repSection(){
   var n=wtItems().length,rows=wgRows(),brs={};rows.forEach(function(r){brs[r.br]=1});var nb=Object.keys(brs).length;
   if(!n&&!rows.length)return '';
-  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and labour statements</span></header><div class="labbox"><div class="two" style="grid-template-columns:1fr 2fr"><label>Branch code*<input id="hobc" class="hobc" type="text" autocomplete="off" value="'+esc(S.bcode||'')+'" placeholder="e.g. 1234"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label></div><p class="hostate">'+stateNote()+'</p><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><div class="two" style="grid-template-columns:1fr 1.6fr"><label>Employee ID*<input id="hoeid" class="hoeid" type="text" autocomplete="off" value="'+esc(S.eid||'')+'" placeholder="e.g. 12345"></label><label>Name of IA*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the HO underweight format: S N, LR No, LR type, Art, branch code, branch name, inspection date, booking branch, actual, charged and physical weight, Diff, Employee ID and Name of IA.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgRows('w').length+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><button type="button" class="btn line" data-act="wgmake" data-k="" style="margin-top:8px">Both together (Excel) · '+rows.length+' LRs</button><p class="hint2">CFT details in your DETAILS OF WEIGHTY GOODS format: one file for weighty LRs, one for account party (A) LRs, or both together. A weighty account party LR (A+W) is in both separate files. Branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches, in your DETAILS OF WEIGHTY GOODS format. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labxlsx">Labour statement (Excel) \u00b7 '+n+' LRs</button><p class="hint2">What labour actually lifted on the scale, line by line. To add a rate and see the amount, use Labour payment statement further down.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and labour statements</span></header><div class="labbox"><div class="two" style="grid-template-columns:1fr 2fr"><label>Branch code*<input id="hobc" class="hobc" type="text" autocomplete="off" value="'+esc(S.bcode||'')+'" placeholder="e.g. 1234"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label></div><p class="hostate">'+stateNote()+'</p><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><div class="two" style="grid-template-columns:1fr 1.6fr"><label>Employee ID*<input id="hoeid" class="hoeid" type="text" autocomplete="off" value="'+esc(S.eid||'')+'" placeholder="e.g. 12345"></label><label>Name of IA*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the HO underweight format: S N, LR No, LR type, Art, branch code, branch name, inspection date, booking branch, actual, charged and physical weight, Diff, Employee ID and Name of IA.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgRows('w').length+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">CFT details in your DETAILS OF WEIGHTY GOODS format: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labxlsx">Labour statement (Excel) \u00b7 '+n+' LRs</button><p class="hint2">What labour actually lifted on the scale, line by line. To add a rate and see the amount, use Labour payment statement further down.</p></div></section>';
 }
 function hoSection(){
   var n=wtItems().length;if(!n)return '';
@@ -3246,7 +3249,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=80; /* internal build number; 59 is shown as V1.1 */
+  var APPV=83; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
