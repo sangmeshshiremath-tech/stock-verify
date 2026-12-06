@@ -861,7 +861,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V3.5 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V3.7 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -884,7 +884,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 3.5</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 3.7</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -902,14 +902,14 @@ html{scroll-padding-bottom:30px}
 'use strict';
 var KEY='lrchk.v1';
 var sumAnim=false;
-var S={idate:'',ia:'',hobr:'',bcode:'',eid:'',bid:null,bname:'',confirmDel:null,rate:'',rateU:'tonne',kgf:8,fileName:'',sample:false,items:[],excess:[],dups:0,q:'',filter:'all',tab:'check',open:null,last:null,confirmNew:false,confirmBulk:false,numeric:true,mapperRows:null,tmC:[],tmLog:[],tmPend:null,tmUndo:null,split:null,acol:{},audOpen:null};
+var S={idate:'',ia:'',hobr:'',bcode:'',eid:'',bid:null,bname:'',confirmDel:null,rate:'',rateU:'tonne',kgf:8,fileName:'',sample:false,items:[],excess:[],dups:0,q:'',filter:'all',tab:'check',open:null,last:null,confirmNew:false,confirmBulk:false,numeric:true,mapperRows:null,tmC:[],tmLog:[],tmPend:null,tmUndo:null,split:null,wtMin:false,acol:{},audOpen:null};
 var $=function(s,r){return (r||document).querySelector(s)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var norm=function(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')};
 
 /* ---------- storage (optional convenience) ---------- */
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,split:S.split,acol:S.acol,savedAt:Date.now()}));S.saveOk=true;S.savedAt=new Date()}
+  try{localStorage.setItem(KEY,JSON.stringify({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,split:S.split,acol:S.acol,savedAt:Date.now()}));S.saveOk=true;S.savedAt=new Date()}
   catch(e){S.saveOk=false}
   brSync();
   showSaved();
@@ -933,7 +933,7 @@ function carryOver(name,items){
     return {excess:d.excess||[]};
   }catch(e){return null}
 }
-function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=d.filter||'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=d.tmC||[];S.tmLog=d.tmLog||[];S.split=d.split||null;S.bcode=d.bcode||'';S.eid=d.eid||'';S.acol=d.acol||{};return true}catch(e){return false}}
+function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtMin=d.wtMin===true;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=d.filter||'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=d.tmC||[];S.tmLog=d.tmLog||[];S.split=d.split||null;S.bcode=d.bcode||'';S.eid=d.eid||'';S.acol=d.acol||{};return true}catch(e){return false}}
 function wipe(){backupPrev();try{localStorage.removeItem(KEY)}catch(e){}}
 
 /* ---------- status helpers ---------- */
@@ -983,6 +983,9 @@ function dtOf(v){
   return y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2);
 }
 function dmy(s){if(!s)return '';var p=s.split('-');return p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+p[0]}
+/* LRs billed at the minimum weight (20 kg inside the state, 40 kg outside) whatever they weigh: nothing to check on the scale. Account party (A) and weighty (W) LRs are never skipped: weight and CFT are compulsory for them */
+function minBilled(i){var fl=lrFlags(i);if(fl.a||fl.w)return false;var m=minWt(i);if(!m)return false;var c=parseFloat(cwtSheet(i));if(!(c>0))return false;return c<=m&&awtOf(i)<=m}
+function minSkipped(i){return !!S.wtMin&&minBilled(i)&&!(physOf(i)>0)}
 function earlier(i){return !!(S.wtUpto&&i.indt&&i.indt<=S.wtUpto)}
 function stKey(i){return String(i.stn||'').trim().toUpperCase()}
 /* VRL branch list (Branches_LIST_ALL_20261129): branch code -> state, used for the 40 kg / 20 kg minimum weight */
@@ -992,8 +995,8 @@ function destState(){return stateOf(S.bcode)||stateOf(S.hobr)||stateOf(S.bname)}
 function minWt(i){var d=destState(),o=stateOf(i.stn);if(!d||!o)return 0;return d===o?20:40}
 function minNote(i){var d=destState(),o=stateOf(i.stn);if(!d||!o)return '';var m=d===o?20:40;return '<div class="minnote"><b>'+(d===o?'Within state':'Outside state')+'</b> · '+esc(o)+' to '+esc(d)+'<br>Minimum weight <b>'+m+' kg</b>. A parcel lighter than this is billed at '+m+' kg.</div>'}
 function stateNote(){var c=String(S.bcode||'').trim();if(!c)return 'Enter the branch code to find the state.';var d=stateOf(c);return d?'State: <b>'+esc(d)+'</b>':'Branch code not found in the VRL list.'}
-function vis(l){var r=(S.wtHide&&S.wtUpto)?l.filter(function(i){return !earlier(i)}):l;if(S.wtBr)r=r.filter(function(i){return stKey(i)===S.wtBr});return r}
-function visNoBr(l){return (S.wtHide&&S.wtUpto)?l.filter(function(i){return !earlier(i)}):l}
+function vis(l){var r=(S.wtHide&&S.wtUpto)?l.filter(function(i){return !earlier(i)}):l;if(S.wtMin)r=r.filter(function(i){return !minSkipped(i)});if(S.wtBr)r=r.filter(function(i){return stKey(i)===S.wtBr});return r}
+function visNoBr(l){var r=(S.wtHide&&S.wtUpto)?l.filter(function(i){return !earlier(i)}):l;return S.wtMin?r.filter(function(i){return !minSkipped(i)}):r}
 function lrOf(v){
   var s=typeof v==='number'?String(Math.round(v)):cs(v).replace(/\s+/g,'');
   var mm=/^(\d{4,})[-\/]?([A-Za-z]{1,3})$/.exec(s);if(mm)s=mm[1]+'-'+mm[2].toUpperCase();
@@ -1079,7 +1082,7 @@ function showMapper(rows,name){
 function start(name,items,dups,sample){
   backupPrev();
   var kept=carryOver(name,items);
-  S.tmC=[];S.tmLog=[];S.tmPend=null;S.tmUndo=null;S.split=null;S.bcode='';S.bid=null;S.bname='';S.idate='';S.hobr='';S.wtUpto='';S.wtHide=false;S.wtBr='';S.wtBrOn=false;S.wf='todo';S.fileName=name;S.items=items;S.dups=dups;S.sample=sample;S.excess=kept?kept.excess:[];S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;
+  S.tmC=[];S.tmLog=[];S.tmPend=null;S.tmUndo=null;S.split=null;S.bcode='';S.bid=null;S.bname='';S.idate='';S.hobr='';S.wtUpto='';S.wtHide=false;S.wtMin=false;S.wtBr='';S.wtBrOn=false;S.wf='todo';S.fileName=name;S.items=items;S.dups=dups;S.sample=sample;S.excess=kept?kept.excess:[];S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;
   S.numeric=items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});
   save();setup();show('work');refresh();
   var q=$('#q');q.value='';
@@ -1828,6 +1831,10 @@ function wtScopeCard(){
         S.items.filter(earlier).map(function(i){return '<div class="lrchip full"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>NOA '+i.noa+(wtLabel(i)?' · '+esc(wtLabel(i)):'')+' · came '+esc(dmy(i.indt))+'</small></div>'}).join('')+'</details>';
     }
   }
+  var nm=S.items.filter(function(i){return minBilled(i)&&!(physOf(i)>0)}).length,ds=destState();
+  h+='<label>Branch code (to find the state)<input id="wtbc" class="hobc" type="text" autocomplete="off" value="'+esc(S.bcode||'')+'" placeholder="e.g. GKP"></label><p class="hostate">'+stateNote()+'</p>';
+  h+='<button type="button" class="sg minsk'+(S.wtMin?' on':'')+'" data-act="wtmin" style="width:100%;margin-top:8px"'+(ds||S.wtMin?'':' aria-disabled="true"')+'>Skip minimum weight LRs<small>'+(ds?(S.wtMin?nm+' LRs skipped':nm+' LRs billed at the minimum (20 kg inside state, 40 kg outside). Account party and weighty LRs are never skipped.'):'Enter the branch code above first, to know the state')+'</small></button>';
+  if(S.wtMin&&nm){h+='<details class="wsk"><summary>Billed at minimum weight · '+nm+' LRs</summary>'+S.items.filter(function(i){return minBilled(i)&&!(physOf(i)>0)}).map(function(i){return '<div class="lrchip full"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>NOA '+i.noa+' · actual '+esc(String(awtOf(i)))+' kg · charged '+esc(String(cwtSheet(i)))+' kg · '+minWt(i)+' kg minimum</small></div>'}).join('')+'</details>'}
   var pool=visNoBr(S.items),cnt={},ord=[];pool.forEach(function(i){var k=stKey(i);if(!k)return;if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});ord.sort();
   if(S.wtBr&&!cnt[S.wtBr]){cnt[S.wtBr]=0;ord.push(S.wtBr)}
   h+='<label>Booking branch filter (optional)<select id="wtbr"><option value="">All branches</option>'+ord.map(function(k){return '<option value="'+esc(k)+'"'+(S.wtBr===k?' selected':'')+'>'+esc(k)+' ('+cnt[k]+' LRs)</option>'}).join('')+'</select></label>';
@@ -1874,7 +1881,7 @@ function bringRow(){
   rw.scrollIntoView({block:'start',behavior:'auto'});
 }
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.classList&&d.classList.contains('cftd')){S.cftOpen=S.cftOpen||{};S.cftOpen[d.getAttribute('data-cid')]=d.open}},true);
-document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='wtbr'){S.wtBr=t.value||'';S.open=null;save();refresh();toast(S.wtBr?'Showing LRs booked from '+S.wtBr:'Showing all branches');return}if(t&&t.className==='xcr'){var xid=+t.getAttribute('data-id');S.excess.forEach(function(x){if(x.id===xid)x.crno=t.value.trim()});save();toast('CR number saved');return}if(t&&t.id==='wtdate'){S.wtUpto=t.value||'';if(S.wtUpto)S.wtHide=true;save();refresh();toast(S.wtUpto?S.items.filter(earlier).length+' LRs marked as weighed earlier':'Date cleared')}});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='wtbc'){S.bcode=t.value;save();refresh();return}if(t&&t.id==='wtbr'){S.wtBr=t.value||'';S.open=null;save();refresh();toast(S.wtBr?'Showing LRs booked from '+S.wtBr:'Showing all branches');return}if(t&&t.className==='xcr'){var xid=+t.getAttribute('data-id');S.excess.forEach(function(x){if(x.id===xid)x.crno=t.value.trim()});save();toast('CR number saved');return}if(t&&t.id==='wtdate'){S.wtUpto=t.value||'';if(S.wtUpto)S.wtHide=true;save();refresh();toast(S.wtUpto?S.items.filter(earlier).length+' LRs marked as weighed earlier':'Date cleared')}});
 $('#indtfile').addEventListener('change',function(){
   var f=this.files&&this.files[0];this.value='';if(!f)return;
   if(typeof XLSX==='undefined'){toast('The Excel reader did not load');return}
@@ -2988,6 +2995,7 @@ document.addEventListener('click',function(e){
     case 'tileclose':S.tileOpen=null;renderSummary();break;
     case 'tilego':{var tg=el.getAttribute('data-k');if(!tileData(tg).list.length){toast('Nothing here yet');break}S.tileOpen=tg;S.tab='sum';S.q='';$('#q').value='';refresh();window.scrollTo(0,0);break}
     case 'wtshow':S.wtHide=false;save();refresh();break;
+    case 'wtmin':if(!destState()&&!S.wtMin){toast('Enter the branch code first, so the app knows the state');break}S.wtMin=!S.wtMin;S.open=null;save();refresh();toast(S.wtMin?'Minimum weight LRs skipped':'Showing all LRs again');break;
     case 'wtscope':S.wtHide=el.getAttribute('data-v')==='skip';S.wtBrOn=false;S.open=null;save();refresh();break;
     case 'wfilter':S.wf=el.getAttribute('data-f');S.open=null;refresh();break;
     case 'wttog':S.wtHide=!S.wtHide;save();refresh();break;
@@ -3249,7 +3257,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=83; /* internal build number; 59 is shown as V1.1 */
+  var APPV=85; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
