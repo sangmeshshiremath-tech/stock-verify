@@ -861,7 +861,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V4.1 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V4.3 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -884,7 +884,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 4.1</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 4.3</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -2179,7 +2179,7 @@ function liftedArts(i){
   if(!i.pw)return 0;
   return i.pw.rows.reduce(function(s,r){var w=parseFloat(r.w),q=parseFloat(r.q);if(!(w>0))return s;return s+(r.m==='each'?1:(q>0?q:0))},0);
 }
-var LABW=[6,16,18,10,70,10,14,16,14];
+var LABW=[6,16,26,18,10,70,10,14,16,14];
 function labourNotes(rk){
   var ex=wtItems().filter(function(i){return i.pw&&i.pw.rows.some(function(r){return r.m==='each'&&parseFloat(r.q)>1&&parseFloat(r.w)>0})})[0],n=[];
   n.push(['','HOW TO READ THIS STATEMENT']);
@@ -2193,17 +2193,17 @@ function labourNotes(rk){
   return n;
 }
 function labourAoa(){
-  var rk=rateKg(),head=['Sl','LR No','From (Booking Stn)','Total articles (NOA)','What labour lifted on the scale','Articles lifted','Lifted on scale (kg)','Physical weight of whole LR (kg)'];
+  var rk=rateKg(),head=['Sl','LR No','According to GC','From (Booking Stn)','Total articles (NOA)','What labour lifted on the scale','Articles lifted','Lifted on scale (kg)','Physical weight of whole LR (kg)'];
   if(rk)head.push('Amount (Rs)');
   var out=[['','LABOUR LIFTED STATEMENT'],['','Branch: '+(hoBranch()||'-')+'   |   Branch code: '+(String(S.bcode||'').trim()||'-')+'   |   Date: '+dmy(S.idate||isoToday())],['','Name of IA: '+(String(S.ia||TMN||'').trim()||'-')+'   |   Employee ID: '+(String(S.eid||'').trim()||'-')],[],head],tl=0,tn=0,ta=0,tp=0;
   wtItems().forEach(function(i){
     var l=liftedOf(i),pw=physOf(i),la=liftedArts(i);tl+=l;tn+=i.noa;ta+=la;tp+=pw;
-    var r=[i.sl,String(i.lr),i.stn||'',i.noa,howWeighed(i),la||'',rd2(l),rd2(pw)];
+    var r=[i.sl,lrBase(i.lr),gcOf(i),i.stn||'',i.noa,howWeighed(i),la||'',rd2(l),rd2(pw)];
     if(rk)r.push(rd2(l*rk));
     out.push(r);
   });
-  var t=['','TOTAL','',tn,'',ta||'',rd2(tl),rd2(tp)];if(rk)t.push(rd2(tl*rk));out.push(t);
-  out.push(['','Total lifted in tonnes','','','','',Math.round(tl)/1000]);
+  var t=['','TOTAL','','',tn,'',ta||'',rd2(tl),rd2(tp)];if(rk)t.push(rd2(tl*rk));out.push(t);
+  out.push(['','Total lifted in tonnes','','','','','',Math.round(tl)/1000]);
   out.push([]);
   labourNotes(rk).forEach(function(r){out.push(r)});
   return out;
@@ -2492,8 +2492,9 @@ function isoDate(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMont
 function isoToday(){return isoDate(Date.now())}
 function dmy(iso){var p=String(iso||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:String(iso||'')}
 function hoBranch(){return String(S.hobr||S.bname||'').trim()}
-function hoHead(){return ['S N','LR No','LR Type','Art','Branch Code','Branch Name','Date of Inspection','Total LR No as per Stock','Total Articles as per Stock','Default / BKG Branch','Actual Weight','Charged Weight','Physical Weight','CFT Weight','Diff (Kg)','Card Rate','Diff Freight','Double Freight','Loss Recovery','Total Loss Recovery','Concern Staff / Agent','Employee ID','Name of IA']}
+function hoHead(){return ['S N','LR No','Art','Branch Code','Branch Name','Date of Inspection','Total LR No as per Stock','Total Articles as per Stock','Default / BKG Branch','Actual Weight','Charged Weight','Physical Weight','CFT Weight','Diff (Kg)','Card Rate','Diff Freight','Double Freight','Loss Recovery','Total Loss Recovery','Concern Staff / Agent','Employee ID','Name of IA']}
 function lrFlags(i){var t=String(i.lr),m=/^\d{4,}[-\/\s]*([A-Za-z]{1,3})$/.exec(t)||/^([A-Za-z]{1,3})[-\/\s]*\d{4,}$/.exec(t),L=m?m[1].toUpperCase():'';return {w:L.indexOf('W')>=0,s:L.indexOf('S')>=0,a:L.indexOf('A')>=0||i.md==='A'}}
+function gcOf(i){var f=lrFlags(i),k=f.w?'Weighty':f.s?'Semi Weighty':'';return f.a?(k?'Account party with '+k:'Account party'):k}
 function hoType(i){var f=lrFlags(i),k=f.w?'W':f.s?'S':'';return f.a?(k?'A+'+k:'A'):(k||'N')}
 function hoCat(i){if(!(i.cft&&cftDims(i)))return '';var c=cftCat(cftPerKg(i));return c==='w'?'WEIGHTY':c==='s'?'SEMI WEIGHTY':c==='n'?'NORMAL':''}
 function hoCftData(){
@@ -2522,7 +2523,7 @@ function hoAoa(){
   wtItems().forEach(function(i,k,arr){
     var last=k===arr.length-1;
     var a=awtOf(i),c=cwtOf(i),p=physOf(i),cw=(i.cft&&cftDims(i))?cftWt(i):0,useC=cw>p,hi=useC?cw:p,df=Math.round((hi-c)*10)/10;
-    out.push([k+1,String(i.lr),hoType(i),i.noa,bc,br,dt,last?tl:'',last?ta:'',i.stn||'',a>0?rd2(a):'',c>0?rd2(c):'',useC?'':rd2(p),useC?rd2(cw):'',(c>0&&hi>0&&df>=11)?df:'','','','','','','',eid,ia]);
+    out.push([k+1,String(i.lr),i.noa,bc,br,dt,last?tl:'',last?ta:'',i.stn||'',a>0?rd2(a):'',c>0?rd2(c):'',useC?'':rd2(p),useC?rd2(cw):'',(c>0&&hi>0&&df>=11)?df:'','','','','','','',eid,ia]);
   });
   return out;
 }
@@ -2533,7 +2534,7 @@ function hoReportPlain(){
   if(!DL||typeof XLSX==='undefined'){copyTsv(tsv);return}
   try{
     var wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols']=[5,16,9,6,11,22,14,14,16,16,11,11,11,14,9,9,10,10,10,12,18,12,20].map(function(n){return {wch:n}});
+    ws['!cols']=[5,16,6,11,22,14,14,16,16,11,11,11,14,9,9,10,10,10,12,18,12,20].map(function(n){return {wch:n}});
     XLSX.utils.book_append_sheet(wb,ws,'UNDERWEIGHT');
     var cdp=hoCftData();if(cdp)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([cdp.head].concat(cdp.rows)),'CFT DETAILS');
     var safe=hoBranch().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'branch';
@@ -2544,10 +2545,10 @@ function hoReportPlain(){
 function xmlEsc(s){return String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function colLtr(n){var s='',m;n++;while(n>0){m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 function hoXlsx(aoa,cd){
-  var head=['S N','LR No','LR Type','Art','Branch\nCode','Branch\nName','Date of\nInspection','Total LR No\nas per Stock','Total Articles\nas per Stock','Default / BKG\nBranch','Actual\nWeight','Charged\nWeight','Physical\nWeight','CFT\nWeight','Diff\n(Kg)','Card\nRate','Diff\nFreight','Double\nFreight','Loss\nRecovery','Total Loss\nRecovery','Concern\nStaff / Agent','Employee\nID','Name of IA'];
-  var yellow={7:1,8:1,15:1,19:1,20:1,21:1,22:1};
-  var DS=[3,4,5,5,5,4,5,6,6,4,7,7,7,7,8,6,8,7,7,6,9,9,10];
-  var cm=[0.9525,3.2015,1.6,0.8996,2.6,4.2,3.2,6.1913,6.4294,5.424,3.6248,4.1275,4.0481,3.9,2.4077,2.8046,3.0692,3.81,3.7306,5.0535,5.2652,3.2,4.7625];
+  var head=['S N','LR No','Art','Branch\nCode','Branch\nName','Date of\nInspection','Total LR No\nas per Stock','Total Articles\nas per Stock','Default / BKG\nBranch','Actual\nWeight','Charged\nWeight','Physical\nWeight','CFT\nWeight','Diff\n(Kg)','Card\nRate','Diff\nFreight','Double\nFreight','Loss\nRecovery','Total Loss\nRecovery','Concern\nStaff / Agent','Employee\nID','Name of IA'];
+  var yellow={6:1,7:1,14:1,18:1,19:1,20:1,21:1};
+  var DS=[3,4,5,5,4,5,6,6,4,7,7,7,7,8,6,8,7,7,6,9,9,10];
+  var cm=[0.9525,3.2015,0.8996,2.6,4.2,3.2,6.1913,6.4294,5.424,3.6248,4.1275,4.0481,3.9,2.4077,2.8046,3.0692,3.81,3.7306,5.0535,5.2652,3.2,4.7625];
   var cols=cm.map(function(c,i){var w=Math.round(((c*37.795-5)/7)*100)/100;return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('');
   var rows=aoa.map(function(r,ri){
     var cells=r.map(function(v,ci){
@@ -2632,7 +2633,7 @@ function wgRows(kind){
       if(kind==='a'&&!af)return;
       var d=(i.pw&&i.pw.at)?isoDate(i.pw.at):g.idate;
       var tg=[];if(wf)tg.push('W');if(af)tg.push('A');
-      out.push({br:g.br,grp:wf?0:af?1:2,tag:tg.length>0,date:d,lr:(tg.length?tg.join('/')+' ':'')+lrBase(i.lr),mode:({T:'TOPAY',P:'PAID',A:'A/C'})[i.md]||i.md||'',art:i.noa,from:i.stn||'',desc:i.desc||'',wt:p>0?rd2(p):'',dims:wgDims(i),cpk:cpk>0?cpk:'',rem:cat==='w'?'WEIGHTY':cat==='s'?'SEMI WEIGHTY':cat==='n'?'NORMAL':'WEIGHT NOT TAKEN',sl:i.sl||0});
+      out.push({br:g.br,grp:wf?0:af?1:2,tag:tg.length>0,date:d,lr:lrBase(i.lr),gc:gcOf(i),mode:({T:'TOPAY',P:'PAID',A:'A/C'})[i.md]||i.md||'',art:i.noa,from:i.stn||'',desc:i.desc||'',wt:p>0?rd2(p):'',dims:wgDims(i),cpk:cpk>0?cpk:'',rem:cat==='w'?'WEIGHTY':cat==='s'?'SEMI WEIGHTY':cat==='n'?'NORMAL':'WEIGHT NOT TAKEN',sl:i.sl||0});
     });
   });
   out.sort(function(a,b){return a.br<b.br?-1:a.br>b.br?1:a.grp-b.grp||(a.date<b.date?-1:a.date>b.date?1:a.sl-b.sl)});
@@ -2641,24 +2642,24 @@ function wgRows(kind){
 function wgX(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function wgBuild(rows,iaName,title,info){
   info=info||{};
-  var cols=[18.72,15.74,17.23,11.69,6.2,32.73,48.22,10.9,19.09,20.08,18];
-  var L='ABCDEFGHIJK';
+  var cols=[18.72,15.74,17.23,30,11.69,6.2,32.73,48.22,10.9,19.09,20.08,18];
+  var L='ABCDEFGHIJKL';
   function sc(ref,v,s){return '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+wgX(v)+'</t></is></c>'}
   function nc(ref,v,s){return '<c r="'+ref+'" s="'+s+'"><v>'+v+'</v></c>'}
   function ec(ref,s){return '<c r="'+ref+'" s="'+s+'"/>'}
   var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" zoomScale="90" zoomScaleNormal="90"/></sheetViews><sheetFormatPr defaultRowHeight="20.05"/><cols>'+cols.map(function(w,k){return '<col min="'+(k+1)+'" max="'+(k+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols><sheetData>';
-  function blank(r){var s='<row r="'+r+'" ht="20.05" customHeight="1">';for(var k=0;k<11;k++)s+=ec(L[k]+r,2);return s+'</row>'}
+  function blank(r){var s='<row r="'+r+'" ht="20.05" customHeight="1">';for(var k=0;k<12;k++)s+=ec(L[k]+r,2);return s+'</row>'}
   x+='<row r="1" ht="20.05" customHeight="1">'+sc('A1',title||'DETAILS OF WEIGHTY GOODS',2)+L.slice(1).split('').map(function(c){return ec(c+'1',2)}).join('')+'</row>';
   x+='<row r="2" ht="20.05" customHeight="1">'+sc('A2','BRANCH NAME : '+(info.br||'')+'          BRANCH CODE : '+(info.bc||''),2)+L.slice(1).split('').map(function(c){return ec(c+'2',2)}).join('')+'</row>';
   x+='<row r="3" ht="20.05" customHeight="1">'+sc('A3','INTERNAL AUDITOR NAME : '+(iaName||'______________________________')+'          EMPLOYEE ID : '+(info.eid||''),2)+L.slice(1).split('').map(function(c){return ec(c+'3',2)}).join('')+'</row>';
   x+=blank(4);
-  var H=['VISITED\nBRANCH\nNAME','DATE','LR NO','Mode','ART','C/MENT\nBOOKED\nFROM\nBRANCH','MATERIAL\n& PKG','ACTUAL\nWEIGHT','A.WT X 1728 ÷ LBH','> 15 - WEIGHTY\n< 15 - NON-\nWEIGHTY','REMARKS'];
+  var H=['VISITED\nBRANCH\nNAME','DATE','LR NO','According to GC','Mode','ART','C/MENT\nBOOKED\nFROM\nBRANCH','MATERIAL\n& PKG','ACTUAL\nWEIGHT','A.WT X 1728 ÷ LBH','> 15 - WEIGHTY\n< 15 - NON-\nWEIGHTY','REMARKS'];
   x+='<row r="5" ht="73.1" customHeight="1">'+H.map(function(t,k){return sc(L[k]+'5',t,1)}).join('')+'</row>';
   rows.forEach(function(o,n){
     var r=6+n,lrNum=/^\d{1,15}$/.test(o.lr);
-    x+='<row r="'+r+'">'+sc('A'+r,o.br,1)+(wgSerial(o.date)!==''?nc('B'+r,wgSerial(o.date),3):ec('B'+r,3))+(lrNum?nc('C'+r,o.lr,2):sc('C'+r,o.lr,1))+sc('D'+r,o.mode,2)+nc('E'+r,o.art,2)+sc('F'+r,o.from,1)+sc('G'+r,o.desc,1)+(o.wt!==''?nc('H'+r,o.wt,1):ec('H'+r,1))+sc('I'+r,o.dims,1)+(o.cpk!==''?nc('J'+r,o.cpk,1):ec('J'+r,1))+sc('K'+r,o.rem,1)+'</row>';
+    x+='<row r="'+r+'">'+sc('A'+r,o.br,1)+(wgSerial(o.date)!==''?nc('B'+r,wgSerial(o.date),3):ec('B'+r,3))+(lrNum?nc('C'+r,o.lr,2):sc('C'+r,o.lr,1))+sc('D'+r,o.gc||'',1)+sc('E'+r,o.mode,2)+nc('F'+r,o.art,2)+sc('G'+r,o.from,1)+sc('H'+r,o.desc,1)+(o.wt!==''?nc('I'+r,o.wt,1):ec('I'+r,1))+sc('J'+r,o.dims,1)+(o.cpk!==''?nc('K'+r,o.cpk,1):ec('K'+r,1))+sc('L'+r,o.rem,1)+'</row>';
   });
-  x+='</sheetData><mergeCells count="2"><mergeCell ref="A1:K1"/><mergeCell ref="A3:K3"/></mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+  x+='</sheetData><mergeCells count="2"><mergeCell ref="A1:L1"/><mergeCell ref="A3:L3"/></mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
   var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="16"/><color rgb="FF000000"/><name val="Times New Roman"/><family val="1"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="hair"><color auto="1"/></left><right style="hair"><color auto="1"/></right><top style="hair"><color auto="1"/></top><bottom style="hair"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="14" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
   var z=new JSZip();
   z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
@@ -3258,7 +3259,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=89; /* internal build number; 59 is shown as V1.1 */
+  var APPV=91; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
