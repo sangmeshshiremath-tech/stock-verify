@@ -861,7 +861,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V3.9 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V4.1 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -884,7 +884,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 3.9</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 4.1</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -2521,8 +2521,8 @@ function hoAoa(){
   var out=[hoHead()];
   wtItems().forEach(function(i,k,arr){
     var last=k===arr.length-1;
-    var a=awtOf(i),c=cwtOf(i),p=physOf(i),cw=(i.cft&&cftDims(i))?cftWt(i):0,useC=cw>p,hi=Math.max(useC?cw:p,minWt(i));
-    out.push([k+1,String(i.lr),hoType(i),i.noa,bc,br,dt,last?tl:'',last?ta:'',i.stn||'',a>0?rd2(a):'',c>0?rd2(c):'',useC?'':rd2(p),useC?rd2(cw):'',(c>0&&Math.abs(hi-c)>0.05*(a>0?a:c)+1e-9)?rd2(hi-c):'','','','','','','',eid,ia]);
+    var a=awtOf(i),c=cwtOf(i),p=physOf(i),cw=(i.cft&&cftDims(i))?cftWt(i):0,useC=cw>p,hi=useC?cw:p,df=Math.round((hi-c)*10)/10;
+    out.push([k+1,String(i.lr),hoType(i),i.noa,bc,br,dt,last?tl:'',last?ta:'',i.stn||'',a>0?rd2(a):'',c>0?rd2(c):'',useC?'':rd2(p),useC?rd2(cw):'',(c>0&&hi>0&&df>=11)?df:'','','','','','','',eid,ia]);
   });
   return out;
 }
@@ -3258,7 +3258,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=87; /* internal build number; 59 is shown as V1.1 */
+  var APPV=89; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
