@@ -861,7 +861,7 @@ html{scroll-padding-bottom:30px}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V4.3 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V4.4 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -884,7 +884,7 @@ html{scroll-padding-bottom:30px}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 4.3</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 4.4</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -983,8 +983,8 @@ function dtOf(v){
   return y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2);
 }
 function dmy(s){if(!s)return '';var p=s.split('-');return p[2]+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+p[1]-1]+' '+p[0]}
-/* LRs billed at the minimum weight (20 kg inside the state, 40 kg outside) whatever they weigh: nothing to check on the scale. Account party (A) and weighty (W) LRs are never skipped: weight and CFT are compulsory for them */
-function minBilled(i){var fl=lrFlags(i);if(fl.a||fl.w)return false;var m=minWt(i);if(!m)return false;var c=parseFloat(cwtSheet(i));if(!(c>0))return false;return c<=m&&awtOf(i)<=m}
+/* LRs billed at the minimum weight (20 kg inside the state, 40 kg outside) whatever they weigh: nothing to check on the scale. Weighty (W), semi weighty (S) and account party (A) LRs are never skipped: weight and CFT are compulsory for them */
+function minBilled(i){var fl=lrFlags(i);if(fl.a||fl.w||fl.s)return false;var m=minWt(i);if(!m)return false;var c=parseFloat(cwtSheet(i));if(!(c>0))return false;return c<=m&&awtOf(i)<=m}
 function minSkipped(i){return !!S.wtMin&&minBilled(i)&&!(physOf(i)>0)}
 function earlier(i){return !!(S.wtUpto&&i.indt&&i.indt<=S.wtUpto)}
 function stKey(i){return String(i.stn||'').trim().toUpperCase()}
@@ -1834,7 +1834,7 @@ function wtScopeCard(){
   }
   var nm=S.items.filter(function(i){return minBilled(i)&&!(physOf(i)>0)}).length,ds=destState();
   h+='<label>Branch code (to find the state)<input id="wtbc" class="hobc" type="text" autocomplete="off" value="'+esc(S.bcode||'')+'" placeholder="e.g. GKP"></label><p class="hostate">'+stateNote()+'</p>';
-  h+='<button type="button" class="sg minsk'+(S.wtMin?' on':'')+'" data-act="wtmin" style="width:100%;margin-top:8px"'+(ds||S.wtMin?'':' aria-disabled="true"')+'>Skip minimum weight LRs<small>'+(ds?(S.wtMin?nm+' LRs skipped':nm+' LRs billed at the minimum (20 kg inside state, 40 kg outside). Account party and weighty LRs are never skipped.'):'Enter the branch code above first, to know the state')+'</small></button>';
+  h+='<button type="button" class="sg minsk'+(S.wtMin?' on':'')+'" data-act="wtmin" style="width:100%;margin-top:8px"'+(ds||S.wtMin?'':' aria-disabled="true"')+'>Skip minimum weight LRs<small>'+(ds?(S.wtMin?nm+' LRs skipped':nm+' LRs billed at the minimum (20 kg inside state, 40 kg outside). Weighty, semi weighty and account party LRs are never skipped.'):'Enter the branch code above first, to know the state')+'</small></button>';
   if(S.wtMin&&nm){h+='<details class="wsk"><summary>Billed at minimum weight · '+nm+' LRs</summary>'+S.items.filter(function(i){return minBilled(i)&&!(physOf(i)>0)}).map(function(i){return '<div class="lrchip full"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>NOA '+i.noa+' · actual '+esc(String(awtOf(i)))+' kg · charged '+esc(String(cwtSheet(i)))+' kg · '+minWt(i)+' kg minimum</small></div>'}).join('')+'</details>'}
   var pool=visNoBr(S.items),cnt={},ord=[];pool.forEach(function(i){var k=stKey(i);if(!k)return;if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});ord.sort();
   if(S.wtBr&&!cnt[S.wtBr]){cnt[S.wtBr]=0;ord.push(S.wtBr)}
@@ -2115,7 +2115,7 @@ function cftMissing(i){return isW(i)&&!cftDims(i)&&!(earlier(i)&&S.wtHide)}
 function cftMissingSection(){
   var w=S.items.filter(function(i){return cftMissing(i)&&physOf(i)>0});if(!w.length)return '';
   var rows=w.map(function(i){var s=st(i);return '<tr><td class="n">'+esc(i.sl)+'</td><td class="lrc">'+lrHtml(i.lr,i)+'</td><td>'+esc(i.stn)+'</td><td class="n">'+i.noa+'</td><td><span class="spill st-'+s+'">'+(s==='cr'?'CR stock':s==='ok'?'All found':s==='bad'?'Not found':s==='warn'?i.found+' of '+i.noa:'Not checked')+'</span></td></tr>'}).join('');
-  return '<section class="grp st-bad"><header><h3>CFT missing on W / A LRs</h3><span>'+w.length+' LRs. CFT is compulsory for W and A.</span></header><div class="tw"><table><thead><tr><th class="n">Sl</th><th>LR no</th><th>Stn</th><th class="n">NOA</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+  return '<section class="grp st-bad"><header><h3>CFT missing on W / S / A LRs</h3><span>'+w.length+' LRs. CFT is compulsory for W, S and A.</span></header><div class="tw"><table><thead><tr><th class="n">Sl</th><th>LR no</th><th>Stn</th><th class="n">NOA</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
 function wtItems(){return S.items.filter(function(i){return physOf(i)>0})}
 function awtOf(i){var p=String(i.wt||'').split('/');if(p.length<2)return 0;var v=parseFloat(p[0]);return isFinite(v)?v:0}
@@ -2154,7 +2154,7 @@ function exportWeights(){
       XLSX.utils.book_append_sheet(wb,ews,'Excess, CR & HO line');
     }
     var buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
-    DL.save({filename:xlsxName(),data:new Uint8Array(buf)}).then(function(){toast('Excel saved'+(miss?'. '+miss+' W/A LR(s) still need CFT.':''))},function(e){
+    DL.save({filename:xlsxName(),data:new Uint8Array(buf)}).then(function(){toast('Excel saved'+(miss?'. '+miss+' W/S/A LR(s) still need CFT.':''))},function(e){
       if(e&&e.code==='declined')return;
       copyTsv(tsv);
     });
@@ -2463,7 +2463,7 @@ function fullExport(ts){
     ['Weights taken on LRs',w.length,'of '+c.total],
     ['Total weighed (physical)',rd2(pp),rd2(pp/1000*1000)/1000],['Labour lifted on scale',rd2(pl),rd2(pl)/1000],['Charged weight of these LRs',rd2(pc),rd2(pc)/1000],['Actual weight of these LRs',rd2(pa),rd2(pa)/1000],
     ['Physical minus charged',rd2(pp-pc),''],['LRs in loss',ws.loss,''],['Loss, kg over charged',rd2(ws.kg),''],[],
-    ['OTHER','Count',''],['LRs with a remark',remCount(),''],['W / A LRs weighed without CFT',cftMiss,''],
+    ['OTHER','Count',''],['LRs with a remark',remCount(),''],['W / S / A LRs weighed without CFT',cftMiss,''],
     ['Excess entries',exList('excess').length,exQty('excess')+' articles'],['CR raised entries',exList('cr').length,exQty('cr')+' articles'],['HO line stock entries',exList('ho').length,exQty('ho')+' articles']];
   var all=[['Sl','LR No','From (Booking Stn)','NOA','Found','Status','Articles short','Actual Weight (kg)','Charged Weight (kg)','Physical Weight (kg)','Lifted on Scale (kg)','CFT (L x W x H)','Days','Description','Remark','Checked by','Weighed by']];
   S.items.forEach(function(i){
@@ -2509,7 +2509,7 @@ function hoCftData(){
   head.push('Total CFT','Weight factor (kg per CFT)','CFT Weight (kg)','CFT / KG','Category');
   var rows=its.map(function(i,n){
     var u=i.cft.u||'in',wf=/-W$/i.test(String(i.lr)),af=i.md==='A',p=physOf(i),cpk=cftPerKg(i),cat=hoCat(i);
-    var r=[n+1,lrBase(i.lr),wf&&af?'W / A':wf?'W':af?'A':'',i.noa,i.stn||'',p>0?rd2(p):''];
+    var r=[n+1,lrBase(i.lr),hoType(i)==='N'?'':hoType(i),i.noa,i.stn||'',p>0?rd2(p):''];
     var rr=rowsOf(i);
     for(var k=0;k<mx;k++){var q=rr[k];if(q){var qq=parseFloat(q.q);r.push(+wgNum(wgConv(u,q.l)),+wgNum(wgConv(u,q.w)),+wgNum(wgConv(u,q.h)),qq>0?qq:1)}else r.push('','','','')}
     r.push(rd2(cftOf(i)),parseFloat(cftK(i))||0,rd2(cftWt(i)),cpk>0?cpk:'',p>0?cat:'');
@@ -2627,9 +2627,9 @@ function wgRows(kind){
     g.items.forEach(function(i){
       if(!i.cft||!cftDims(i))return;
       var p=physOf(i),cpk=cftPerKg(i),cat=cftCat(cpk);
-      var wf=/-W$/i.test(String(i.lr)),af=i.md==='A';
-      if(!(wf||af||cat==='w'))return;
-      if(kind==='w'&&!(wf||cat==='w'))return;
+      var fg=lrFlags(i),wf=fg.w,af=fg.a,sf=fg.s;
+      if(!(wf||sf||af||cat==='w'))return;
+      if(kind==='w'&&!(wf||sf||cat==='w'))return;
       if(kind==='a'&&!af)return;
       var d=(i.pw&&i.pw.at)?isoDate(i.pw.at):g.idate;
       var tg=[];if(wf)tg.push('W');if(af)tg.push('A');
@@ -2723,7 +2723,7 @@ function remarkSection(){
   }).join('');
   return '<section class="grp st-note"><header><h3>Remarks written</h3><span>'+w.length+' LRs have a remark</span></header><div class="tw"><table><thead><tr><th class="n">Sl</th><th>LR no</th><th>Stn</th><th>Status</th><th>Remark</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>';
 }
-function isW(i){return /-W$/i.test(i.lr)||i.md==='A'}
+function isW(i){var f=lrFlags(i);return f.w||f.s||f.a}
 function reqWhy(i){return /-W$/i.test(i.lr)?'W':'A'}
 var DIV={'in':1728,'ft':1,'cm':28316.846592};
 function cftOf(i){
@@ -2934,9 +2934,9 @@ function summaryText(){
   var wq=S.items.filter(function(i){return physOf(i)>0}).sort(function(a,b){return wlossOf(b)-wlossOf(a)});
   if(wq.length){L.push('');L.push('PHYSICAL VS CHARGED WEIGHT (loss first)');wq.forEach(function(i){var c=cwtOf(i);L.push('  #'+i.sl+'  '+i.lr+(i.stn?' ('+i.stn+')':'')+'  NOA '+i.noa+'  actual '+(awtOf(i)>0?awtOf(i).toFixed(2):'n/a')+' kg  physical '+physOf(i).toFixed(2)+' kg  charged '+(c?c.toFixed(2):'n/a')+' kg'+(cftDims(i)?'  CFT '+cftDims(i):'')+(wlossOf(i)?'  LOSS +'+wdiff(i).toFixed(2)+' kg':''))})}
   var cm=S.items.filter(function(i){return cftMissing(i)&&physOf(i)>0});
-  if(cm.length){L.push('');L.push('W / A LRs WITHOUT CFT ('+cm.length+')');cm.forEach(function(i){L.push('  #'+i.sl+'  '+i.lr)})}
+  if(cm.length){L.push('');L.push('W / S / A LRs WITHOUT CFT ('+cm.length+')');cm.forEach(function(i){L.push('  #'+i.sl+'  '+i.lr)})}
   var wl=S.items.filter(isW);
-  if(wl.length){L.push('');L.push('W / A CONSIGNMENTS - CFT');wl.forEach(function(i){var cv=cftOf(i);L.push('  #'+i.sl+'  '+i.lr+(i.stn?' ('+i.stn+')':'')+'  NOA '+i.noa+'  CFT '+(cv?cv.toFixed(2)+' ('+cftWt(i).toFixed(2)+' kg)':'not entered'))})}
+  if(wl.length){L.push('');L.push('W / S / A CONSIGNMENTS - CFT');wl.forEach(function(i){var cv=cftOf(i);L.push('  #'+i.sl+'  '+i.lr+(i.stn?' ('+i.stn+')':'')+'  NOA '+i.noa+'  CFT '+(cv?cv.toFixed(2)+' ('+cftWt(i).toFixed(2)+' kg)':'not entered'))})}
   var rm=S.items.filter(function(i){return i.remark});
   if(rm.length){L.push('');L.push('REMARKS ('+rm.length+')');rm.forEach(function(i){L.push('  #'+i.sl+'  '+i.lr+(i.stn?' ('+i.stn+')':'')+'  '+i.remark)})}
   L.push('');L.push('GREEN - ALL FOUND: '+g.ok.length+' LRs');
@@ -2981,7 +2981,7 @@ document.addEventListener('click',function(e){
       var sp=S.items[id];if(!sp)return;
       if(physOf(sp)<=0){toast('Enter the weight first');return}
       if(cftMissing(sp)){
-        toast('CFT is compulsory for W and A (account party) LRs. Enter length, width and height, then save again.');
+        toast('CFT is compulsory for W, S and A (account party) LRs. Enter length, width and height, then save again.');
         var dt=document.querySelector('details.cftd[data-cid="'+id+'"]');if(dt){dt.open=true;S.cftOpen=S.cftOpen||{};S.cftOpen[id]=true}
         var cu=$('#cu-'+id),cb=cu&&cu.closest?cu.closest('.cft'):null;if(cb)cb.classList.add('need');
         var fi=document.querySelector('.cd[data-id="'+id+'"]');if(fi)fi.focus();
@@ -3259,7 +3259,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=91; /* internal build number; 59 is shown as V1.1 */
+  var APPV=92; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
