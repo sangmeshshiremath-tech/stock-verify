@@ -912,7 +912,8 @@ body.scanning{overflow:hidden}
 .scv video{width:100%;height:100%;object-fit:cover;display:block}
 .scf{position:absolute;left:50%;top:50%;width:min(62vw,30vh);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #FFC83D;border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.28)}
 .scmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px 24px;font-size:15px;line-height:1.45;background:#141B3D}.scmsg[hidden]{display:none}
-#sct{position:absolute;right:12px;bottom:12px;border:0;border-radius:20px;min-height:44px;padding:0 16px;font-weight:700;background:rgba(255,255,255,.9);color:#1B2A6B}#sct.on{background:#FFC83D;color:#3a2600}
+#scz{left:12px}#sct{right:12px}
+#sct,#scz{position:absolute;bottom:12px;border:0;border-radius:20px;min-height:44px;padding:0 16px;font-weight:700;background:rgba(255,255,255,.9);color:#1B2A6B}#sct.on,#scz.on{background:#FFC83D;color:#3a2600}
 #scan.nocam .scv{flex:0 0 auto;min-height:0}#scan.nocam .scmsg{position:static}#scan.nocam video,#scan.nocam .scf{display:none}#scan.nocam #scp{background:#FFC83D;color:#3a2600;flex:1 1 100%}
 .scres{padding:12px 16px;min-height:66px;display:grid;gap:1px;align-content:center;background:#26305E}.scres b{font-size:20px;line-height:1.2}.scres span{font-size:14px;opacity:.95}
 .scres.ok,.scres.full{background:#1B7F3B}.scres.dup{background:#4B5563}.scres.warn{background:#B45309}.scres.no{background:#C62828}
@@ -967,7 +968,7 @@ body.scanning{overflow:hidden}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V5.9 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V6.1 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -991,7 +992,7 @@ body.scanning{overflow:hidden}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 5.9</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 6.1</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -1911,7 +1912,7 @@ function mark(id,n,add){
 }
 
 /* ---------- QR reader (offline, no library): small QR codes, versions 1 to 4 ---------- */
-var QRD=(function(){
+function QRDlib(){
   var EX=[],LG=[];(function(){var x=1;for(var i=0;i<255;i++){EX[i]=x;LG[x]=i;x<<=1;if(x&256)x^=285}for(i=255;i<512;i++)EX[i]=EX[i-255]})();
   function mul(a,b){return a&&b?EX[LG[a]+LG[b]]:0}
   function rs(msg,ne){
@@ -1982,7 +1983,7 @@ var QRD=(function(){
     var I=new Uint32Array((W+1)*(H+1)),o=new Uint8Array(W*H),x,y;
     for(y=0;y<H;y++){var s=0;for(x=0;x<W;x++){s+=g[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+s}}
     var h=win>>1;
-    for(y=0;y<H;y++){var y0=y-h<0?0:y-h,y1=y+h+1>H?H:y+h+1,a=y0*(W+1),b=y1*(W+1);for(x=0;x<W;x++){var x0=x-h<0?0:x-h,x1=x+h+1>W?W:x+h+1,m=(I[b+x1]-I[b+x0]-I[a+x1]+I[a+x0])/((x1-x0)*(y1-y0));o[y*W+x]=g[y*W+x]*100<m*pc?1:0}}
+    for(y=0;y<H;y++){var y0=y-h<0?0:y-h,y1=y+h+1>H?H:y+h+1,a=y0*(W+1),b=y1*(W+1);var hh=(y1-y0)*100,yw=y*W;for(x=0;x<W;x++){var x0=x-h<0?0:x-h,x1=x+h+1>W?W:x+h+1;o[yw+x]=g[yw+x]*hh*(x1-x0)<(I[b+x1]-I[b+x0]-I[a+x1]+I[a+x0])*pc?1:0}}
     return o;
   }
   function ratio(c){var t=c[0]+c[1]+c[2]+c[3]+c[4];if(t<7)return 0;var m=t/7,v=m*.6;return Math.abs(c[0]-m)<v&&Math.abs(c[1]-m)<v&&Math.abs(c[2]-3*m)<3*v&&Math.abs(c[3]-m)<v&&Math.abs(c[4]-m)<v?t:0}
@@ -2031,6 +2032,8 @@ var QRD=(function(){
       for(var t=0;t<lim;t++){
         var q=OFF[t],D=[B.x+C.x-A.x+q[0]*ux[0]+q[1]*uy[0],B.y+C.y-A.y+q[0]*ux[1]+q[1]*uy[1]],P=persp([A.x,A.y],[B.x,B.y],D,[C.x,C.y]);if(!P)continue;
         var out=false,tm=0,r,c;
+        for(c=8;c<N-8&&!out;c++){for(r=0;r<2;r++){var u0=((r?6:c)-3)/S,w0=((r?c:6)-3)/S,z0=P[6]*u0+P[7]*w0+1,x5=Math.round((P[0]*u0+P[1]*w0+P[2])/z0),y5=Math.round((P[3]*u0+P[4]*w0+P[5])/z0);if(x5<1||y5<1||x5>=W-1||y5>=H-1){out=true;break}if(o[y5*W+x5]!==(c+1)%2)tm++}}
+        if(out||tm>(N-16)*.8)continue;tm=0;
         for(r=0;r<N&&!out;r++)for(c=0;c<N;c++){var u=(c-3)/S,w=(r-3)/S,z=P[6]*u+P[7]*w+1,x=Math.round((P[0]*u+P[1]*w+P[2])/z),y=Math.round((P[3]*u+P[4]*w+P[5])/z);if(x<1||y<1||x>=W-1||y>=H-1){out=true;break}
           var i=y*W+x;g[r*N+c]=o[i]*2+o[i-1]+o[i+1]+o[i-W]+o[i+W]>=3?1:0}
         if(out)continue;
@@ -2065,16 +2068,25 @@ var QRD=(function(){
     return null;
   }
   return {decode:decode};
-})();
+}
+var QRD=QRDlib();
 
 /* ---------- scan the sticker: QR text is LR number - article number ---------- */
 function scParse(t){var m=/^\s*(\d{7,12})\s*-\s*(\d{1,4})\s*$/.exec(String(t||''));return m&&+m[2]>0?{lr:m[1],n:+m[2]}:null}
 function scOk(t){return !!scParse(t)}
 function scMissing(i){var o=[];if(i.sc&&i.noa<=2000)for(var k=1;k<=i.noa;k++)if(i.sc.indexOf(k)<0)o.push(k);return o}
 function scList(a){a=a.slice().sort(function(x,y){return x-y});var o=[],k=0;while(k<a.length){var j=k;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>k+1?a[k]+' to '+a[j]:j>k?a[k]+', '+a[j]:a[k]);k=j+1}return o.join(', ')}
+function scFind(lr){
+  if(!SCN)return S.items.filter(function(i){return lrBU(i.lr)===lr});
+  if(!SCN.ix||SCN.ixi!==S.items){SCN.ix={};SCN.ixi=S.items;S.items.forEach(function(i){var b=lrBU(i.lr);if(!SCN.ix[b])SCN.ix[b]=i})}
+  var x=Object.prototype.hasOwnProperty.call(SCN.ix,lr)?SCN.ix[lr]:null;return x?[x]:[];
+}
+var scSvT=null;
+function scSave(){if(scSvT)return;scSvT=setTimeout(scFlush,S.items.length>1500?350:60)}
+function scFlush(){if(scSvT){clearTimeout(scSvT);scSvT=null;save()}}
 /* one sticker = one article. Returns what happened, for the message on the scanner */
 function scApply(p){
-  var l=S.items.filter(function(i){return lrBU(i.lr)===p.lr}),tag='LR …'+p.lr.slice(-4)+' · article '+p.n;
+  var l=scFind(p.lr),tag='LR …'+p.lr.slice(-4)+' · article '+p.n;
   if(!l.length)return {c:'no',t:'Not on the stock sheet',s:p.lr+' · article '+p.n,lr:p.lr,id:null};
   var it=l[0];
   if(it.cr)return {c:'dup',t:'Marked CR stock, not changed',s:tag,id:it.id};
@@ -2085,7 +2097,7 @@ function scApply(p){
   var was=it.found||0,now=Math.min(it.noa,Math.max(was,sc.length));
   it.found=now;it.hist=null;
   if(now>was){var by=was>0?(it.by||[]).slice():[],me=whoNow(),z=by[by.length-1];if(z&&z.n===me&&!z.cr)by[by.length-1]={n:me,q:(z.q||0)+now-was,at:Date.now()};else by.push({n:me,q:now-was,at:Date.now()});it.by=by}
-  save();
+  scSave();
   var full=now>=it.noa;
   return {c:p.n>it.noa?'warn':full?'full':'ok',t:p.n>it.noa?'Check: sheet has only '+it.noa+' article'+(it.noa>1?'s':''):'Successful',s:tag+' · '+(full?'all '+it.noa+' found':now+' of '+it.noa+' found'),id:it.id,add:now-was};
 }
@@ -2101,14 +2113,30 @@ function scPick(l){
   return en.sort(function(a,b){return sc(b)-sc(a)})[0]||null;
 }
 function scCanSay(){return !!((window.AndroidBridge&&AndroidBridge.speak)||window.speechSynthesis)}
+/* every scan is spoken, one after another; never cut a word off to start the next, phones then go silent.
+   Only the red alert clears what is waiting, so it is heard at the right box */
+var VQ=[],VBUSY=null,VTM=null,VGAP=0;
 function scSay(t){
   if(!VON||!t)return;
+  try{if(window.AndroidBridge&&AndroidBridge.speak){AndroidBridge.speak(t);return}}catch(e){}
+  if(!window.speechSynthesis)return;
+  if(t==='Not in stock'&&(VBUSY||VQ.length)){scHush();VGAP=Date.now()+180}
+  VQ.push(t);if(VQ.length>6)VQ.shift();
+  if(!VBUSY)scNext();
+}
+function scHush(){VQ=[];clearTimeout(VTM);VBUSY=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}}
+function scNext(){
+  clearTimeout(VTM);
+  if(!VQ.length){VBUSY=null;return}
+  var w=VGAP-Date.now();if(w>0){VBUSY={};VTM=setTimeout(scNext,w);return}
   try{
-    if(window.AndroidBridge&&AndroidBridge.speak){AndroidBridge.speak(t);return}
-    if(!window.speechSynthesis)return;
-    var u=new SpeechSynthesisUtterance(t),v=scPick(scVoices());if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';
-    u.pitch=1.15;u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){}
+    var u=new SpeechSynthesisUtterance(VQ.shift()),v=scPick(scVoices()),end=function(){if(VBUSY===u){VBUSY=null;scNext()}};
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-IN';
+    u.pitch=1.15;u.rate=VQ.length?1.6:1.25;u.volume=1;u.onend=end;u.onerror=end;VBUSY=u;
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    speechSynthesis.speak(u);
+    VTM=setTimeout(function(){if(VBUSY===u){try{speechSynthesis.cancel()}catch(e){}VGAP=Date.now()+180;VBUSY=null;scNext()}},2600);
+  }catch(e){VBUSY=null}
 }
 scVoices();
 function scWord(r){return r.c==='ok'||r.c==='full'?'Successful':r.c==='no'?'Not in stock':r.c==='warn'?'Check article number':/^Already/.test(r.t)?'Already scanned':'C R stock'}
@@ -2122,22 +2150,23 @@ function scOpen(){
   if(!S.items.length){toast('Load a stock sheet first');return}
   var d=document.createElement('div');d.id='scan';d.setAttribute('role','dialog');d.setAttribute('aria-label','Scan stickers');
   d.innerHTML='<div class="sch"><b>Scan stickers</b><span id="scn">0 articles</span><button type="button" id="scx">Done</button></div>'+
-    '<div class="scv"><video id="scvid" playsinline muted autoplay></video><i class="scf"></i><button type="button" id="sct" hidden>Light</button><div id="scmsg" class="scmsg">Starting the camera…</div></div>'+
-    '<div id="scres" class="scres idle" role="status" aria-live="polite"><b>Point the camera at the QR code</b><span>Each sticker counts as one article</span></div>'+
+    '<div class="scv"><video id="scvid" playsinline muted autoplay></video><i class="scf"></i><button type="button" id="scz" hidden>Zoom 2x</button><button type="button" id="sct" hidden>Light</button><div id="scmsg" class="scmsg">Starting the camera…</div></div>'+
+    '<div id="scres" class="scres idle" role="status" aria-live="polite"><b>Point the camera at the QR code</b><span>Hold the phone 15 to 25 cm away. Each sticker counts as one article</span></div>'+
     '<div class="scb"><button type="button" id="scp">Take a photo instead</button><button type="button" id="scvo"></button><input id="scfile" type="file" accept="image/*" capture="environment" hidden></div><div id="scl" class="scl"></div>';
   document.body.appendChild(d);document.body.classList.add('scanning');
-  SCN={el:d,n:0,log:[],last:'',lastAt:0,k:0,cv:document.createElement('canvas'),busy:false};
+  SCN={el:d,n:0,log:[],seen:{},k:0,natAt:0,cv:document.createElement('canvas'),busy:false};
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){SCN.ac=new AC();if(SCN.ac.resume)SCN.ac.resume()}}catch(e){}
   d.querySelector('#scx').onclick=scClose;
-  scVBtn();d.querySelector('#scvo').onclick=function(){VON=!VON;try{localStorage.setItem(VKEY,VON?'on':'off')}catch(e){}scVBtn();if(VON)scSay('Voice on');else try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}};
+  scVBtn();d.querySelector('#scvo').onclick=function(){VON=!VON;try{localStorage.setItem(VKEY,VON?'on':'off')}catch(e){}scVBtn();if(VON)scSay('Voice on');else scHush()};
+  d.querySelector('#scz').onclick=function(){try{localStorage.setItem(ZKEY,localStorage.getItem(ZKEY)==='2'?'1':'2')}catch(e){}scTune()};
   d.querySelector('#scp').onclick=function(){d.querySelector('#scfile').click()};
   d.querySelector('#scfile').onchange=function(){var f=this.files&&this.files[0];this.value='';if(f)scPhoto(f)};
   d.querySelector('#sct').onclick=function(){var s=SCN;if(!s||!s.track)return;s.torch=!s.torch;s.track.applyConstraints({advanced:[{torch:s.torch}]}).then(function(){d.querySelector('#sct').classList.toggle('on',s.torch)},function(){s.torch=false;toast('Light is not available')})};
   d.querySelector('#scl').onclick=function(e){var b=e.target.closest('button[data-lr]');if(!b)return;var lr=b.getAttribute('data-lr');scClose();S.tab='check';S.q=lr;$('#q').value=lr;S.xform={kind:'excess',lr:lr};S.open=null;refresh();window.scrollTo(0,0)};
-  scCam();
+  scWorker();scCam();
 }
-function scStop(){if(!SCN)return;clearTimeout(SCN.tm);if(SCN.stream){SCN.stream.getTracks().forEach(function(t){t.stop()});SCN.stream=null;SCN.track=null}}
-function scClose(){if(!SCN)return;scStop();try{if(SCN.ac)SCN.ac.close()}catch(e){}var n=SCN.n;SCN.el.remove();SCN=null;document.body.classList.remove('scanning');refresh();if(n)toast(n+' article'+(n>1?'s':'')+' added by scanning')}
+function scStop(){if(!SCN)return;clearTimeout(SCN.tm);clearTimeout(SCN.tn);if(SCN.stream){SCN.stream.getTracks().forEach(function(t){t.stop()});SCN.stream=null;SCN.track=null}}
+function scClose(){if(!SCN)return;scFlush();scStop();if(SCN.wk){SCN.wk.terminate();SCN.wk=null}try{if(SCN.ac)SCN.ac.close()}catch(e){}var n=SCN.n;SCN.el.remove();SCN=null;document.body.classList.remove('scanning');refresh();if(n)toast(n+' article'+(n>1?'s':'')+' added by scanning')}
 window.scBack=function(){if(!SCN)return 0;scClose();return 1};
 function scMsg(t){var m=SCN&&SCN.el.querySelector('#scmsg');if(m){m.textContent=t||'';m.hidden=!t}}
 function scNoCam(e){
@@ -2148,37 +2177,63 @@ function scNoCam(e){
 function scCam(){
   var s=SCN;if(!s)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){scNoCam();return}
-  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}).then(function(st){
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}}).then(function(st){
     if(SCN!==s){st.getTracks().forEach(function(t){t.stop()});return}
     s.stream=st;s.track=st.getVideoTracks()[0];s.el.classList.remove('nocam');
     var v=s.el.querySelector('#scvid');v.srcObject=st;var pl=v.play();if(pl&&pl.catch)pl.catch(function(){});
-    try{var cap=s.track.getCapabilities?s.track.getCapabilities():{};if(cap.torch)s.el.querySelector('#sct').hidden=false;if(cap.focusMode&&cap.focusMode.indexOf('continuous')>=0)s.track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){})}catch(e){}
+    try{var cap=s.track.getCapabilities?s.track.getCapabilities():{};if(cap.torch)s.el.querySelector('#sct').hidden=false;s.foc=!!(cap.focusMode&&cap.focusMode.indexOf('continuous')>=0);if(cap.zoom&&cap.zoom.max>=1.8){s.zm=[Math.max(1,cap.zoom.min||1),Math.min(2,cap.zoom.max)];s.el.querySelector('#scz').hidden=false}scTune()}catch(e){}
     try{if(window.BarcodeDetector)s.bd=new BarcodeDetector({formats:['qr_code']})}catch(e){}
-    scMsg('');scLoop();
+    scMsg('');s.jsBusy=false;scNative();scLoop();
   }).catch(function(e){if(SCN===s)scNoCam(e)});
+}
+var ZKEY='lrchk.zoom.v1';
+function scTune(){
+  var s=SCN;if(!s||!s.track)return;var a={},on=false;try{on=localStorage.getItem(ZKEY)==='2'}catch(e){}
+  if(s.foc)a.focusMode='continuous';if(s.zm)a.zoom=s.zm[on?1:0];if(s.torch)a.torch=true;
+  var b=s.el.querySelector('#scz');b.classList.toggle('on',on);b.textContent=on?'Zoom 1x':'Zoom 2x';
+  if(Object.keys(a).length){try{s.track.applyConstraints({advanced:[a]}).catch(function(){})}catch(e){}}
 }
 function scGray(src,sx,sy,sw,sh,w,h){
   var c=SCN.cv,x;c.width=w;c.height=h;x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,sx,sy,sw,sh,0,0,w,h);
   var d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(var i=0,j=0;i<g.length;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;return g;
 }
-function scLoop(){
-  var s=SCN;if(!s||!s.stream)return;
-  var v=s.el.querySelector('#scvid'),t0=Date.now(),W=v.videoWidth,H=v.videoHeight;
-  function next(){if(SCN===s&&s.stream)s.tm=setTimeout(scLoop,Math.max(40,Math.min(200,(Date.now()-t0)*.6)))}
-  if(document.hidden||v.readyState<2||!W){next();return}
-  var m=Math.min(W,H),z=Math.min(560,m),r=null;
-  try{r=QRD.decode(scGray(v,(W-m)/2,(H-m)/2,m,m,z,z),z,z,scOk,[0,1,2+(s.k++%6)])}catch(e){}
-  if(r){scHit(r);next();return}
-  if(s.bd){s.bd.detect(v).then(function(a){for(var i=0;i<a.length;i++)if(scOk(a[i].rawValue)){scHit(a[i].rawValue);break}},function(){s.bd=null}).then(next);return}
-  next();
+/* the reader runs in the background so the camera picture never freezes */
+function scWorker(){
+  try{
+    var u=URL.createObjectURL(new Blob(['var Q=('+QRDlib.toString()+')();var re=/^\\s*\\d{7,12}\\s*-\\s*\\d{1,4}\\s*$/;function ok(t){return re.test(t)}onmessage=function(e){var d=e.data,r=null;try{r=Q.decode(new Uint8Array(d.g),d.w,d.h,ok,d.p)}catch(x){}postMessage({r:r})}'],{type:'text/javascript'})),s=SCN,w=new Worker(u);
+    w.onmessage=function(e){s.wkOk=true;scDone(s,e.data.r)};
+    w.onerror=function(){w.terminate();if(s.wk===w)s.wk=null;scDone(s,null)};
+    s.wk=w;setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  }catch(e){}
 }
-/* the same sticker staying in view is counted only once and does not keep beeping */
+function scDone(s,r){if(SCN!==s)return;s.jsBusy=false;if(r)scHit(r);if(s.stream){clearTimeout(s.tm);s.tm=setTimeout(scLoop,s.natAt&&Date.now()-s.natAt<20000?250:s.wk?0:25)}}
+/* the phone's own reader, where the browser has one: it sees the whole picture and several stickers at once */
+function scNative(){
+  var s=SCN;if(!s||!s.stream||!s.bd)return;var v=s.el.querySelector('#scvid');
+  function nx(ms){if(SCN===s&&s.stream){clearTimeout(s.tn);s.tn=setTimeout(scNative,ms)}}
+  if(document.hidden||v.readyState<2){nx(60);return}
+  s.bd.detect(v).then(function(a){if(SCN!==s)return;var hit=0;for(var i=0;i<a.length;i++)if(scOk(a[i].rawValue)){hit=1;scHit(a[i].rawValue)}if(hit)s.natAt=Date.now();nx(15)},function(){s.bdE=(s.bdE||0)+1;if(s.bdE>5)s.bd=null;else nx(150)});
+}
+/* our own reader: one frame looks inside the yellow box at full detail, the next at the whole picture */
+function scLoop(){
+  var s=SCN;if(!s||!s.stream||s.jsBusy)return;
+  var v=s.el.querySelector('#scvid'),W=v.videoWidth,H=v.videoHeight;
+  if(document.hidden||v.readyState<2||!W||v.currentTime===s.ct){clearTimeout(s.tm);s.tm=setTimeout(scLoop,document.hidden?300:12);return}
+  s.ct=v.currentTime;s.jsBusy=true;
+  var k=s.k++,m=Math.min(W,H),c=k%2?m:Math.round(m*.62),z=Math.min(k%2?540:480,c),ps=[0,[1,2,3,1,5,6,4,1,7][(k>>1)%9]],g=null;
+  try{g=scGray(v,(W-c)/2,(H-c)/2,c,c,z,z)}catch(e){}
+  if(!g){scDone(s,null);return}
+  if(s.wk){s.wk.postMessage({g:g.buffer,w:z,h:z,p:ps},[g.buffer]);return}
+  var r=null;try{r=QRD.decode(g,z,z,scOk,ps)}catch(e){}
+  scDone(s,r);
+}
+/* a sticker that stays in view is counted once and does not keep beeping */
 function scHit(t){
   var s=SCN,p=scParse(t),now=Date.now();if(!s||!p)return;
-  var key=p.lr+'-'+p.n,same=s.last===key&&now-s.lastAt<2500;s.last=key;s.lastAt=now;if(same)return;
+  var key=p.lr+'-'+p.n,at=s.seen[key]||0;s.seen[key]=now;if(now-at<800)return;
   var r=scApply(p);if(r.add)s.n+=r.add;
   s.log=s.log.filter(function(x){return x.key!==key});s.log.unshift({key:key,r:r});s.log=s.log.slice(0,30);
-  scBeep(r.c);scSay(scWord(r));scDraw(r);
+  scDraw(r);scBeep(r.c);scSay(scWord(r));
 }
 function scDraw(r){
   var s=SCN,q=s.el.querySelector('#scres');q.className='scres '+r.c;q.innerHTML='<b>'+(r.c==='ok'||r.c==='full'?'\u2713 ':'')+esc(r.t)+'</b><span>'+esc(r.s)+'</span>';
@@ -2191,12 +2246,12 @@ function scPhoto(f){
     if(SCN!==s)return;var W=im.naturalWidth,H=im.naturalHeight,r=null,z=[1000,1600,700,2200];
     for(var k=0;k<z.length&&!r;k++){var f=Math.min(1,z[k]/Math.max(W,H)),w=Math.round(W*f),h=Math.round(H*f);try{r=QRD.decode(scGray(im,0,0,W,H,w,h),w,h,scOk)}catch(e){}}
     URL.revokeObjectURL(u);
-    if(r){s.last='';scHit(r)}else{scBeep('no');q.className='scres warn';q.innerHTML='<b>Could not read a sticker</b><span>Go closer, keep the QR code sharp and take it again</span>'}
+    if(r){s.seen={};scHit(r)}else{scBeep('no');q.className='scres warn';q.innerHTML='<b>Could not read a sticker</b><span>Go closer, keep the QR code sharp and take it again</span>'}
   },30)};
   im.onerror=function(){URL.revokeObjectURL(u);q.className='scres warn';q.innerHTML='<b>This photo could not be opened</b>'};
   im.src=u;
 }
-document.addEventListener('visibilitychange',function(){if(!SCN)return;if(document.visibilityState==='hidden')scStop();else if(!SCN.stream&&!SCN.el.classList.contains('nocam'))scCam()});
+document.addEventListener('visibilitychange',function(){if(!SCN)return;if(document.visibilityState==='hidden'){scFlush();scStop()}else if(!SCN.stream&&!SCN.el.classList.contains('nocam'))scCam()});
 
 /* ---------- rendering ---------- */
 function refresh(){
@@ -3651,7 +3706,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=107; /* internal build number; 59 is shown as V1.1 */
+  var APPV=109; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
