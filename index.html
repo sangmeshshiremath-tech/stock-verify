@@ -40,9 +40,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Dancing+Script:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Dancing+Script:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 /* Layout: a sticky control deck (tabs, progress, LR box) above a ledger-style list.
    Status is carried by a tinted row plus a word, never colour alone. */
@@ -901,7 +901,18 @@ body[data-tab=wt] .filters{flex-wrap:wrap;overflow:visible}
 .grp.fold.opn{padding-bottom:10px;gap:8px}
 .grp.fold.opn>*:not(header){margin-inline:10px;min-width:0}
 .grp.fold>header:focus-visible,.wscope>summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:14px}
+/* speed: rows outside the screen are not laid out or painted */
+.row{content-visibility:auto;contain-intrinsic-size:auto 90px;transition:none}
+.row:has(.ctl){content-visibility:visible}
+#work{animation-duration:.14s}
+#pane-check:not([hidden]),#pane-sum:not([hidden]){animation-duration:.1s}
+#busy{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(11,16,38,.78);color:#fff;font-size:17px}
+#busy i{width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.3);border-top-color:#FFC83D;animation:bsp .8s linear infinite}@keyframes bsp{to{transform:rotate(360deg)}}
 /* scanner */
+#gun{display:none}
+#gun.on{position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-radius:18px;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.4)}
+#gun div{flex:1 1 180px;min-width:0;display:grid}#gun b{font-size:22px}
+#gun button{border:0;border-radius:20px;min-height:44px;padding:0 16px;font-weight:700;background:#fff;color:#B42318}
 .scbtn{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:36px;padding:0 12px 0 9px;border:0;border-radius:18px;background:#FFC83D;color:#3a2600;font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:5px;overflow:visible}
 .scbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 body.scanning{overflow:hidden}
@@ -968,7 +979,7 @@ body.scanning{overflow:hidden}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V6.1 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V7 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -992,7 +1003,7 @@ body.scanning{overflow:hidden}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 6.1</div></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 7</div></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -1018,10 +1029,17 @@ var norm=function(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9
 /* ---------- storage (optional convenience) ---------- */
 /* smaller storage: empty fields of an LR line are left out (null, empty text, false), they read back as missing */
 function packLr(k,v){return((v===null||v===''||v===false)&&this&&this.lr!==undefined&&this.noa!==undefined)?undefined:v}
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,acol:S.acol,savedAt:Date.now()},packLr));S.saveOk=true;S.savedAt=new Date()}
+function packIt(i){if(!i||i.lr===undefined||i.noa===undefined)return i;var o={},k,v;for(k in i){v=i[k];if(v!==null&&v!==''&&v!==false)o[k]=v}return o}
+function packD(d){if(!d)return d;var o={},k;for(k in d)o[k]=(k==='items'||k==='excess')&&Array.isArray(d[k])?d[k].map(packIt):d[k];return o}
+/* written a moment after the screen is updated, and always before the app is closed or hidden */
+var SVT=null;
+function save(){if(!SVT)SVT=setTimeout(saveNow,S.items.length>1500?300:40)}
+function saveFlush(){if(SVT)saveNow()}
+function saveNow(){
+  clearTimeout(SVT);SVT=null;
+  try{localStorage.setItem(KEY,JSON.stringify(packD({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,acol:S.acol,savedAt:Date.now()})));S.saveOk=true;S.savedAt=new Date()}
   catch(e){
-    try{localStorage.removeItem(KEY+'.prev');localStorage.setItem(KEY,JSON.stringify({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr},packLr));S.saveOk=true}catch(e2){S.saveOk=false}
+    try{localStorage.removeItem(KEY+'.prev');localStorage.setItem(KEY,JSON.stringify(packD({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr})));S.saveOk=true}catch(e2){S.saveOk=false}
   }
   brSyncSoon();
   showSaved();
@@ -1031,7 +1049,7 @@ function showSaved(){
   el.className='saved'+(S.saveOk===false?' bad':'');
   el.textContent=S.saveOk===false?'Not saving. This browser is blocking storage.':(S.savedAt?'Saved '+S.savedAt.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'Every entry is saved on this phone')
 }
-function backupPrev(){try{var r=localStorage.getItem(KEY);if(r)localStorage.setItem(KEY+'.prev',r)}catch(e){}}
+function backupPrev(){saveFlush();try{var r=localStorage.getItem(KEY);if(r)localStorage.setItem(KEY+'.prev',r)}catch(e){}}
 function updRestore(){var b=$('#restoreBtn');if(!b)return;try{b.hidden=!localStorage.getItem(KEY+'.prev')}catch(e){b.hidden=true}}
 function carryOver(name,items){
   try{
@@ -1046,7 +1064,7 @@ function carryOver(name,items){
   }catch(e){return null}
 }
 function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtMin=d.wtMin===true;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=(d.filter&&d.filter!=='mine')?d.filter:'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=(d.tmC||[]).filter(function(c){return c.type!=='weight'});S.tmLog=d.tmLog||[];S.bcode=d.bcode||'';S.eid=d.eid||'';S.acol=d.acol||{};return true}catch(e){return false}}
-function wipe(){backupPrev();try{localStorage.removeItem(KEY)}catch(e){}}
+function wipe(){backupPrev();clearTimeout(SVT);SVT=null;try{localStorage.removeItem(KEY)}catch(e){}}
 
 /* ---------- status helpers ---------- */
 function st(i){return i.cr?'cr':i.found==null?'idle':i.found>=i.noa?'ok':i.found<=0?'bad':'warn'}
@@ -1145,28 +1163,52 @@ function sheetRows(wb,name){return XLSX.utils.sheet_to_json(wb.Sheets[name],{hea
 function colLetter(c){var s='';c++;while(c>0){var r=(c-1)%26;s=String.fromCharCode(65+r)+s;c=Math.floor((c-1)/26)}return s}
 
 function showErr(msg){var e=$('#err');e.textContent=msg;e.hidden=!msg}
+function busy(t){
+  var b=$('#busy');if(!t){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='busy';b.setAttribute('role','status');b.innerHTML='<i></i><b></b>';document.body.appendChild(b)}
+  b.lastChild.textContent=t;
+}
+/* the Excel reader loads after the first screen; wait for it if a file is chosen very early */
+function xlReady(cb,n){if(typeof XLSX!=='undefined'){cb(true);return}if((n||0)>60){cb(false);return}setTimeout(function(){xlReady(cb,(n||0)+1)},250)}
+function readSheets(buf,raw,cb){
+  function here(){setTimeout(function(){var o;try{var wb=XLSX.read(new Uint8Array(buf),{type:'array',raw:raw});o=wb.SheetNames.map(function(n){return sheetRows(wb,n)})}catch(e){cb(null);return}cb(o)},40)}
+  var src='',tg=document.querySelector('script[src*="xlsx"]');if(tg)src=tg.src;
+  if(!window.Worker||!/^https?:/.test(src)){here();return}
+  var w,u,done=false,tm;
+  function end(rows){if(done)return;done=true;clearTimeout(tm);try{w.terminate();URL.revokeObjectURL(u)}catch(e){}if(rows)cb(rows);else here()}
+  try{
+    u=URL.createObjectURL(new Blob(['onmessage=function(e){var d=e.data;try{importScripts(d.s);var wb=XLSX.read(new Uint8Array(d.b),{type:"array",raw:d.r});postMessage({o:wb.SheetNames.map(function(n){return XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:""})})})}catch(x){postMessage({o:null})}}'],{type:'text/javascript'}));
+    w=new Worker(u);w.onmessage=function(e){end(e.data.o)};w.onerror=function(){end(null)};tm=setTimeout(function(){end(null)},60000);
+    w.postMessage({s:src,b:buf,r:raw});
+  }catch(e){here()}
+}
 function handleFile(file){
   if(!file)return;
-  showErr('');$('#mapper').hidden=true;
-  if(typeof XLSX==='undefined'){showErr('The Excel reader did not load. Check your internet connection and reload this page.');return}
-  var rd=new FileReader();
-  rd.onerror=function(){showErr('Could not open this file. Try saving it again as .xlsx or .csv.')};
-  rd.onload=function(){
-    try{
+  showErr('');$('#mapper').hidden=true;busy('Reading the stock sheet\u2026');
+  function fail(m){busy('');showErr(m)}
+  xlReady(function(ok){
+    if(!ok){fail('The Excel reader did not load. Check your internet connection and reload this page.');return}
+    var rd=new FileReader();
+    rd.onerror=function(){fail('Could not open this file. Try saving it again as .xlsx or .csv.')};
+    rd.onload=function(){
       /* a CSV is read as plain text: otherwise dates like 05/11/2026 are turned into month/day (US) dates and 29/10/2026 stays text */
-      var wb=XLSX.read(new Uint8Array(rd.result),{type:'array',raw:/\.(csv|txt)$/i.test(file.name||'')});
-      var firstRows=null;
-      for(var k=0;k<wb.SheetNames.length;k++){
-        var rows=sheetRows(wb,wb.SheetNames[k]);
-        if(!firstRows||rows.length>firstRows.length)firstRows=rows;
-        var r=extract(rows);
-        if(r.items.length){start(file.name,r.items,r.dups,false);return}
-      }
-      if(firstRows&&firstRows.length){showMapper(firstRows,file.name)}
-      else showErr('This file looks empty.');
-    }catch(e){showErr('Could not read this file. Try saving it again as .xlsx or .csv.')}
-  };
-  rd.readAsArrayBuffer(file);
+      readSheets(rd.result,/\.(csv|txt)$/i.test(file.name||''),function(all){
+        if(!all){fail('Could not read this file. Try saving it again as .xlsx or .csv.');return}
+        try{
+          var firstRows=null;
+          for(var k=0;k<all.length;k++){
+            var rows=all[k];
+            if(!firstRows||rows.length>firstRows.length)firstRows=rows;
+            var r=extract(rows);
+            if(r.items.length){start(file.name,r.items,r.dups,false);busy('');return}
+          }
+          if(firstRows&&firstRows.length){busy('');showMapper(firstRows,file.name)}
+          else fail('This file looks empty.');
+        }catch(e){fail('Could not read this file. Try saving it again as .xlsx or .csv.')}
+      });
+    };
+    rd.readAsArrayBuffer(file);
+  });
 }
 function showMapper(rows,name){
   S.mapperRows=rows;S.mapperName=name;
@@ -1195,6 +1237,7 @@ function showMapper(rows,name){
 
 /* ---------- session ---------- */
 function start(name,items,dups,sample){
+  saveFlush();brFlush();
   backupPrev();
   var kept=carryOver(name,items);
   S.tmC=[];S.tmLog=[];S.tmPend=null;S.tmUndo=null;S.bcode='';S.bid=null;S.bname='';S.idate='';S.hobr='';S.wtUpto='';S.wtHide=false;S.wtMin=false;S.wtBr='';S.wtBrOn=false;S.wf='todo';S.wty='';S.fileName=name;S.items=items;S.dups=dups;S.sample=sample;S.excess=kept?kept.excess:[];S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;
@@ -2039,7 +2082,7 @@ function QRDlib(){
         if(out)continue;
         for(c=8;c<N-8;c++){if(g[6*N+c]!==(c+1)%2)tm++;if(g[c*N+6]!==(c+1)%2)tm++}
         if(tm>(N-16)*.7)continue;
-        var s=read(g,N);if(s&&ok(s))return s;
+        var s=read(g,N);if(s&&ok(s))return s;if(s&&s.length>3&&/^[\x20-\x7e]+$/.test(s))decode.other=s;
       }
     }
     return null;
@@ -2054,14 +2097,14 @@ function QRDlib(){
       if(cs>.45||rt>1.7||l1<mn*10||l1>mx*36)continue;
       T.push({s:cs+(rt-1)+(mx/mn-1)*.5,t:bx*cy-by*cx>0?[A,B,C]:[A,C,B]});
     }
-    T.sort(function(a,b){return a.s-b.s});
+    T.sort(function(a,b){return a.s-b.s});if(T.length&&T[0].s<.45)decode.near=true;
     for(i=0;i<T.length&&i<5;i++){var r=tryT(o,W,H,T[i].t[0],T[i].t[1],T[i].t[2],ok);if(r)return r}
     return null;
   }
   /* n: which passes to run, so a live camera can spread them over several frames */
   var PS=[[0,6,90],[1,12,94],[2,8,95],[1,20,97],[0,12,93],[2,16,97],[1,5,88],[1,30,98]];
   function decode(g,W,H,ok,only){
-    ok=ok||function(){return true};var L=[[g,W,H]];
+    ok=ok||function(){return true};var L=[[g,W,H]];decode.near=false;decode.other='';
     function lev(k){if(!L[k]){if(k===1)L[1]=[blur(g,W,H),W,H];else L[2]=[half(blur(g,W,H),W,H),W>>1,H>>1]}return L[k]}
     for(var p=0;p<PS.length;p++){if(only&&only.indexOf(p)<0)continue;
       var q=lev(PS[p][0]),r=pass(q[0],q[1],q[2],Math.max(9,Math.round(Math.min(q[1],q[2])/PS[p][1])),PS[p][2],ok);if(r){decode.p=p;return r}}
@@ -2081,9 +2124,8 @@ function scFind(lr){
   if(!SCN.ix||SCN.ixi!==S.items){SCN.ix={};SCN.ixi=S.items;S.items.forEach(function(i){var b=lrBU(i.lr);if(!SCN.ix[b])SCN.ix[b]=i})}
   var x=Object.prototype.hasOwnProperty.call(SCN.ix,lr)?SCN.ix[lr]:null;return x?[x]:[];
 }
-var scSvT=null;
-function scSave(){if(scSvT)return;scSvT=setTimeout(scFlush,S.items.length>1500?350:60)}
-function scFlush(){if(scSvT){clearTimeout(scSvT);scSvT=null;save()}}
+function scSave(){save()}
+function scFlush(){saveFlush()}
 /* one sticker = one article. Returns what happened, for the message on the scanner */
 function scApply(p){
   var l=scFind(p.lr),tag='LR …'+p.lr.slice(-4)+' · article '+p.n;
@@ -2141,9 +2183,10 @@ function scNext(){
 scVoices();
 function scWord(r){return r.c==='ok'||r.c==='full'?'Successful':r.c==='no'?'Not in stock':r.c==='warn'?'Check article number':/^Already/.test(r.t)?'Already scanned':'C R stock'}
 function scVBtn(){var b=SCN&&SCN.el.querySelector('#scvo');if(b){b.hidden=!scCanSay();b.textContent='Voice: '+(VON?'on':'off');b.setAttribute('aria-pressed',VON)}}
+var SAC=null;
 function scBeep(k){
   try{if(navigator.vibrate)navigator.vibrate(k==='ok'?40:k==='full'?[40,40,40]:[160,60,160])}catch(e){}
-  try{var a=SCN&&SCN.ac;if(!a)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.value=k==='ok'?1200:k==='full'?1600:300;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+(k==='ok'||k==='full'?.13:.35));o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.36)}catch(e){}
+  try{var a=SCN&&SCN.ac;if(!a){var AC=window.AudioContext||window.webkitAudioContext;if(!SAC&&AC)SAC=new AC();a=SAC;if(a&&a.state==='suspended')a.resume()}if(!a)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.value=k==='ok'?1200:k==='full'?1600:300;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+(k==='ok'||k==='full'?.13:.35));o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.36)}catch(e){}
 }
 function scOpen(){
   if(SCN)return;
@@ -2154,7 +2197,7 @@ function scOpen(){
     '<div id="scres" class="scres idle" role="status" aria-live="polite"><b>Point the camera at the QR code</b><span>Hold the phone 15 to 25 cm away. Each sticker counts as one article</span></div>'+
     '<div class="scb"><button type="button" id="scp">Take a photo instead</button><button type="button" id="scvo"></button><input id="scfile" type="file" accept="image/*" capture="environment" hidden></div><div id="scl" class="scl"></div>';
   document.body.appendChild(d);document.body.classList.add('scanning');
-  SCN={el:d,n:0,log:[],seen:{},k:0,natAt:0,cv:document.createElement('canvas'),busy:false};
+  SCN={el:d,n:0,log:[],seen:{},k:0,natAt:0,nr:[],ot:[],rd:Date.now(),until:0,spell:'',tipAt:0,lit:255,shp:1,tip:'',cv:document.createElement('canvas'),busy:false};
   try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){SCN.ac=new AC();if(SCN.ac.resume)SCN.ac.resume()}}catch(e){}
   d.querySelector('#scx').onclick=scClose;
   scVBtn();d.querySelector('#scvo').onclick=function(){VON=!VON;try{localStorage.setItem(VKEY,VON?'on':'off')}catch(e){}scVBtn();if(VON)scSay('Voice on');else scHush()};
@@ -2165,7 +2208,7 @@ function scOpen(){
   d.querySelector('#scl').onclick=function(e){var b=e.target.closest('button[data-lr]');if(!b)return;var lr=b.getAttribute('data-lr');scClose();S.tab='check';S.q=lr;$('#q').value=lr;S.xform={kind:'excess',lr:lr};S.open=null;refresh();window.scrollTo(0,0)};
   scWorker();scCam();
 }
-function scStop(){if(!SCN)return;clearTimeout(SCN.tm);clearTimeout(SCN.tn);if(SCN.stream){SCN.stream.getTracks().forEach(function(t){t.stop()});SCN.stream=null;SCN.track=null}}
+function scStop(){if(!SCN)return;clearTimeout(SCN.tm);clearTimeout(SCN.tn);clearInterval(SCN.wt);if(SCN.stream){SCN.stream.getTracks().forEach(function(t){t.stop()});SCN.stream=null;SCN.track=null}}
 function scClose(){if(!SCN)return;scFlush();scStop();if(SCN.wk){SCN.wk.terminate();SCN.wk=null}try{if(SCN.ac)SCN.ac.close()}catch(e){}var n=SCN.n;SCN.el.remove();SCN=null;document.body.classList.remove('scanning');refresh();if(n)toast(n+' article'+(n>1?'s':'')+' added by scanning')}
 window.scBack=function(){if(!SCN)return 0;scClose();return 1};
 function scMsg(t){var m=SCN&&SCN.el.querySelector('#scmsg');if(m){m.textContent=t||'';m.hidden=!t}}
@@ -2183,7 +2226,7 @@ function scCam(){
     var v=s.el.querySelector('#scvid');v.srcObject=st;var pl=v.play();if(pl&&pl.catch)pl.catch(function(){});
     try{var cap=s.track.getCapabilities?s.track.getCapabilities():{};if(cap.torch)s.el.querySelector('#sct').hidden=false;s.foc=!!(cap.focusMode&&cap.focusMode.indexOf('continuous')>=0);if(cap.zoom&&cap.zoom.max>=1.8){s.zm=[Math.max(1,cap.zoom.min||1),Math.min(2,cap.zoom.max)];s.el.querySelector('#scz').hidden=false}scTune()}catch(e){}
     try{if(window.BarcodeDetector)s.bd=new BarcodeDetector({formats:['qr_code']})}catch(e){}
-    scMsg('');s.jsBusy=false;scNative();scLoop();
+    scMsg('');s.rd=Date.now();clearInterval(s.wt);s.wt=setInterval(scWatch,300);s.jsBusy=false;scNative();scLoop();
   }).catch(function(e){if(SCN===s)scNoCam(e)});
 }
 var ZKEY='lrchk.zoom.v1';
@@ -2200,19 +2243,19 @@ function scGray(src,sx,sy,sw,sh,w,h){
 /* the reader runs in the background so the camera picture never freezes */
 function scWorker(){
   try{
-    var u=URL.createObjectURL(new Blob(['var Q=('+QRDlib.toString()+')();var re=/^\\s*\\d{7,12}\\s*-\\s*\\d{1,4}\\s*$/;function ok(t){return re.test(t)}onmessage=function(e){var d=e.data,r=null;try{r=Q.decode(new Uint8Array(d.g),d.w,d.h,ok,d.p)}catch(x){}postMessage({r:r})}'],{type:'text/javascript'})),s=SCN,w=new Worker(u);
-    w.onmessage=function(e){s.wkOk=true;scDone(s,e.data.r)};
+    var u=URL.createObjectURL(new Blob(['var Q=('+QRDlib.toString()+')();var re=/^\\s*\\d{7,12}\\s*-\\s*\\d{1,4}\\s*$/;function ok(t){return re.test(t)}onmessage=function(e){var d=e.data,r=null;try{r=Q.decode(new Uint8Array(d.g),d.w,d.h,ok,d.p)}catch(x){}postMessage({r:r,n:Q.decode.near,o:Q.decode.other})}'],{type:'text/javascript'})),s=SCN,w=new Worker(u);
+    w.onmessage=function(e){s.wkOk=true;scDone(s,e.data.r,e.data.n,e.data.o)};
     w.onerror=function(){w.terminate();if(s.wk===w)s.wk=null;scDone(s,null)};
     s.wk=w;setTimeout(function(){URL.revokeObjectURL(u)},4000);
   }catch(e){}
 }
-function scDone(s,r){if(SCN!==s)return;s.jsBusy=false;if(r)scHit(r);if(s.stream){clearTimeout(s.tm);s.tm=setTimeout(scLoop,s.natAt&&Date.now()-s.natAt<20000?250:s.wk?0:25)}}
+function scDone(s,r,near,other){if(SCN!==s)return;s.jsBusy=false;if(r)scHit(r);else if(other)s.ot.push(Date.now());else if(near)s.nr.push(Date.now());if(s.stream){clearTimeout(s.tm);s.tm=setTimeout(scLoop,s.natAt&&Date.now()-s.natAt<20000?250:s.wk?0:25)}}
 /* the phone's own reader, where the browser has one: it sees the whole picture and several stickers at once */
 function scNative(){
   var s=SCN;if(!s||!s.stream||!s.bd)return;var v=s.el.querySelector('#scvid');
   function nx(ms){if(SCN===s&&s.stream){clearTimeout(s.tn);s.tn=setTimeout(scNative,ms)}}
   if(document.hidden||v.readyState<2){nx(60);return}
-  s.bd.detect(v).then(function(a){if(SCN!==s)return;var hit=0;for(var i=0;i<a.length;i++)if(scOk(a[i].rawValue)){hit=1;scHit(a[i].rawValue)}if(hit)s.natAt=Date.now();nx(15)},function(){s.bdE=(s.bdE||0)+1;if(s.bdE>5)s.bd=null;else nx(150)});
+  s.bd.detect(v).then(function(a){if(SCN!==s)return;var hit=0;for(var i=0;i<a.length;i++)if(scOk(a[i].rawValue)){hit=1;scHit(a[i].rawValue)}else if(a[i].rawValue)s.ot.push(Date.now());if(hit)s.natAt=Date.now();nx(15)},function(){s.bdE=(s.bdE||0)+1;if(s.bdE>5)s.bd=null;else nx(150)});
 }
 /* our own reader: one frame looks inside the yellow box at full detail, the next at the whole picture */
 function scLoop(){
@@ -2223,20 +2266,47 @@ function scLoop(){
   var k=s.k++,m=Math.min(W,H),c=k%2?m:Math.round(m*.62),z=Math.min(k%2?540:480,c),ps=[0,[1,2,3,1,5,6,4,1,7][(k>>1)%9]],g=null;
   try{g=scGray(v,(W-c)/2,(H-c)/2,c,c,z,z)}catch(e){}
   if(!g){scDone(s,null);return}
+  if(k%5===0)scLook(s,g,z);
   if(s.wk){s.wk.postMessage({g:g.buffer,w:z,h:z,p:ps},[g.buffer]);return}
   var r=null;try{r=QRD.decode(g,z,z,scOk,ps)}catch(e){}
-  scDone(s,r);
+  scDone(s,r,QRD.decode.near,QRD.decode.other);
+}
+/* how light and how sharp the camera picture is */
+function scLook(s,g,z){
+  var n=0,sum=0,h=new Uint32Array(256),mx=0,i,y,x;
+  for(y=4;y<z-4;y+=6)for(x=4;x<z-6;x+=2){i=y*z+x;sum+=g[i];n++;h[g[i]]++;var d=Math.abs(g[i]-g[i+3]);if(d>mx)mx=d}
+  var c=0,lo=0,hi=255;for(i=0;i<256;i++){c+=h[i];if(c>=n*.02){lo=i;break}}c=0;for(i=255;i>=0;i--){c+=h[i];if(c>=n*.02){hi=i;break}}
+  s.lit=sum/n;s.shp=hi-lo<18?1:mx/(hi-lo);
+}
+/* clears an old result, and warns when a sticker is in view but cannot be read */
+function scWatch(){
+  var s=SCN;if(!s||!s.stream||document.hidden)return;var now=Date.now();
+  if(now<s.until)return;
+  s.nr=s.nr.filter(function(t){return now-t<2000});s.ot=s.ot.filter(function(t){return now-t<2000});
+  var dry=now-s.rd,l=s.el.querySelector('#sct'),light=!l.hidden&&!s.torch,k='',t='',d='',say='';
+  var dk=s.lit<42,bl=s.shp<.4,dt=light?'Tap Light':'Go where there is more light';
+  if(s.ot.length>2&&dry>1200){k='other';t='Not an LR sticker';d='This is a different QR code. Scan the VRL sticker';say='Not an L R sticker'}
+  else if(s.nr.length>3&&dry>1500){k='near';t='Not scanned';d=dk?'Too dark. '+dt:'Hold still, with the whole QR code inside the yellow box';say='Not scanned'}
+  else if(dry>5000&&dk){k='dark';t='Too dark';d=dt+' and point at the QR code';say=light?'Too dark, tap light':'Too dark'}
+  else if(dry>5000&&bl){k='blur';t='Not scanned';d='Picture is not clear. Move the phone back a little, or wipe the lens';say='Not scanned, move back'}
+  else if(dry>5000){k='none';t='No QR code seen';d='Point the camera at the QR code, 15 to 25 cm away'}
+  else{k='idle';t='Ready for the next sticker';d=s.last?'Last: '+s.last.s+(s.last.c==='no'?' \u00b7 not on the sheet':''):'Hold the phone 15 to 25 cm away'}
+  if(k!==s.tip){s.tip=k;var q=s.el.querySelector('#scres');q.className='scres '+(k==='idle'||k==='none'?'idle':'warn');q.innerHTML='<b>'+esc(t)+'</b><span>'+esc(d)+'</span>'}
+  /* near and other are repeated while they go on; light and focus tips are spoken once until the next good scan */
+  var again=k==='near'||k==='other'?now-s.tipAt>5000||s.spell!==k:s.spell!==k;
+  if(say&&again&&!VBUSY){s.spell=k;s.tipAt=now;scBeep('no');scSay(say)}
 }
 /* a sticker that stays in view is counted once and does not keep beeping */
 function scHit(t){
   var s=SCN,p=scParse(t),now=Date.now();if(!s||!p)return;
-  var key=p.lr+'-'+p.n,at=s.seen[key]||0;s.seen[key]=now;if(now-at<800)return;
+  var key=p.lr+'-'+p.n,at=s.seen[key]||0;s.seen[key]=now;s.rd=now;s.nr=[];s.ot=[];s.spell='';if(s.tip){s.tip='';s.until=0}if(now-at<800)return;
   var r=scApply(p);if(r.add)s.n+=r.add;
   s.log=s.log.filter(function(x){return x.key!==key});s.log.unshift({key:key,r:r});s.log=s.log.slice(0,30);
   scDraw(r);scBeep(r.c);scSay(scWord(r));
 }
 function scDraw(r){
   var s=SCN,q=s.el.querySelector('#scres');q.className='scres '+r.c;q.innerHTML='<b>'+(r.c==='ok'||r.c==='full'?'\u2713 ':'')+esc(r.t)+'</b><span>'+esc(r.s)+'</span>';
+  s.until=Date.now()+(r.c==='no'||r.c==='warn'?6000:2000);s.tip='';s.last=r;
   s.el.querySelector('#scn').textContent=s.n+' article'+(s.n===1?'':'s');
   s.el.querySelector('#scl').innerHTML=s.log.map(function(x){return '<div class="sci '+x.r.c+'"><span>'+esc(x.r.s)+'</span><b>'+esc(x.r.t)+'</b>'+(x.r.c==='no'?'<button type="button" data-lr="'+esc(x.r.lr)+'">Add as excess</button>':'')+'</div>'}).join('');
 }
@@ -2253,7 +2323,67 @@ function scPhoto(f){
 }
 document.addEventListener('visibilitychange',function(){if(!SCN)return;if(document.visibilityState==='hidden'){scFlush();scStop()}else if(!SCN.stream&&!SCN.el.classList.contains('nocam'))scCam()});
 
+/* ---------- scanning gun (USB or Bluetooth): it types the code very fast, like a keyboard ---------- */
+var GB={s:'',t0:0,t:0,el:null,v:'',tm:null,eat:false},GRT=null,GHT=null;
+function gunFast(){return GB.s.length>3&&(GB.t-GB.t0)/(GB.s.length-1)<60}
+function gunReset(){clearTimeout(GB.tm);GB.s='';GB.eat=false;GB.el=null}
+function gunField(el){return el&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&!/^(checkbox|radio|file|button|date)$/.test(el.type)?el:null}
+function gunPut(el,v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}
+function gunEnd(key){
+  var c=GB.s.trim(),el=GB.el,v=GB.v,ok=c.length>=7&&gunFast(),eat=GB.eat;
+  if(!ok&&key&&eat){gunReset();if(el)gunPut(el,el.id==='q'?'':v);gunShow({c:'warn',t:'Not scanned fully',s:'Only "'+c.slice(0,20)+'" came from the gun. Hold it straight and scan again'});scBeep('no');scSay('Scan again');return true}
+  if(!ok){if(eat&&el)gunPut(el,v+c);gunReset();return false}
+  gunReset();
+  if(el&&el.id==='xl'){var m=/^(\d{7,12})(-\d{1,4})?$/.exec(c);gunPut(el,m?m[1]:c);return true}
+  if(el)gunPut(el,el.id==='q'?'':v);
+  gunCode(c);return true;
+}
+document.addEventListener('keydown',function(e){
+  if(!S.items.length||$('#work').hidden||document.getElementById('namebox')||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='Enter'||e.key==='Tab'){if(GB.s&&gunEnd(true)){e.preventDefault();e.stopImmediatePropagation()}return}
+  if(!e.key||e.key.length!==1)return;
+  var n=e.timeStamp;
+  if(!GB.s||n-GB.t>120){gunReset();GB.t0=n;GB.el=gunField(e.target);GB.v=GB.el?GB.el.value:''}
+  GB.s+=e.key;GB.t=n;
+  if(GB.eat||GB.s.length>4&&gunFast()){GB.eat=true;e.preventDefault();e.stopImmediatePropagation()}
+  clearTimeout(GB.tm);GB.tm=setTimeout(function(){gunEnd(false)},180);
+},true);
+function gunSoon(){clearTimeout(GRT);GRT=setTimeout(function(){GRT=null;if(!SCN)refresh()},120)}
+function gunCode(c){
+  var p=scParse(c),only=/^\d{7,12}$/.test(c)?c:null,lr=p?p.lr:only,l=lr?S.items.filter(function(i){return lrBU(i.lr)===lr}):[],r;
+  var big=0;S.items.forEach(function(i){var n=lrBU(i.lr).length;if(n>big)big=n});
+  var web=/^(https?:|www\.)|^[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|in|org|net|co|io|me)(\/|$)/i.test(c),prod=/^\d{12,14}$/.test(c)&&c.length>big;
+  if(!l.length&&(web||prod))r={c:'warn',t:'Wrong code',s:(web?'This is a website code':'This looks like a product barcode')+'. Scan the VRL sticker',say:'Wrong code'};
+  else if(!lr)r={c:'warn',t:'Code not understood',s:c.slice(0,60)+' \u00b7 Hold the gun straight and scan again',say:'Scan again'};
+  else if(!l.length)r={c:'no',t:'Not on the stock sheet',s:lr+(p?' \u00b7 article '+p.n:''),lr:lr};
+  else if(S.tab!=='check'&&!SCN){S.xform=null;S.q=lr;$('#q').value=lr;S.open=l[0].id;refresh();window.scrollTo(0,0);r={c:'idle',t:S.tab==='wt'?'Enter the weight':'LR opened',s:lr,say:' '}}
+  else if(p||l[0].noa===1)r=scApply(p||{lr:lr,n:1});
+  else{if(SCN)scClose();S.xform=null;S.q=lr;$('#q').value=lr;S.open=l[0].id;refresh();window.scrollTo(0,0);r={c:'warn',t:'Enter how many articles',s:lr+' has '+l[0].noa+' articles. This barcode has no article number',say:'Enter articles'}}
+  if(SCN&&p){if(r.add)SCN.n+=r.add;SCN.seen[p.lr+'-'+p.n]=Date.now();var key=p.lr+'-'+p.n;SCN.log=SCN.log.filter(function(x){return x.key!==key});SCN.log.unshift({key:key,r:r});SCN.log=SCN.log.slice(0,30);scDraw(r)}
+  else gunShow(r);
+  if(r.c!=='idle')scBeep(r.c);
+  if((r.say||'x').trim())scSay(r.say||scWord(r));
+  if(r.id!=null)gunSoon();
+}
+function gunShow(r){
+  var g=$('#gun');if(!g){g=document.createElement('div');g.id='gun';g.setAttribute('role','status');document.body.appendChild(g);
+    g.onclick=function(e){var b=e.target.closest('button');g.className='';if(b){var lr=b.getAttribute('data-lr');S.tab='check';S.q=lr;$('#q').value=lr;S.xform={kind:'excess',lr:lr};S.open=null;refresh();window.scrollTo(0,0)}}}
+  g.innerHTML='<div><b>'+(r.c==='ok'||r.c==='full'?'\u2713 ':'')+esc(r.t)+'</b><span>'+esc(r.s)+'</span></div>'+(r.c==='no'?'<button type="button" data-lr="'+esc(r.lr)+'">Add as excess</button>':'');
+  g.className='scres on '+r.c;clearTimeout(GHT);GHT=setTimeout(function(){g.className=''},r.c==='no'||r.c==='warn'?9000:4000);
+}
+window.addEventListener('pagehide',scFlush);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')scFlush()});
+
 /* ---------- rendering ---------- */
+/* more LRs are added by themselves when you scroll near the end of the list */
+var MIO=null;
+function moreRows(){S.lim=(S.lim||40)+60;TMC=null;renderResults()}
+function watchMore(){
+  if(!window.IntersectionObserver)return;if(MIO)MIO.disconnect();
+  var b=document.querySelector('#results [data-act=morerows]');if(!b)return;
+  if(!MIO)MIO=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++)if(es[i].isIntersecting){MIO.disconnect();setTimeout(moreRows,0);return}},{rootMargin:'0px 0px 900px 0px'});
+  MIO.observe(b);
+}
 function refresh(){
   TMC=null;
   var c=counts(),done=c.ok+c.warn+c.bad+c.cr;
@@ -2501,13 +2631,14 @@ function renderResults(){
     if(W){var wf=S.wf||'todo';list=vis(S.items).filter(function(i){return wtyIs(i,S.wty)&&(wf==='all'||(wf==='done'?wDone(i):!wDone(i)))});if(!list.length)h+='<p class="empty">'+(S.wty?'No '+wtyName(S.wty)+' LRs '+(wf==='todo'?'left to weigh.':'in this list.')+' Tap '+wtyName(S.wty)+' again to see all LRs.':wf==='todo'?'Nothing left to weigh in this list.':'Nothing in this list.')+'</p>'}
     else{list=S.items.filter(function(i){return S.filter==='all'||st(i)===S.filter});if(!list.length)h+='<p class="empty">Nothing in this list.</p>'}
   }
-  var lkey=[S.tab,S.filter,S.wf,S.wty,S.wtHide,S.wtMin,S.wtBr,S.wtUpto,q].join('|');if(S.limKey!==lkey){S.limKey=lkey;S.lim=100}
-  var lim=S.lim||100,rest=list.length-lim;
+  var lkey=[S.tab,S.filter,S.wf,S.wty,S.wtHide,S.wtMin,S.wtBr,S.wtUpto,q].join('|');if(S.limKey!==lkey){S.limKey=lkey;S.lim=40}
+  var lim=S.lim||40,rest=list.length-lim;
   if(rest>0){var cut=list.slice(0,lim);if(S.open!=null&&!cut.some(function(i){return i.id===S.open})){var op=list.filter(function(i){return i.id===S.open})[0];if(op)cut.unshift(op)}list=cut}
   h+=list.map(function(i){return rowHtml(i,!!q||S.open===i.id)}).join('');
   if(rest>0)h+='<button type="button" class="link" data-act="morerows">Showing '+lim+' of '+(lim+rest)+' LRs. Show '+Math.min(200,rest)+' more. Or type the LR number to search.</button>';
   if(q&&list.length&&!W)h+='<button type="button" class="link" data-act="xopen" data-k="excess">LR not on the sheet? Add excess or CR raised</button>';
   $('#results').innerHTML=h;
+  watchMore();
 }
 function table(items,mode){
   var head,rowf;
@@ -2699,16 +2830,28 @@ function labourAmt(){
 }
 /* ---------- saved branches ---------- */
 var BKEY='lrchk.branches.v1';
-function brList(){try{var r=localStorage.getItem(BKEY),a=r?JSON.parse(r):[];return Array.isArray(a)?a:[]}catch(e){return []}}
-function brWrite(a){try{localStorage.setItem(BKEY,JSON.stringify(a,packLr));return true}catch(e){return false}}
+var BLC=null;
+function brList(fresh){try{
+  var r=localStorage.getItem(BKEY)||'';if(!fresh&&BLC&&BLC.raw===r)return BLC.a.slice();
+  var a=r?JSON.parse(r):[];if(!Array.isArray(a))a=[];if(fresh)return a;
+  BLC={raw:r,a:a,parts:null};return a.slice();
+}catch(e){return []}}
+function brStr(b){var o={},k;for(k in b)o[k]=k==='snap'?packD(b[k]):b[k];return JSON.stringify(o)}
+function brWrite(a){try{var ps=a.map(brStr),r='['+ps.join(',')+']';localStorage.setItem(BKEY,r);BLC={raw:r,a:a.slice(),parts:ps};return true}catch(e){BLC=null;return false}}
 function snapNow(){return {fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid}}
 var brT=null;
-function brSyncSoon(){if(!S.bid)return;if(S.items.length<1500){brSync();return}if(brT)clearTimeout(brT);brT=setTimeout(function(){brT=null;brSync()},2000)}
+function brSyncSoon(){if(!S.bid)return;if(brT)clearTimeout(brT);brT=setTimeout(function(){brT=null;brSync()},1800)}
 function brFlush(){if(brT){clearTimeout(brT);brT=null;brSync()}}
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')brFlush()});window.addEventListener('pagehide',brFlush);
 function brSync(){
   if(!S.bid)return;
-  try{var a=brList(),k;for(k=0;k<a.length;k++){if(a[k].id===S.bid){a[k].snap=snapNow();a[k].savedAt=Date.now();brWrite(a);return}}}catch(e){}
+  try{
+    var a=brList(),k,r;
+    for(k=0;k<a.length;k++){if(a[k].id===S.bid){
+      a[k]={id:a[k].id,name:a[k].name,savedAt:Date.now(),snap:snapNow()};
+      if(!BLC.parts)BLC.parts=BLC.a.map(brStr);
+      BLC.parts[k]=brStr(a[k]);BLC.a=a;r='['+BLC.parts.join(',')+']';localStorage.setItem(BKEY,r);BLC.raw=r;return;
+    }}
+  }catch(e){BLC=null}
 }
 function brStamp(t){return new Date(t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
 function brSaveNow(){
@@ -2725,7 +2868,8 @@ function brSaveNow(){
   toast('Branch saved: '+name+'. Every entry now saves to it live.');
 }
 function brOpen(id){
-  var a=brList(),b=a.filter(function(x){return x.id===id})[0];if(!b||!b.snap)return;
+  saveFlush();brFlush();
+  var a=brList(true),b=a.filter(function(x){return x.id===id})[0];if(!b||!b.snap)return;
   if(S.bid===id&&S.items.length){S.tab='check';show('work');refresh();return}
   if(S.items.length&&!S.bid&&!S.sample){a.unshift({id:Date.now(),name:'Unsaved audit '+brStamp(Date.now()),savedAt:Date.now(),snap:snapNow()});brWrite(a)}
   else brSync();
@@ -2939,7 +3083,9 @@ function isoToday(){return isoDate(Date.now())}
 function dmy(iso){var p=String(iso||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:String(iso||'')}
 function hoBranch(){return String(S.hobr||S.bname||'').trim()}
 function hoHead(){return ['S N','LR No','Art','Branch Code','Branch Name','Date of Inspection','Total LR No as per Stock','Total Articles as per Stock','Default / BKG Branch','Actual Weight','Charged Weight','Physical Weight','CFT Weight (KG)','Diff (Kg)','Card Rate','Diff Freight','Double Freight','Loss Recovery','Total Loss Recovery','Concern Staff / Agent','Employee ID','Name of IA']}
-function lrFlags(i){var t=String(i.lr),m=/^\d{4,}[-\/\s]*([A-Za-z]{1,3})$/.exec(t)||/^([A-Za-z]{1,3})[-\/\s]*\d{4,}$/.exec(t),L=m?m[1].toUpperCase():'';return {w:L.indexOf('W')>=0,s:L.indexOf('S')>=0,a:L.indexOf('A')>=0||i.md==='A'}}
+var LFC={};
+function lrFlags(i){var a=i.md==='A',k=(a?'A':'_')+i.lr,c=LFC[k];if(!c)c=LFC[k]=lrFlags0(i);return c}
+function lrFlags0(i){var t=String(i.lr),m=/^\d{4,}[-\/\s]*([A-Za-z]{1,3})$/.exec(t)||/^([A-Za-z]{1,3})[-\/\s]*\d{4,}$/.exec(t),L=m?m[1].toUpperCase():'';return {w:L.indexOf('W')>=0,s:L.indexOf('S')>=0,a:L.indexOf('A')>=0||i.md==='A'}}
 function gcOf(i){var f=lrFlags(i),k=f.w?'Weighty':f.s?'Semi Weighty':'';return f.a?(k?'Account party with '+k:'Account party'):k}
 function hoType(i){var f=lrFlags(i),k=f.w?'W':f.s?'S':'';return f.a?(k?'A+'+k:'A'):(k||'N')}
 function hoAoa(){
@@ -3443,7 +3589,7 @@ document.addEventListener('click',function(e){
     case 'tileclose':S.tileOpen=null;renderSummary();break;
     case 'tilego':{var tg=el.getAttribute('data-k');if(!tileData(tg).list.length){toast('Nothing here yet');break}S.tileOpen=tg;S.tab='sum';S.q='';$('#q').value='';refresh();window.scrollTo(0,0);break}
     case 'tmore':{S.tblN=S.tblN||{};var tk=el.getAttribute('data-k');S.tblN[tk]=(S.tblN[tk]||100)+300;refresh();break}
-    case 'morerows':S.lim=(S.lim||100)+200;refresh();break;
+    case 'morerows':moreRows();break;
     case 'wtshow':S.wtHide=false;save();refresh();break;
     case 'wtmin':if(!destState()&&!S.wtMin){toast('Enter the branch code first, so the app knows the state');break}S.wtMin=!S.wtMin;S.open=null;save();refresh();toast(S.wtMin?'Minimum weight LRs skipped':'Showing all LRs again');break;
     case 'wtscope':S.wtHide=el.getAttribute('data-v')==='skip';S.wtBrOn=false;S.open=null;save();refresh();break;
@@ -3544,11 +3690,15 @@ document.addEventListener('click',function(e){
       S.confirmBulk=false;S.items.forEach(function(i){if(i.found==null)i.found=0});save();toast('Unchecked LRs marked as not found');refresh();break;
     case 'new':
       if(!S.confirmNew){S.confirmNew=true;refresh();setTimeout(function(){if(S.confirmNew){S.confirmNew=false;if(!$('#work').hidden)refresh()}},4000);return}
-      S.confirmNew=false;wipe();S.bid=null;S.bname='';S.idate='';S.hobr='';S.bcode='';S.items=[];S.excess=[];S.q='';show('upload');showErr('');updRestore();break;
+      S.confirmNew=false;saveFlush();brFlush();wipe();S.bid=null;S.bname='';S.idate='';S.hobr='';S.bcode='';S.items=[];S.excess=[];S.q='';show('upload');showErr('');updRestore();break;
   }
 });
 $('#q').addEventListener('input',function(){
   var v=this.value.replace(/\s+/g,'');
+  if(/^\d{7,12}-\d{0,4}$/.test(v)){
+    var qe=this;clearTimeout(GB.qt);GB.qt=setTimeout(function(){if(scParse(qe.value)){var c=qe.value;qe.value='';S.q='';gunCode(c)}},450);
+    if(v!==this.value)this.value=v;return;
+  }
   if(S.numeric)v=v.replace(/\D/g,'');
   if(v!==this.value)this.value=v;
   S.q=v;S.open=null;
@@ -3559,6 +3709,7 @@ $('#q').addEventListener('input',function(){
 $('#q').addEventListener('keydown',function(e){
   if(e.key!=='Enter')return;
   e.preventDefault();
+  if(scParse(this.value)){clearTimeout(GB.qt);var gc=this.value;this.value='';S.q='';gunCode(gc);return}
   if(S.tab!=='check'){this.blur();return}
   if(!S.q)return;
   var m=matches(S.q);
@@ -3635,9 +3786,9 @@ var drop=$('#drop');
 ['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('over')})});
 drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];handleFile(f)});
 
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&S.items.length&&!$('#work').hidden)save()});
-window.addEventListener('pagehide',function(){if(S.items.length&&!$('#work').hidden)save()});
-setTimeout(function(){var sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},600)}},900);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&S.items.length&&!$('#work').hidden)saveNow();if(document.visibilityState==='hidden')brFlush()});
+window.addEventListener('pagehide',function(){if(S.items.length&&!$('#work').hidden)saveNow();brFlush()});
+setTimeout(function(){var sp=$('#splash');if(sp){sp.classList.add('out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp)},320)}},300);
 var DL=null;
 try{if(window.claude&&window.claude.use){window.claude.use('downloads').then(function(d){DL=d||null}).catch(function(){})}}catch(e){}
 /* ---------- boot ---------- */
@@ -3706,7 +3857,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=109; /* internal build number; 59 is shown as V1.1 */
+  var APPV=118; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
