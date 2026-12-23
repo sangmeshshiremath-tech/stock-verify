@@ -1029,7 +1029,7 @@ body.scanning{overflow:hidden}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V7.9 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V8.1 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -1054,7 +1054,7 @@ body.scanning{overflow:hidden}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 7.9</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 8.1</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -1658,7 +1658,7 @@ function QRDlib(){
       for(j=0;j<B.length;j++)C[j+m]=(C[j+m]||0)^mul(co,B[j]);
       if(2*L<=i){L=i+1-L;B=T;b=d;m=1}else m++;
     }
-    if(L*2>ne)return null;
+    if(L>(ne===7?2:ne===10?4:ne>>1))return null; /* the QR standard's safe limit, so a damaged code is never repaired into another number */
     for(j=0;j<C.length;j++)C[j]=C[j]||0;
     var pos=[];
     for(i=0;i<n;i++){var xi=(255-i)%255,s=0;for(j=0;j<=L;j++)s^=C[j]?EX[(LG[C[j]]+j*xi)%255]:0;if(!s)pos.push(i)}
@@ -1877,9 +1877,21 @@ function scFlush(){saveFlush()}
 var RPT={},RPI=null;
 function scRep(p,r){if(RPI!==S.items){RPI=S.items;RPT={}}var k=p.lr+'-'+p.n;RPT[k]=(RPT[k]||0)+1;if(RPT[k]<2)return r;var n=RPT[k],c=n===3||(n>3&&n%4===3)?17:knPick('rep');return {c:'warn',rep:c,t:'Same article again!',s:r.s+' \u00b7 not counted again. Scan another box',id:r.id}}
 /* one sticker = one article. Returns what happened, for the message on the scanner */
+/* a digit lost or doubled on the way: no LR on this sheet has that many digits. Ask for one more scan; the same number twice is accepted as it is */
+var LRL=null,LRI=null,ODD={lr:'',t:0};
+/* part of an LR on the sheet, or the same with one digit lost or doubled */
+function lrNear(a,b){
+  if(a.indexOf(b)>=0)return true;var d=a.length-b.length;if(d!==1&&d!==-1)return false;
+  var l=d>0?a:b,k=d>0?b:a,i=0;while(i<k.length&&l[i]===k[i])i++;return l.slice(i+1)===k.slice(i);
+}
+function lrOdd(lr){
+  if(LRI!==S.items){LRI=S.items;LRL={};S.items.forEach(function(i){LRL[lrBU(i.lr).length]=1})}
+  if(LRL[lr.length])return null;var now=Date.now(),part=S.items.some(function(i){return lrNear(lrBU(i.lr),lr)}),same=!part&&ODD.lr===lr&&now-ODD.t<15000;ODD={lr:lr,t:now};if(same)return null;
+  return {c:'warn',t:'Not read fully',s:lr+' has '+lr.length+' digits. Scan the same sticker again',say:'Scan again',id:null};
+}
 function scApply(p){
   var l=scFind(p.lr),tag='LR …'+p.lr.slice(-4)+' · article '+p.n;
-  if(!l.length)return {c:'no',t:'Not on the stock sheet',s:p.lr+' · article '+p.n,lr:p.lr,id:null};
+  if(!l.length)return lrOdd(p.lr)||{c:'no',t:'Not on the stock sheet',s:p.lr+' · article '+p.n,lr:p.lr,id:null};
   var it=l[0];
   if(it.cr)return {c:'dup',t:'Marked CR stock, not changed',s:tag,id:it.id};
   var sc=(it.sc||[]).slice();
@@ -2055,13 +2067,37 @@ function scWorker(){
     s.wk=w;setTimeout(function(){URL.revokeObjectURL(u)},4000);
   }catch(e){}
 }
-function scDone(s,r,near,other){if(SCN!==s)return;s.jsBusy=false;if(r)scHit(r);else if(other)s.ot.push(Date.now());else if(near)s.nr.push(Date.now());if(s.stream){clearTimeout(s.tm);s.tm=setTimeout(scLoop,s.natAt&&Date.now()-s.natAt<20000?250:s.wk?0:25)}}
-/* the phone's own reader, where the browser has one: it sees the whole picture and several stickers at once */
+function scDone(s,r,near,other){if(SCN!==s)return;s.jsBusy=false;if(r)scSee(r,false,s.jbox);else if(other)s.ot.push(Date.now());else if(near)s.nr.push(Date.now());if(s.stream){clearTimeout(s.tm);s.tm=setTimeout(scLoop,s.natAt&&Date.now()-s.natAt<20000?250:s.wk?0:25)}}
+/* before a reading is used: a QR code of an LR on the sheet counts at once. A long barcode must be read the same in 2 pictures.
+   A number that is not on the sheet must be read the same in 3 pictures, inside the yellow box, and must not be a bad reading of the sticker just counted */
+function scNearly(a,b){if(a===b)return false;if(a.length!==b.length)return lrNear(a,b);var d=0;for(var i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d<3}
+function scSee(t,bar,inbox){
+  var s=SCN,p=scParse(t),now=Date.now();if(!s||!p)return;
+  var it=scFind(p.lr)[0],good=it&&p.n<=it.noa,key=p.lr+'-'+p.n,v=s.vote=s.vote||{};
+  if(good&&!bar){s.okk={lr:p.lr,n:p.n,t:now};scHit(t);return}
+  if(good&&s.okk&&s.okk.lr===p.lr&&s.okk.n===p.n&&now-s.okk.t<3000){s.okk.t=now;scHit(t);return}
+  if(!good){
+    if(!inbox){s.nr.push(now);return}
+    if(s.okk&&now-s.okk.t<2500&&s.okk.n===p.n&&scNearly(s.okk.lr,p.lr))return;
+  }
+  var x=v[key];if(!x||now-x.t>1500)x=v[key]={n:0,t:0,a:now};
+  if(now-x.t>=30){x.n++;x.t=now}
+  if(good?x.n<2:x.n<3||now-x.a<250)return;
+  for(var k in v)if(k!==key&&now-v[k].t<600&&scNearly(k.split('-')[0],p.lr)&&v[k].n>=x.n)return; /* two readings disagree: wait */
+  if(good)s.okk={lr:p.lr,n:p.n,t:now};
+  scHit(t);
+}
+/* the phone's own reader, where the browser has one. It sees the whole picture: only the sticker nearest to the middle is used */
 function scNative(){
   var s=SCN;if(!s||!s.stream||!s.bd)return;var v=s.el.querySelector('#scvid');
   function nx(ms){if(SCN===s&&s.stream){clearTimeout(s.tn);s.tn=setTimeout(scNative,ms)}}
   if(document.hidden||v.readyState<2){nx(60);return}
-  s.bd.detect(v).then(function(a){if(SCN!==s)return;var hit=0;for(var i=0;i<a.length;i++)if(scOk(a[i].rawValue)){hit=1;scHit(a[i].rawValue)}else if(a[i].rawValue){if(a[i].format==='qr_code')s.ot.push(Date.now());else scBar(a[i].rawValue)}if(hit)s.natAt=Date.now();nx(15)},function(){s.bdE=(s.bdE||0)+1;if(s.bdE>5)s.bd=null;else nx(150)});
+  s.bd.detect(v).then(function(a){if(SCN!==s)return;var hit=0,W=v.videoWidth,H=v.videoHeight,m=Math.min(W,H)||1,L=[];
+    for(var i=0;i<a.length;i++){var z=a[i],q=z.boundingBox,d=q&&q.width?Math.max(Math.abs(q.x+q.width/2-W/2),Math.abs(q.y+q.height/2-H/2))/m:0;if(z.rawValue)L.push({t:z.rawValue,q:z.format==='qr_code',d:d})}
+    L.sort(function(x,y){return x.d-y.d||(y.q?1:0)-(x.q?1:0)});
+    var g=L.filter(function(x){return scOk(x.t)})[0];
+    if(g){hit=1;var qr=L.filter(function(x){return x.q&&scOk(x.t)&&x.d<g.d+.3})[0];if(qr)g=qr;scSee(g.t,!g.q,g.d<.36)}
+    else if(L.length){if(L[0].q)s.ot.push(Date.now());else scBar(L[0].t,L[0].d<.36)}if(hit)s.natAt=Date.now();nx(15)},function(){s.bdE=(s.bdE||0)+1;if(s.bdE>5)s.bd=null;else nx(150)});
 }
 /* our own reader: one frame looks inside the yellow box at full detail, the next at the whole picture */
 function scLoop(){
@@ -2077,7 +2113,7 @@ function scLoop(){
     if(b){var bt=null;try{bt=BAR.decode(b,bw,bh)}catch(e){}if(bt)scBar(bt)}
     scDone(s,null);return;
   }
-  s.k++;var k=s.q=(s.q||0)+1,m=Math.min(W,H),c=k%2?m:Math.round(m*.62),z=Math.min(k%2?540:480,c),ps=[0,[1,2,3,1,5,6,4,1,7][(k>>1)%9]],g=null;
+  s.k++;s.jbox=((s.q||0)+1)%2===0;var k=s.q=(s.q||0)+1,m=Math.min(W,H),c=k%2?m:Math.round(m*.62),z=Math.min(k%2?540:480,c),ps=[0,[1,2,3,1,5,6,4,1,7][(k>>1)%9]],g=null;
   try{g=scGray(v,(W-c)/2,(H-c)/2,c,c,z,z)}catch(e){}
   if(!g){scDone(s,null);return}
   if(k%4===0)scLook(s,g,z);
@@ -2086,11 +2122,11 @@ function scLoop(){
   scDone(s,r,QRD.decode.near,QRD.decode.other);
 }
 /* text of the long barcode: counted only when it has the LR and the article number */
-function scBar(t){
+function scBar(t,inbox){
   var s=SCN;t=String(t||'').trim();if(!s||!t)return;
-  if(scOk(t)){scHit(t);return}
+  if(scOk(t)){scSee(t,true,inbox!==false);return}
   var only=/^\d{7,12}$/.test(t)?scFind(t)[0]:null;
-  if(only&&only.noa===1){scHit(t+'-1');return}
+  if(only&&only.noa===1){scSee(t+'-1',true,inbox!==false);return}
   var m=/^\d{9,12}/.exec(t),near=only;for(var n=m?m[0].length:0;!near&&n>=9;n--)near=scFind(t.slice(0,n))[0];
   if(near)s.bar={t:t,at:Date.now(),only:!!only};
 }
@@ -2156,14 +2192,21 @@ function scPhoto(f){
 document.addEventListener('visibilitychange',function(){if(!SCN)return;if(document.visibilityState==='hidden'){scFlush();scStop()}else if(!SCN.stream&&!SCN.el.classList.contains('nocam'))scCam()});
 
 /* ---------- scanning gun (USB or Bluetooth): it types the code very fast, like a keyboard ---------- */
-var GB={s:'',t0:0,t:0,el:null,v:'',tm:null,eat:false},GRT=null,GHT=null;
-function gunFast(){return GB.s.length>3&&(GB.t-GB.t0)/(GB.s.length-1)<60}
+var GB={s:'',t0:0,t:0,f:0,el:null,v:'',tm:null,eat:false},GRT=null,GHT=null;
+/* a gun that sends Enter after the code is remembered: the code is then never taken before its Enter */
+var GKEY='lrchk.gun.v1',GENT=false,GNO=0;try{GENT=localStorage.getItem(GKEY)==='enter'}catch(e){}
+/* fast on average, or nearly all gaps short: a Bluetooth pause in the middle does not matter */
+function gunFast(){var n=GB.s.length-1;return n>2&&((GB.t-GB.t0)/n<60||GB.f/n>=.7)}
+function gunKey(e){if(e.key&&e.key.length===1)return e.key;var m=/^(?:Digit|Numpad)(\d)$/.exec(e.code||'');return m?m[1]:e.code==='Minus'||e.code==='NumpadSubtract'?'-':''}
 function gunReset(){clearTimeout(GB.tm);GB.s='';GB.eat=false;GB.el=null}
 function gunField(el){return el&&/^(INPUT|TEXTAREA)$/.test(el.tagName)&&!/^(checkbox|radio|file|button|date)$/.test(el.type)?el:null}
 function gunPut(el,v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}
 function gunEnd(key){
   var c=GB.s.trim(),el=GB.el,v=GB.v,ok=c.length>=7&&gunFast(),eat=GB.eat;
-  if(!ok&&key&&eat){gunReset();if(el)gunPut(el,el.id==='q'?'':v);gunShow({c:'warn',t:'Not scanned fully',s:'Only "'+c.slice(0,20)+'" came from the gun. Hold it straight and scan again'});scBeep('no');scSay('Scan again');return true}
+  if(key&&ok&&!GENT){GENT=true;try{localStorage.setItem(GKEY,'enter')}catch(e){}}
+  /* no Enter although this gun always sends it: the code was cut off, so it is not used */
+  if(key)GNO=0;else if(eat&&GENT&&ok&&++GNO>1){GNO=0;GENT=false;try{localStorage.removeItem(GKEY)}catch(e){}}
+  if((!ok&&key&&eat)||(!key&&eat&&GENT)){gunReset();if(el)gunPut(el,el.id==='q'?'':v);gunShow({c:'warn',t:'Not scanned fully',s:'Only "'+c.slice(0,20)+'" came from the gun. Hold it straight and scan again'});scBeep('no');scSay('Scan again');return true}
   if(!ok){if(eat&&el)gunPut(el,v+c);gunReset();return false}
   gunReset();
   if(el&&el.id==='xl'){var m=/^(\d{7,12})(-\d{1,4})?$/.exec(c);gunPut(el,m?m[1]:c);return true}
@@ -2173,12 +2216,13 @@ function gunEnd(key){
 document.addEventListener('keydown',function(e){
   if(!S.items.length||$('#work').hidden||document.getElementById('namebox')||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.key==='Enter'||e.key==='Tab'){if(GB.s&&gunEnd(true)){e.preventDefault();e.stopImmediatePropagation()}return}
-  if(!e.key||e.key.length!==1)return;
-  var n=e.timeStamp;
-  if(!GB.s||n-GB.t>120){gunReset();GB.t0=n;GB.el=gunField(e.target);GB.v=GB.el?GB.el.value:''}
-  GB.s+=e.key;GB.t=n;
+  var ch=gunKey(e);if(!ch)return;
+  var n=e.timeStamp,gap=n-GB.t,run=GB.eat||GB.f===GB.s.length-1;
+  if(!GB.s||gap>(GB.eat?1200:run?500:120)){gunReset();GB.f=0;GB.t0=n;GB.el=gunField(e.target);GB.v=GB.el?GB.el.value:''}
+  else if(gap<60)GB.f++;
+  GB.s+=ch;GB.t=n;run=GB.eat||GB.f===GB.s.length-1;
   if(GB.eat||GB.s.length>4&&gunFast()){GB.eat=true;e.preventDefault();e.stopImmediatePropagation()}
-  clearTimeout(GB.tm);GB.tm=setTimeout(function(){gunEnd(false)},180);
+  clearTimeout(GB.tm);GB.tm=setTimeout(function(){gunEnd(false)},run?(GENT?1300:550):180);
 },true);
 function gunSoon(){clearTimeout(GRT);GRT=setTimeout(function(){GRT=null;if(!SCN)refresh()},120)}
 function gunCode(c){
@@ -2187,7 +2231,7 @@ function gunCode(c){
   var web=/^(https?:|www\.)|^[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|in|org|net|co|io|me)(\/|$)/i.test(c),prod=/^\d{12,14}$/.test(c)&&c.length>big;
   if(!l.length&&(web||prod))r={c:'warn',t:'Wrong code',s:(web?'This is a website code':'This looks like a product barcode')+'. Scan the VRL sticker',say:'Wrong code'};
   else if(!lr)r={c:'warn',t:'Code not understood',s:c.slice(0,60)+' \u00b7 Hold the gun straight and scan again',say:'Scan again'};
-  else if(!l.length)r={c:'no',t:'Not on the stock sheet',s:lr+(p?' \u00b7 article '+p.n:''),lr:lr};
+  else if(!l.length)r=lrOdd(lr)||{c:'no',t:'Not on the stock sheet',s:lr+(p?' \u00b7 article '+p.n:''),lr:lr};
   else if(S.tab!=='check'&&!SCN){S.xform=null;S.q=lr;$('#q').value=lr;S.open=l[0].id;refresh();window.scrollTo(0,0);r={c:'idle',t:S.tab==='wt'?'Enter the weight':'LR opened',s:lr,say:' '}}
   else if(p||l[0].noa===1)r=scApply(p||{lr:lr,n:1});
   else{if(SCN)scClose();S.xform=null;S.q=lr;$('#q').value=lr;S.open=l[0].id;refresh();window.scrollTo(0,0);r={c:'warn',t:'Enter how many articles',s:lr+' has '+l[0].noa+' articles. This barcode has no article number',say:'Enter articles'}}
@@ -3835,7 +3879,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=127; /* internal build number; 59 is shown as V1.1 */
+  var APPV=129; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
