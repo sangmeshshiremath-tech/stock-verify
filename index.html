@@ -1048,7 +1048,7 @@ body.scanning{overflow:hidden}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V8.5 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V8.6 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -1073,7 +1073,7 @@ body.scanning{overflow:hidden}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 8.5</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 8.6</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -2558,7 +2558,7 @@ function renderResults(){
         h+='<p>In the godown but not on the stock sheet?</p><div class="big"><button type="button" class="btn info" data-act="xopen" data-k="excess">Excess<small>Has an LR number or name</small></button><button type="button" class="btn info" data-act="xopen" data-k="cr">CR raised<small>Already billed, not on the sheet</small></button><button type="button" class="btn line2" data-act="xopen" data-k="ho">HO line stock<small>No number, no name</small></button></div>';
       }else h+='<p style="color:var(--ink2)">Keep typing, or check the digits.</p>';
       h+='</div>';
-    }else if(list.length>1){
+    }else if(list.length>1&&!(q.length>=4&&list.length<=5&&sufs.length===all.length)){ /* up to 5 LRs ending with the same digits: all of them are opened fully, below */
       var pk=S.pickq===q&&list.filter(function(i){return i.id===S.pick})[0];
       if(pk){h+='<button type="button" class="link sgback" data-act="unpick">\u2190 Show all '+list.length+' matches</button>';list=[pk]}
       else{
@@ -3957,7 +3957,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=134; /* internal build number; 59 is shown as V1.1 */
+  var APPV=135; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
