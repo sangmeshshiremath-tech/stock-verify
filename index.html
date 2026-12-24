@@ -972,6 +972,16 @@ body.fun .empty::before{content:"\1F634";display:block;font-size:44px;line-heigh
 #pmbox button{min-height:50px;border:0;border-radius:18px;font-size:16px;font-weight:600;background:var(--accent);color:var(--surface)}
 #pmbox button.no{background:none;color:var(--ink);border:1px solid var(--line)}
 .scmsg button{display:block;margin:14px auto 0;min-height:46px;padding:0 20px;border:0;border-radius:23px;background:#FFC83D;color:#3a2600;font-weight:700;font-size:15px}
+/* row check */
+.rwi{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:0 0 10px;padding:6px 14px;border:1px dashed var(--accent);border-radius:12px;background:var(--surface);color:var(--accent);font-size:14px;text-align:left}.rwi span{color:var(--ink2);font-size:13px}
+.rwc{margin:0 0 12px;padding:14px;border:2px solid var(--accent);border-radius:16px;background:var(--surface)}.rwc h3{margin:0;font-size:18px}.rwc p{margin:4px 0 10px;font-size:14px;color:var(--ink2)}.rwc p.bad{color:var(--bad)}
+.rwc.short{border-color:var(--bad-solid);background:var(--bad-bg)}.rwc.short h3{color:var(--bad)}.rwc.good{border-color:var(--ok-solid)}.rwc.good h3{color:var(--ok)}
+.rwc label{font-size:13px;font-weight:600}.rwc input{width:100%;height:46px;margin-top:4px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:17px}.rwc .two{margin-bottom:12px}
+.rwt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.rwt b{font-size:17px;overflow-wrap:anywhere}.rwt strong{font-size:28px;line-height:1.1;white-space:nowrap}.rwt small{font-size:15px;font-weight:500}
+.rwb{display:flex;flex-wrap:wrap;gap:8px}.rwb .btn{flex:1 1 auto;min-height:44px;font-size:14.5px;padding:6px 12px}
+.rwl{padding:12px 0;border-top:1px solid var(--line)}.rwl>b{display:block;font-size:16px}.rwl>span{display:block;margin:2px 0 8px;font-size:14px}.rwl.short>span,.rwl.over>span{color:var(--bad);font-weight:600}.rwl.good>span{color:var(--ok)}
+.rwo{margin:8px 0 12px;padding:12px;border-radius:12px;background:var(--bad-bg)}.rwo h4{margin:0;font-size:15px;color:var(--bad)}.rwo p{margin:4px 0 6px;font-size:13.5px}
+.rwsc{grid-column:1/-1;font-size:14px;padding:6px 0 0!important}.rwsc b{display:inline!important;font-size:16px!important}
 /* scanner */
 #gun{display:none}
 #gun.on{position:fixed;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-radius:18px;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.4)}
@@ -1048,7 +1058,7 @@ body.scanning{overflow:hidden}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V8.8 · tap to refresh app</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V9 · tap to refresh app</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -1069,11 +1079,12 @@ body.scanning{overflow:hidden}
   <div id="fileline" class="fileline"></div>
   <div id="pane-check">
     <div id="filters" class="filters"></div>
+    <div id="rowck"></div>
     <div id="results" class="list"></div>
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 8.8</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 9</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -1108,9 +1119,9 @@ function save(){if(!SVT)SVT=setTimeout(saveNow,S.items.length>1500?300:40)}
 function saveFlush(){if(SVT)saveNow()}
 function saveNow(){
   clearTimeout(SVT);SVT=null;
-  try{localStorage.setItem(KEY,JSON.stringify(packD({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,acol:S.acol,savedAt:Date.now()})));S.saveOk=true;S.savedAt=new Date()}
+  try{localStorage.setItem(KEY,JSON.stringify(packD({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr,wtBrOn:S.wtBrOn,tab:S.tab,filter:S.filter,q:S.q,tmC:S.tmC,tmLog:S.tmLog,acol:S.acol,rw:S.rw,savedAt:Date.now()})));S.saveOk=true;S.savedAt=new Date()}
   catch(e){
-    try{localStorage.removeItem(KEY+'.prev');localStorage.setItem(KEY,JSON.stringify(packD({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr})));S.saveOk=true}catch(e2){S.saveOk=false}
+    try{localStorage.removeItem(KEY+'.prev');localStorage.setItem(KEY,JSON.stringify(packD({fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,bid:S.bid,bname:S.bname,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,wtUpto:S.wtUpto,wtHide:S.wtHide,wtMin:S.wtMin,wtBr:S.wtBr,rw:S.rw})));S.saveOk=true}catch(e2){S.saveOk=false}
   }
   brSyncSoon();
   showSaved();
@@ -1134,7 +1145,7 @@ function carryOver(name,items){
     return {excess:d.excess||[]};
   }catch(e){return null}
 }
-function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtMin=d.wtMin===true;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=(d.filter&&d.filter!=='mine')?d.filter:'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=(d.tmC||[]).filter(function(c){return c.type!=='weight'});S.tmLog=d.tmLog||[];S.bcode=d.bcode||'';S.eid=d.eid||'';S.acol=d.acol||{};return true}catch(e){return false}}
+function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=d.items;S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtMin=d.wtMin===true;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=(d.filter&&d.filter!=='mine')?d.filter:'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=(d.tmC||[]).filter(function(c){return c.type!=='weight'});S.tmLog=d.tmLog||[];S.bcode=d.bcode||'';S.eid=d.eid||'';S.acol=d.acol||{};S.rw=d.rw||null;return true}catch(e){return false}}
 function wipe(){backupPrev();clearTimeout(SVT);SVT=null;try{localStorage.removeItem(KEY)}catch(e){}}
 
 /* ---------- status helpers ---------- */
@@ -1312,7 +1323,7 @@ function start(name,items,dups,sample){
   saveFlush();brFlush();
   backupPrev();
   var kept=carryOver(name,items);
-  S.tmC=[];S.tmLog=[];S.tmPend=null;S.tmUndo=null;S.bcode='';S.bid=null;S.bname='';S.idate='';S.hobr='';S.wtUpto='';S.wtHide=false;S.wtMin=false;S.wtBr='';S.wtBrOn=false;S.wf='todo';S.wty='';S.fileName=name;S.items=items;S.dups=dups;S.sample=sample;S.excess=kept?kept.excess:[];S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;
+  S.tmC=[];S.tmLog=[];S.tmPend=null;S.tmUndo=null;S.bcode='';S.bid=null;S.bname='';S.idate='';S.hobr='';S.wtUpto='';S.wtHide=false;S.wtMin=false;S.wtBr='';S.wtBrOn=false;S.wf='todo';S.wty='';S.fileName=name;S.items=items;S.dups=dups;S.sample=sample;S.excess=kept?kept.excess:[];if(!kept)S.rw=null;S.rwF=null;S.rwSee=null;S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;
   S.numeric=items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});
   save();setup();show('work');refresh();
   var q=$('#q');q.value='';
@@ -1660,7 +1671,7 @@ function mark(id,n,add){
   S.last={id:id,prev:it.found,prevH:it.hist,prevCr:!!it.cr,prevBy:it.by,prevSc:it.sc};
   it.sc=null;it.cr=false;it.found=n;it.hist=add||((n>0&&n<it.noa)?[n]:null);
   if(n==null)it.by=null;else if(add)it.by=(it.by||[]).concat({n:whoNow(),q:n-(S.last.prev||0),at:Date.now()});else it.by=[{n:whoNow(),q:n,at:Date.now()}];
-  save();
+  rwMan(lrBU(it.lr),(n||0)-(S.last.prev||0));save();
   toast('LR …'+it.lr.slice(-4)+' · '+markLabel(it,n),true);
   if(n!=null)funPop(n>=it.noa?'ok':n>0?'short':'none');
   if(S.q){
@@ -1842,6 +1853,13 @@ function BARlib(){
     }
     return E;
   }
+  /* a worn printer head leaves thin white lines through the bars: gaps much thinner than one bar are closed again */
+  function heal(E){
+    var w=[],i;for(i=0;i+1<E.length;i++)w.push(E[i+1].x-E[i].x);if(w.length<40)return null;
+    var u=w.slice().sort(function(a,b){return a-b})[Math.floor(w.length*.3)],o=[];
+    for(i=0;i<E.length;i++){if(!E[i].b&&i&&i+1<E.length&&E[i+1].x-E[i].x<u*.72){i++;continue}o.push(E[i])}
+    return o.length<E.length&&o.length>=40?o:null;
+  }
   function one(E,rev){
     var W=[],i,j;if(!rev)for(i=0;i+1<E.length;i++)W.push([E[i+1].x-E[i].x,E[i].b]);else for(i=E.length-1;i>0;i--)W.push([E[i].x-E[i-1].x,E[i-1].b]);
     function ch(k){ /* best symbol for 6 runs from k, using widths and edge-to-edge distances (ink spread) */
@@ -1878,13 +1896,13 @@ function BARlib(){
       for(var a=0;a<3;a++)for(var y=st;y<M-st;y+=st){
         var sl=[0,.12,-.12][a],v=new Float32Array(L);
         for(var x=0;x<L;x++){var yy=Math.round(y+sl*(x-L/2)),s=0,n=0;for(var d=-1;d<=1;d++){var q=yy+d;if(q>=0&&q<M){s+=pass?g[x*W+q]:g[q*W+x];n++}}v[x]=n?s/n:128}
-        var E=edges(v);if(E.length<40)continue;
-        for(var r=0;r<2;r++){var z=one(E,r);if(z&&(!ok||ok(z.t))){seen[z.t]=(seen[z.t]||0)+1;if(seen[z.t]>1)return z.t}}
+        var E=edges(v);if(E.length<40)continue;var F=heal(E);
+        for(var r=0;r<2;r++){var z=one(E,r)||(F&&one(F,r));if(z&&(!ok||ok(z.t))){seen[z.t]=(seen[z.t]||0)+1;if(seen[z.t]>1)return z.t}}
       }
     }
     return null;
   }
-  return {decode:decode,line:function(v){var E=edges(v);return one(E,0)||one(E,1)}};
+  return {decode:decode,line:function(v){var E=edges(v),F=heal(E);return one(E,0)||one(E,1)||(F&&(one(F,0)||one(F,1)))||null}};
 }
 var BAR=BARlib();
 
@@ -1916,7 +1934,89 @@ function lrOdd(lr){
   if(LRL[lr.length])return null;var now=Date.now(),part=S.items.some(function(i){return lrNear(lrBU(i.lr),lr)}),same=!part&&ODD.lr===lr&&now-ODD.t<15000;ODD={lr:lr,t:now};if(same)return null;
   return {c:'warn',t:'Not read fully',s:lr+' has '+lr.length+' digits. Scan the same sticker again',say:'Scan again',id:null};
 }
-function scApply(p){
+/* ---------- row check: boxes counted by the auditor against boxes scanned, so that a skipped box is noticed ----------
+   S.rw = {rows:[{id,name,cnt,k:[stickers],m:{LR:articles typed by hand},at,end,by}], on:id, off:[{lr,n:[article numbers],at,row}]}
+   off = stickers scanned that are not on the stock sheet: excess, or CR raised and still in the godown */
+function RW(){var w=S.rw;if(!w||!Array.isArray(w.rows))w=S.rw={rows:[],on:null,off:[]};if(!w.off)w.off=[];return w}
+function rwOn(){var w=RW();return w.on==null?null:w.rows.filter(function(r){return r.id===w.on})[0]||null}
+function rwTot(r){var n=r.k.length,k;for(k in r.m)n+=r.m[k];return Math.max(0,n)}
+function rwHit(p,r){
+  if(!r||r.t==='Not read fully')return r;
+  var w=RW(),o=rwOn(),key=p.lr+'-'+p.n;
+  if(r.c==='no'){var f=w.off.filter(function(x){return x.lr===p.lr})[0];if(!f){f={lr:p.lr,n:[],at:Date.now(),row:o?o.name:''};w.off.push(f)}if(f.n.indexOf(p.n)<0)f.n.push(p.n);scSave()}
+  if(o&&o.k.indexOf(key)<0){
+    var b=w.rows.filter(function(x){return x!==o&&x.k.indexOf(key)>=0})[0];
+    if(b)r.s+=' \u00b7 already counted in '+b.name;else{o.k.push(key);scSave()}
+  }
+  return r;
+}
+function scApply(p){return rwHit(p,scApply0(p))}
+function rwMan(lr,d){var o=rwOn();if(!o||!d)return;o.m[lr]=(o.m[lr]||0)+d;if(!o.m[lr])delete o.m[lr]}
+/* typed as excess or CR raised: only the articles that were not scanned already */
+function rwEx(lr,q){var o=rwOn();if(!o)return;var n=o.k.filter(function(x){return x.split('-')[0]===lr}).length;if(q>n)o.m['x'+lr]=(o.m['x'+lr]||0)+q-n}
+function rwOff(){var w=RW();return w.off.filter(function(x){return !x.skip&&!S.excess.some(function(e){return String(e.lr||'').replace(/\D/g,'')===x.lr})})}
+function rwName(){var w=RW(),n=w.rows.length+1;while(w.rows.some(function(r){return r.name==='Row '+n}))n++;return 'Row '+n}
+function rwBx(n){return n+' box'+(n===1?'':'es')}
+function rwDiff(r){return r.cnt==null?null:r.cnt-rwTot(r)}
+var RWH='';
+function rwDraw(){
+  var e=$('#rowck');if(!e)return;var w=RW(),o=rwOn(),h='',F=S.rwF,t,d;
+  if(S.tab!=='check'||(S.q&&!F))h='';
+  else if(F){
+    h='<div class="rwc"><h3>'+(F.id?'Boxes in '+esc(F.name):'Row check')+'</h3><p>'+(F.end?'Count the boxes in this row and type the number.':'Count the boxes in the row yourself, then ask to scan every box.')+'</p><div class="two">'+
+      (F.id?'':'<label>Row name<input id="rwn" type="text" maxlength="24" autocomplete="off" value="'+esc(F.name)+'"></label>')+
+      '<label>Boxes you counted<input id="rwq" type="number" inputmode="numeric" min="1" value="'+(F.cnt||'')+'"'+(F.id?'':' placeholder="or type it later"')+'></label></div>'+
+      '<div class="rwb"><button type="button" class="btn line" data-act="rwno">Cancel</button><button type="button" class="btn info" data-act="rwgo">'+(F.id?'Save':'Start row')+'</button></div></div>';
+  }else if(o){
+    t=rwTot(o);d=rwDiff(o);
+    h='<div class="rwc on"><div class="rwt"><b>'+esc(o.name)+'</b><strong>'+t+(o.cnt!=null?'<small> of '+o.cnt+'</small>':'<small> scanned</small>')+'</strong></div><p class="'+(d<0?'bad':'')+'">'+(d==null?'Box count not typed yet':d>0?rwBx(d)+' still to scan':d===0?'All boxes of this row are scanned':(-d)+' more than you counted')+'</p>'+
+      '<div class="rwb"><button type="button" class="btn line" data-act="rwcnt" data-id="'+o.id+'">Change count</button><button type="button" class="btn info" data-act="rwend">Finish row</button></div></div>';
+  }else{
+    var l=w.rows.filter(function(r){return r.id===S.rwSee})[0];
+    if(l&&l.cnt!=null){
+      t=rwTot(l);d=rwDiff(l);
+      h='<div class="rwc '+(d?'short':'good')+'" role="status"><h3>'+esc(l.name)+': '+(d>0?rwBx(d)+' not scanned':d<0?(-d)+' more scanned than counted':'all '+l.cnt+' scanned \u2713')+'</h3><p>Counted '+l.cnt+', scanned '+t+'. '+(d>0?'Stay at this row. Look for boxes without a mark, at the back and at the bottom.':d<0?'Count the boxes once more.':'You can go to the next row.')+'</p>'+
+        '<div class="rwb">'+(d?'<button type="button" class="btn line" data-act="rwcnt" data-id="'+l.id+'">Change count</button><button type="button" class="btn info" data-act="rwre" data-id="'+l.id+'">Continue scanning</button>':'')+'<button type="button" class="btn '+(d?'line':'info')+'" data-act="rwnew">Next row</button><button type="button" class="btn line" data-act="rwhide">Close</button></div></div>';
+    }else h='<button type="button" class="rwi" data-act="rwnew"><b>Row check</b><span>'+(w.rows.length?w.rows.length+' row'+(w.rows.length>1?'s':'')+' done':'Find boxes that were not scanned')+'</span></button>';
+  }
+  if(h!==RWH||!e.firstChild){RWH=h;e.innerHTML=h}
+}
+function rwForm(f){S.rwF=f;S.q='';$('#q').value='';refresh();var i=$('#rwq');if(i)i.focus()}
+function rwAct(a,id){
+  var w=RW(),r=w.rows.filter(function(x){return x.id===id})[0],o=rwOn(),n,q;
+  if(a==='rwnew')rwForm({name:rwName(),cnt:''});
+  else if(a==='rwcnt'&&r)rwForm({id:r.id,name:r.name,cnt:r.cnt||''});
+  else if(a==='rwno'){S.rwF=null;refresh()}
+  else if(a==='rwgo'){
+    q=parseInt(($('#rwq')||{}).value,10);if(!(q>0))q=null;
+    if(S.rwF.id){
+      r=w.rows.filter(function(x){return x.id===S.rwF.id})[0];if(q==null){toast('Type the number of boxes');return}
+      var fin=S.rwF.end;r.cnt=q;S.rwF=null;if(fin){r.end=Date.now();w.on=null}if(w.on==null)S.rwSee=r.id;
+    }else{
+      n=(($('#rwn')||{}).value||'').trim()||rwName();if(w.rows.some(function(x){return x.name.toLowerCase()===n.toLowerCase()})){toast(n+' is already there. Use another name');return}
+      w.rows.push({id:Date.now(),name:n,cnt:q,k:[],m:{},at:Date.now(),end:null,by:whoNow()});w.on=w.rows[w.rows.length-1].id;S.rwF=null;S.rwSee=null;toast(n+' started. Scan every box');
+    }
+    save();refresh();
+  }
+  else if(a==='rwend'&&o){if(o.cnt==null){rwForm({id:o.id,name:o.name,cnt:'',end:true});return}o.end=Date.now();w.on=null;S.rwSee=o.id;save();refresh();window.scrollTo(0,0)}
+  else if(a==='rwre'&&r){if(o)o.end=Date.now();r.end=null;w.on=r.id;S.rwSee=null;S.tab='check';S.q='';$('#q').value='';save();refresh();window.scrollTo(0,0)}
+  else if(a==='rwhide'){S.rwSee=null;refresh()}
+  else if(a==='rwdel'&&r){if(S.rwX!==id){S.rwX=id;renderSummary();setTimeout(function(){if(S.rwX===id){S.rwX=null;if(S.tab==='sum')renderSummary()}},4000);return}S.rwX=null;w.rows=w.rows.filter(function(x){return x!==r});if(w.on===id)w.on=null;save();refresh()}
+}
+function rwOffAct(lr,k){
+  var f=RW().off.filter(function(x){return x.lr===lr})[0];if(!f)return;
+  if(k==='skip'){f.skip=true;save();refresh();return}
+  S.tab='check';S.xform={kind:k,lr:lr,qty:f.n.length};S.open=null;S.q='';$('#q').value='';refresh();window.scrollTo(0,0);
+}
+function rwSection(){
+  var w=RW(),of=rwOff(),sh=w.rows.filter(function(r){return r.end&&rwDiff(r)>0});
+  var h='<section class="grp rws"><header><h3>Row check</h3><span>'+(w.rows.length?w.rows.length+' row'+(w.rows.length>1?'s':'')+(sh.length?' \u00b7 '+sh.length+' short':''):'No row yet')+(of.length?' \u00b7 '+of.length+' LR not on sheet':'')+'</span></header>';
+  if(of.length)h+='<div class="rwo"><h4>Scanned, but not on the stock sheet</h4><p>Check in the system if the CR is raised for these LRs. If yes, the bill is made but the goods are still in the godown.</p>'+of.map(function(x){return '<div class="rwl"><b>'+esc(x.lr)+'</b><span>'+x.n.length+' article'+(x.n.length>1?'s':'')+' scanned (no. '+x.n.slice().sort(function(a,b){return a-b}).join(', ')+')'+(x.row?' \u00b7 '+esc(x.row):'')+'</span><div class="rwb"><button type="button" class="btn info" data-act="rwoff" data-k="cr" data-lr="'+esc(x.lr)+'">CR raised</button><button type="button" class="btn line" data-act="rwoff" data-k="excess" data-lr="'+esc(x.lr)+'">Excess</button><button type="button" class="btn line" data-act="rwoff" data-k="skip" data-lr="'+esc(x.lr)+'">Remove</button></div></div>'}).join('')+'</div>';
+  if(w.rows.length)h+=w.rows.map(function(r){var d=rwDiff(r),t=rwTot(r);return '<div class="rwl '+(!r.end?'run':d>0?'short':d<0?'over':'good')+'"><b>'+esc(r.name)+'</b><span>Counted '+(r.cnt==null?'-':r.cnt)+' \u00b7 Scanned '+t+' \u00b7 '+(!r.end?'not finished':d>0?rwBx(d)+' not scanned':d<0?(-d)+' more than counted':'OK')+'</span><div class="rwb"><button type="button" class="btn line" data-act="rwre" data-id="'+r.id+'">'+(r.end?'Open again':'Go to row')+'</button><button type="button" class="btn line" data-act="rwdel" data-id="'+r.id+'">'+(S.rwX===r.id?'Tap again to delete':'Delete')+'</button></div></div>'}).join('');
+  else h+='<p class="hint2">In the Stock tab tap Row check. Count the boxes in a row, then scan the row. The app tells you how many boxes were not scanned.</p>';
+  return h+'</section>';
+}
+function scApply0(p){
   var l=scFind(p.lr),tag='LR …'+p.lr.slice(-4)+' · article '+p.n;
   if(!l.length)return lrOdd(p.lr)||{c:'no',t:'Not on the stock sheet',s:p.lr+' · article '+p.n,lr:p.lr,id:null};
   var it=l[0];
@@ -2237,9 +2337,10 @@ function scTally(){
   var e=SCN&&SCN.el.querySelector('#sctl');if(!e)return;var c=counts();funRoad(c);
   function b(k,n,t){return '<div class="'+k+'"><b>'+n+'</b><span>'+t+'</span></div>'}
   e.innerHTML=b('art',c.found+'<small>/'+c.noa+'</small>','Articles found')+b('ok',c.ok,'All found')+b('warn',c.warn,'Short')+b('idle',c.idle,'Not checked');
+  var ro=rwOn();if(ro)e.innerHTML+='<div class="rwsc">'+esc(ro.name)+': <b>'+rwTot(ro)+(ro.cnt!=null?' of '+ro.cnt:'')+'</b> boxes scanned</div>';
 }
 function scDraw(r){
-  if(r.add)scTally();
+  if(r.add||rwOn())scTally();
   var s=SCN,q=s.el.querySelector('#scres');q.className='scres '+r.c;funRes(q,r);q.innerHTML='<b>'+(r.c==='ok'||r.c==='full'?'\u2713 ':'')+esc(r.t)+'</b><span>'+esc(r.s)+'</span>';
   s.until=Date.now()+(r.c==='no'||r.c==='warn'?6000:2000);s.tip='';s.last=r;
   s.el.querySelector('#scn').textContent=s.n+' article'+(s.n===1?'':'s');
@@ -2301,6 +2402,7 @@ function gunCode(c){
   var web=/^(https?:|www\.)|^[a-z0-9-]+(\.[a-z0-9-]+)*\.(com|in|org|net|co|io|me)(\/|$)/i.test(c),prod=/^\d{12,14}$/.test(c)&&c.length>big;
   if(!l.length&&(web||prod))r={c:'warn',t:'Wrong code',s:(web?'This is a website code':'This looks like a product barcode')+'. Scan the VRL sticker',say:'Wrong code'};
   else if(!lr)r={c:'warn',t:'Code not understood',s:c.slice(0,60)+' \u00b7 Hold the gun straight and scan again',say:'Scan again'};
+  else if(!l.length&&p)r=scApply(p);
   else if(!l.length)r=lrOdd(lr)||{c:'no',t:'Not on the stock sheet',s:lr+(p?' \u00b7 article '+p.n:''),lr:lr};
   else if(S.tab!=='check'&&!SCN){S.xform=null;S.q=lr;$('#q').value=lr;S.open=l[0].id;refresh();window.scrollTo(0,0);r={c:'idle',t:S.tab==='wt'?'Enter the weight':'LR opened',s:lr,say:' '}}
   else if(p||l[0].noa===1)r=scApply(p||{lr:lr,n:1});
@@ -2309,7 +2411,7 @@ function gunCode(c){
   else gunShow(r);
   if(r.c!=='idle')scBeep(r.c);
   scSpeak(r);
-  if(r.id!=null)gunSoon();
+  if(r.id!=null||rwOn())gunSoon();
 }
 function gunShow(r){
   var g=$('#gun');if(!g){g=document.createElement('div');g.id='gun';g.setAttribute('role','status');document.body.appendChild(g);
@@ -2348,7 +2450,7 @@ function refresh(){
   var wasH=$('#pane-sum').hidden;$('#pane-sum').hidden=S.tab!=='sum';if(S.tab==='sum'&&wasH)sumAnim=true;
   document.body.setAttribute('data-tab',S.tab);
   $('#qclear').hidden=!S.q;$('#scbtn').hidden=!!S.q||S.tab!=='check';
-  if(S.tab==='sum')renderSummary();else{renderFilters(c);renderResults()}
+  if(S.tab==='sum')renderSummary();else{renderFilters(c);rwDraw();renderResults()}
   if(!TMN&&!$('#work').hidden)askName();
 }
 function wDone(i){return physOf(i)>0}
@@ -2485,7 +2587,7 @@ function xformHtmlOld(){
   var h='<div class="xform"><div class="seg2"><button type="button" class="sg'+(ho?'':' on')+'" data-act="xkind" data-k="excess">Excess<small>Has LR number or name</small></button><button type="button" class="sg'+(ho?' on':'')+'" data-act="xkind" data-k="ho">HO line stock<small>No number, no name</small></button></div>';
   h+='<p class="hint2">'+(ho?'Stock in the godown with no LR number, no name and nothing written on it.':'Stock in the godown that is not on the stock sheet but has an LR number or name on it.')+'</p>';
   if(!ho)h+='<label>LR number or name on it<input id="xl" type="text" autocomplete="off" value="'+esc(f.lr||'')+'" placeholder="e.g. 1114043370 or party name"></label>';
-  h+='<div class="two"><label>Articles<input id="xq" type="number" inputmode="numeric" min="1" value="1"></label><label>Total weight, kg (optional)<input id="xw" type="number" inputmode="decimal" step="any" min="0"></label></div>';
+  h+='<div class="two"><label>Articles<input id="xq" type="number" inputmode="numeric" min="1" value="'+(S.xform.qty||1)+'"></label><label>Total weight, kg (optional)<input id="xw" type="number" inputmode="decimal" step="any" min="0"></label></div>';
   h+='<label>Description or marking<input id="xd" type="text" autocomplete="off" placeholder="e.g. cloth bales, blue sacks"></label>';
   if(!ho)h+='<label>From station (optional)<input id="xs" type="text" autocomplete="off"></label>';
   h+='<label>Note (optional)<input id="xn" type="text" autocomplete="off" placeholder="Where it is kept, condition"></label>';
@@ -2498,7 +2600,7 @@ function xformHtml(){
   h+='<p class="hint2">'+(ho?'Stock in the godown with no LR number, no name and nothing written on it.':cr?'Stock found in the godown that is not on the stock sheet, but the LR is already billed and a Cash Receipt (CR) has been raised.':'Stock in the godown that is not on the stock sheet but has an LR number or name on it.')+'</p>';
   if(!ho)h+='<label>'+(cr?'LR number':'LR number or name on it')+'<input id="xl" type="text" autocomplete="off" value="'+esc(f.lr||'')+'" placeholder="e.g. 1114043370"></label>';
   if(cr)h+='<label>CR number (optional)<input id="xc" type="text" autocomplete="off" placeholder="Cash receipt number"></label>';
-  h+='<div class="two"><label>Articles<input id="xq" type="number" inputmode="numeric" min="1" value="1"></label><label>Total weight, kg (optional)<input id="xw" type="number" inputmode="decimal" step="any" min="0"></label></div>';
+  h+='<div class="two"><label>Articles<input id="xq" type="number" inputmode="numeric" min="1" value="'+(S.xform.qty||1)+'"></label><label>Total weight, kg (optional)<input id="xw" type="number" inputmode="decimal" step="any" min="0"></label></div>';
   h+='<label>Description or marking<input id="xd" type="text" autocomplete="off" placeholder="e.g. cloth bales, blue sacks"></label>';
   if(!ho)h+='<label>From station (optional)<input id="xs" type="text" autocomplete="off"></label>';
   h+='<label>Note (optional)<input id="xn" type="text" autocomplete="off" placeholder="Where it is kept, condition"></label>';
@@ -2784,7 +2886,7 @@ function brList(fresh){try{
 }catch(e){return []}}
 function brStr(b){var o={},k;for(k in b)o[k]=k==='snap'?packD(b[k]):b[k];return JSON.stringify(o)}
 function brWrite(a){try{var ps=a.map(brStr),r='['+ps.join(',')+']';localStorage.setItem(BKEY,r);BLC={raw:r,a:a.slice(),parts:ps};return true}catch(e){BLC=null;return false}}
-function snapNow(){return {fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid}}
+function snapNow(){return {fileName:S.fileName,sample:S.sample,items:S.items,excess:S.excess,dups:S.dups,kgf:S.kgf,rate:S.rate,rateU:S.rateU,idate:S.idate,ia:S.ia,hobr:S.hobr,bcode:S.bcode,eid:S.eid,rw:S.rw}}
 var brT=null;
 function brSyncSoon(){if(!S.bid)return;if(brT)clearTimeout(brT);brT=setTimeout(function(){brT=null;brSync()},1800)}
 function brFlush(){if(brT){clearTimeout(brT);brT=null;brSync()}}
@@ -2822,7 +2924,7 @@ function brOpen(id){
   var s=b.snap;
   S.fileName=s.fileName||'Stock sheet';S.sample=!!s.sample;S.items=s.items;S.excess=s.excess||[];S.dups=s.dups||0;S.kgf=s.kgf||8;S.rate=s.rate||'';S.rateU=s.rateU||'tonne';
   S.idate=s.idate||'';S.ia=(s.ia&&s.ia!=='Sangmesh Hiremath')?s.ia:'';S.hobr=s.hobr||'';S.bcode=s.bcode||'';S.eid=s.eid||S.eid||'';
-  S.bid=b.id;S.bname=b.name;S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;S.xform=null;
+  S.rw=s.rw||null;S.rwF=null;S.rwSee=null;S.bid=b.id;S.bname=b.name;S.q='';S.filter='all';S.tab='check';S.open=null;S.last=null;S.xform=null;
   S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});
   save();setup();show('work');refresh();toast('Opened: '+b.name);
 }
@@ -2895,7 +2997,7 @@ function bkPlan(d){
     else if(!S.items.length||S.sample){bkClean(c.items);pl.cur=c}
     else{
       var same=S.fileName===c.fileName&&S.items.length===c.items.length&&S.savedAt&&S.savedAt.getTime()>=(+c.savedAt||0);
-      var id=+c.savedAt||pl.at;if(!same&&!a.some(function(x){return x.id===id})){bkClean(c.items);pl.add.push({id:id,name:'Backup: '+String(c.fileName||'open audit').slice(0,40),savedAt:id,snap:{fileName:c.fileName,items:c.items,excess:c.excess||[],dups:c.dups,kgf:c.kgf,rate:c.rate,rateU:c.rateU,idate:c.idate,ia:c.ia,hobr:c.hobr,bcode:c.bcode,eid:c.eid}})}
+      var id=+c.savedAt||pl.at;if(!same&&!a.some(function(x){return x.id===id})){bkClean(c.items);pl.add.push({id:id,name:'Backup: '+String(c.fileName||'open audit').slice(0,40),savedAt:id,snap:{fileName:c.fileName,items:c.items,excess:c.excess||[],dups:c.dups,kgf:c.kgf,rate:c.rate,rateU:c.rateU,idate:c.idate,ia:c.ia,hobr:c.hobr,bcode:c.bcode,eid:c.eid,rw:c.rw}})}
     }
   }
   return pl;
@@ -2947,6 +3049,9 @@ function leaveRows(c,g){
   var R=[],miss=g.warn.reduce(function(s,i){return s+i.noa-i.found},0),o,l=bkLast();
   R.push({n:c.idle,t:'LRs not checked',d:c.idle?sumNoa(g.idle)+' articles not looked at':'Every LR is checked',a:'tile',k:'idle'});
   R.push({n:c.warn,t:'Short LRs',d:c.warn?miss+' articles missing. Look for them once more':'No short LR',a:'tile',k:'warn'});
+  var ro=rwOff(),rl=RW().rows,rs=rl.filter(function(r){return !r.end||rwDiff(r)>0});
+  if(ro.length)R.push({n:ro.length,t:'Scanned but not on the sheet',d:'Check if the CR is raised for these LRs',a:'rw'});
+  if(rl.length)R.push({n:rs.length,t:'Rows with boxes not scanned',d:rs.length?rs.map(function(r){return r.name+(r.end?': '+rwDiff(r):': not finished')}).join(', '):'All '+rl.length+' rows match your count',a:'rw'});
   if(S.tmC.length)R.push({n:S.tmC.length,t:'Merge questions not answered',d:'Two auditors gave different results',a:'team'});
   [['wty','Weighty (W)'],['sem','Semi Weighty (S)'],['acct','Account party (A)']].forEach(function(x){if(!tileData(x[0]).list.length)return;o=pw(x[0]);R.push({n:o.n,t:x[1]+' pending',d:o.n?pt(o):'Weight and CFT taken for all '+o.done.length,a:'tile',k:x[0]})});
   var w=wtItems().length;
@@ -2966,6 +3071,7 @@ function leaveGo(g,k){
   function to(q,b){setTimeout(function(){var e=$(q);if(e){unfold(e);e.scrollIntoView({block:b||'center',behavior:'smooth'})}},60)}
   if(g==='tile'){S.tileOpen=k;if(S.tblN)S.tblN.tile=0;renderSummary();to('#tpanel','center')}
   else if(g==='ho')hoMissing();
+  else if(g==='rw')to('#pane-sum .rws','start');
   else if(g==='bk')to('#pane-sum .bks');
   else if(g==='team')to('#pane-sum .tmcl');
   else if(g==='wt'){S.tab='wt';S.wf='todo';S.wty='';S.q='';$('#q').value='';refresh();window.scrollTo(0,0)}
@@ -3548,7 +3654,7 @@ function renderSummary(){
   h+=branchSection();
   h+=auditorSection();
   h+=teamSection();
-  h+=bkSection();
+  h+=rwSection()+bkSection();
   h+='<div class="acts"><button type="button" class="btn line" data-act="copy">Copy summary text</button><button type="button" class="btn line" data-act="xlsx">Excel of checked weights ('+wtItems().length+')</button></div>';
 
   h+='<section class="grp st-bad"><header><h3>Red · Not found</h3><span>'+g.bad.length+' LRs · '+sumNoa(g.bad)+' articles</span></header>'+
@@ -3604,6 +3710,9 @@ function summaryText(){
   L.push('Articles: sheet '+c.noa+', found '+c.found+', missing '+(c.noa-c.found));
   L.push('Weights taken on '+wtStats().n+' of '+c.total+' LRs ('+wtStats().loss+' in loss)');
   if(wtStats().n)L.push('Labour lifted on scale: '+liftedTotal().toFixed(2)+' kg ('+tonStr(liftedTotal())+')');
+  var rr=RW().rows,rf=rwOff();
+  if(rr.length){L.push('');L.push('ROW CHECK ('+rr.length+')');rr.forEach(function(r){var d=rwDiff(r);L.push('  '+r.name+'  counted '+(r.cnt==null?'-':r.cnt)+'  scanned '+rwTot(r)+(d>0?'  NOT SCANNED '+d:''))})}
+  if(rf.length){L.push('');L.push('SCANNED BUT NOT ON THE SHEET - check CR ('+rf.length+')');rf.forEach(function(x){L.push('  '+x.lr+'  articles '+x.n.join(', '))})}
   L.push('');L.push('CR STOCK - delivered during audit ('+g.cr.length+')');
   g.cr.forEach(function(i){L.push(line(i))});if(!g.cr.length)L.push('  none');
   L.push('');L.push('RED - NOT FOUND ('+g.bad.length+')');
@@ -3699,6 +3808,8 @@ document.addEventListener('click',function(e){
     case 'narrow':{var nv=el.getAttribute('data-v')||'';S.q=nv;var nq=$('#q');nq.value=nv;nq.focus();refresh();break}
     case 'voice':voNext();break;
     case 'fun':FON=!FON;try{localStorage.setItem(FKEY,FON?'on':'off')}catch(e){}funBody();if(FON)funPop('ok');else ['#fun','#fbn','#fcf','#fsay'].forEach(function(k){var x=$(k);if(x)x.remove()});break;
+    case 'rwnew':case 'rwcnt':case 'rwno':case 'rwgo':case 'rwend':case 'rwre':case 'rwhide':case 'rwdel':rwAct(el.getAttribute('data-act'),+el.getAttribute('data-id'));break;
+    case 'rwoff':rwOffAct(el.getAttribute('data-lr'),el.getAttribute('data-k'));break;
     case 'lvgo':leaveGo(el.getAttribute('data-g'),el.getAttribute('data-k'));break;
     case 'bkshare':bkSend(true);break;
     case 'bksave':bkSend(false);break;
@@ -3746,7 +3857,7 @@ document.addEventListener('click',function(e){
     case 'scan':scOpen();break;
     case 'qclear':S.q='';$('#q').value='';$('#q').focus();refresh();break;
     case 'undo':
-      if(S.last){S.items[S.last.id].found=S.last.prev;S.items[S.last.id].hist=S.last.prevH;S.items[S.last.id].cr=!!S.last.prevCr;S.items[S.last.id].by=S.last.prevBy||null;S.items[S.last.id].sc=S.last.prevSc||null;save();S.last=null;$('#toast').classList.remove('show');refresh()}
+      if(S.last){rwMan(lrBU(S.items[S.last.id].lr),(S.last.prev||0)-(S.items[S.last.id].found||0));S.items[S.last.id].found=S.last.prev;S.items[S.last.id].hist=S.last.prevH;S.items[S.last.id].cr=!!S.last.prevCr;S.items[S.last.id].by=S.last.prevBy||null;S.items[S.last.id].sc=S.last.prevSc||null;save();S.last=null;$('#toast').classList.remove('show');refresh()}
       break;
     case 'showmore':S.moreq=S.q.trim();S.pick=null;refresh();break
     case 'pick':S.pick=id;S.pickq=S.q.trim();refresh();break
@@ -3764,7 +3875,7 @@ document.addEventListener('click',function(e){
       var dg=xlr.replace(/\D/g,'');
       if(!xho&&dg.length>=8&&S.items.some(function(i){return lrBase(i.lr)===dg})){toast('This LR is already on the stock sheet. Search it and mark it there.');return}
       var xcr=(($('#xc')||{}).value||'').trim();
-      S.excess.push({id:Date.now(),kind:xk(xf.kind),crno:xcr,lr:xlr,lr4:xho?'':(dg.length>=4?dg.slice(-4):xlr),qty:xqty,wt:xw>0?xw:'',desc:xd,stn:xs,note:xn,at:Date.now()});
+      S.excess.push({id:Date.now(),kind:xk(xf.kind),crno:xcr,lr:xlr,lr4:xho?'':(dg.length>=4?dg.slice(-4):xlr),qty:xqty,wt:xw>0?xw:'',desc:xd,stn:xs,note:xn,at:Date.now()});if(dg.length>=7)rwEx(dg,xqty);
       S.xform=null;S.q='';$('#q').value='';save();
       toast(exLabel(xk(xf.kind))+' recorded: '+xqty+' article'+(xqty>1?'s':'')+(xho?'':' · '+xlr));
       refresh();$('#q').focus();break;
@@ -3774,14 +3885,14 @@ document.addEventListener('click',function(e){
       if(exKind(xm)==='ho'&&nk!=='ho'){var xi=el.parentNode.querySelector('.xmvi'),lv=((xi&&xi.value)||'').trim();if(!lv){toast('Type the LR number or name first');if(xi)xi.focus();break}xm.lr=lv;var dg2=lv.replace(/\D/g,'');xm.lr4=dg2.length>=4?dg2.slice(-4):lv}
       if(nk==='ho')xm.lr4='';
       xm.kind=nk;save();toast('Moved to '+exLabel(nk));refresh();break}
-    case 'xdel':S.excess=S.excess.filter(function(x){return x.id!==id});save();refresh();break;
+    case 'xdel':{var dx=S.excess.filter(function(x){return x.id===id})[0],dl=dx?'x'+String(dx.lr||'').replace(/\D/g,''):'';if(dl.length>1)RW().rows.forEach(function(r){delete r.m[dl]})}S.excess=S.excess.filter(function(x){return x.id!==id});save();refresh();break;
     case 'copy':copyText(summaryText());break;
     case 'bulk':
       if(!S.confirmBulk){S.confirmBulk=true;renderSummary();setTimeout(function(){if(S.confirmBulk){S.confirmBulk=false;if(S.tab==='sum')renderSummary()}},4000);return}
       S.confirmBulk=false;S.items.forEach(function(i){if(i.found==null)i.found=0});save();toast('Unchecked LRs marked as not found');refresh();break;
     case 'new':
       if(!S.confirmNew){S.confirmNew=true;refresh();setTimeout(function(){if(S.confirmNew){S.confirmNew=false;if(!$('#work').hidden)refresh()}},4000);return}
-      S.confirmNew=false;saveFlush();brFlush();wipe();S.bid=null;S.bname='';S.idate='';S.hobr='';S.bcode='';S.items=[];S.excess=[];S.q='';show('upload');showErr('');updRestore();break;
+      S.confirmNew=false;saveFlush();brFlush();wipe();S.bid=null;S.bname='';S.idate='';S.hobr='';S.bcode='';S.items=[];S.excess=[];S.rw=null;S.rwF=null;S.rwSee=null;S.q='';show('upload');showErr('');updRestore();break;
   }
 });
 $('#q').addEventListener('input',function(){
@@ -3958,7 +4069,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=137; /* internal build number; 59 is shown as V1.1 */
+  var APPV=139; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
