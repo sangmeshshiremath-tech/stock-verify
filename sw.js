@@ -1,26 +1,29 @@
-var V='lrchk-app-v131',RT='lrchk-libs-v2';
-var SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
-var LIBS=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'];
+/* Stock Verify: the whole app is index.html. It is kept on the phone and opens without internet, also on a very weak signal */
+var V='stockverify-v145';
+var SHELL=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+function put(u,res){return caches.open(V).then(function(c){return c.put(u,res)}).catch(function(){})}
 self.addEventListener('install',function(e){
-  e.waitUntil(Promise.all([
-    caches.open(V).then(function(c){return Promise.all(SHELL.map(function(u){return fetch(new Request(u,{cache:'reload'})).then(function(res){if(res.ok)return c.put(u,res)})}))}),
-    caches.open(RT).then(function(c){return Promise.all(LIBS.map(function(u){return c.add(new Request(u,{mode:'no-cors'})).catch(function(){})}))})
-  ]).then(function(){return self.skipWaiting()}));
+  /* index.html must be saved, or the old copy stays; the icons are optional */
+  e.waitUntil(caches.open(V).then(function(c){return Promise.all(SHELL.map(function(u){return fetch(new Request(u,{cache:'reload'})).then(function(res){if(!res.ok)throw new Error(u);return c.put(u,res)}).catch(function(x){if(u==='index.html')throw x})}))}).then(function(){return self.skipWaiting()}));
 });
 self.addEventListener('activate',function(e){
-  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V&&k!==RT}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}));
+  e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}));
 });
 self.addEventListener('fetch',function(e){
   var r=e.request;if(r.method!=='GET')return;
-  var u=new URL(r.url),same=u.origin===self.location.origin;
-  if(same){
-    e.respondWith(fetch(r,{cache:'no-cache'}).then(function(res){if(res&&res.ok){var cp=res.clone();caches.open(V).then(function(c){c.put(r,cp)})}return res}).catch(function(){return caches.match(r,{ignoreSearch:true}).then(function(hit){return hit||(r.mode==='navigate'?caches.match('index.html'):undefined)})}));
-    return;
-  }
-  if(/cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com/.test(u.hostname)){
-    e.respondWith(caches.open(RT).then(function(c){return c.match(r).then(function(hit){
-      var net=fetch(r).then(function(res){if(res&&(res.ok||res.type==='opaque'))c.put(r,res.clone());return res}).catch(function(){return hit});
-      return hit||net;
-    })}));
-  }
+  var u=new URL(r.url);if(u.origin!==self.location.origin)return;
+  if(/[?&]c=/.test(u.search))return; /* "is there a new version" always asks the internet */
+  var page=r.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname),key=page?'index.html':r;
+  var hit=caches.open(V).then(function(c){return c.match(key,{ignoreSearch:true})});
+  var net=fetch(r,{cache:'no-cache'}).then(function(res){
+    if(!res||!res.ok)throw new Error('bad');
+    if(!page)return put(key,res.clone()).then(function(){return res});
+    /* a sign-in page of a Wi-Fi hotspot must never replace the app */
+    return res.clone().text().then(function(t){if(/var APPV=\d+/.test(t))return put(key,res.clone()).then(function(){return res});return hit.then(function(h){return h||res})});
+  });
+  e.waitUntil(net.catch(function(){}));
+  e.respondWith(hit.then(function(h){
+    if(!h)return net;
+    return new Promise(function(ok){var t=setTimeout(function(){ok(h)},2500);net.then(function(x){clearTimeout(t);ok(x)},function(){clearTimeout(t);ok(h)})});
+  }));
 });
