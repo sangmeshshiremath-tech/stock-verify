@@ -1,5 +1,5 @@
 /* Stock Verify: the whole app is index.html. It is kept on the phone and opens without internet, also on a very weak signal */
-var V='stockverify-v146';
+var V='stockverify-v151';
 var SHELL=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 function put(u,res){return caches.open(V).then(function(c){return c.put(u,res)}).catch(function(){})}
 self.addEventListener('install',function(e){
