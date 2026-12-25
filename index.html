@@ -998,7 +998,7 @@ body.scanning{overflow:hidden}
   <label class="drop" id="drop" for="file">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
     <span class="cta">Choose stock sheet</span>
-    <span class="sub">Excel (.xlsx, .xls) or .csv. You can also drop the file here.</span>
+    <span class="sub">Excel (.xlsx, .xls), .csv, or a file your partner shared from this app.</span>
   </label>
   <p id="err" class="err" role="alert" hidden></p>
   <div id="mapper" hidden></div>
@@ -1391,12 +1391,19 @@ function handleFile(file){
       else fail('This file looks empty.');
     }catch(e){fail('Could not read this file. Choose the stock sheet saved as Excel (.xlsx, .xls) or CSV.')}
   }
-  if(/^(image|video|audio)\//.test(file.type||'')||/\.(pdf|docx?|pptx?|zip|apk|json)$/i.test(file.name||'')){fail('This is not a stock sheet. Choose the Excel (.xlsx, .xls) or CSV file.');return}
+  if(/^(image|video|audio)\//.test(file.type||'')||/\.(pdf|docx?|pptx?|zip|apk)$/i.test(file.name||'')){fail('This is not a stock sheet. Choose the Excel (.xlsx, .xls) or CSV file.');return}
   var rd=new FileReader();
   rd.onerror=function(){fail('Could not open this file. If it is in Google Drive, download it to the phone first, then choose it again.')};
   rd.onload=function(){
     var buf=rd.result;
     if(!buf||!buf.byteLength){fail('This file is empty. Download it again, then choose it.');return}
+    var j=null,b0=new Uint8Array(buf,0,Math.min(8,buf.byteLength)),z=b0[0]===0xEF?3:0;while(b0[z]<=32&&z<7)z++;
+    if(b0[z]===123||/\.json$/i.test(file.name||'')){
+      try{j=JSON.parse(xlDecode(buf))}catch(e){}
+      if(j&&j.app==='stock-verify-work'&&Array.isArray(j.items)){busy('');tmOpen(j,fail);return}
+      if(j&&j.app==='stock-verify-backup'){busy('');bkRead(file);return}
+      fail('This is not a stock sheet. Choose the Excel (.xlsx, .xls) or CSV file, or a file shared from Stock Verify.');return;
+    }
     xlRows(buf,file.name).then(use,function(e){fail(e&&e.message==='password'?'This Excel file has a password. Save it without a password, then choose it again.':'Could not read this file. Choose the stock sheet saved as Excel (.xlsx, .xls) or CSV.')});
   };
   rd.readAsArrayBuffer(file);
@@ -3188,6 +3195,19 @@ function tmCore(d){
   });
   return {label:d.label||'Partner',added:added,same:same,clashes:clashes,exAdd:exAdd,un:un,matched:matched};
 }
+/* a partner's check file chosen in place of a stock sheet: merged if its sheet is open, else opened as its own audit */
+function tmOpen(d,fail){
+  var it=[],seen={};
+  d.items.forEach(function(t){var m=/^(\d+)\|(.+)$/.exec(String(t&&t.k||'')),lr=m?lrOf(m[2]):'',n=noaOf(t&&t.noa);if(!lr||!n||seen[t.k])return;seen[t.k]=1;it.push({id:it.length,sl:+m[1],lr:m[2],noa:n,desc:'',stn:'',wt:'',days:'',indt:'',md:'',found:null})});
+  if(!it.length){fail('This file has no checked LRs in it.');return}
+  if(S.items.length&&!S.sample){var h={},c=0;S.items.forEach(function(i){h[tmKey(i)]=1});it.forEach(function(i){if(h[tmKey(i)])c++});if(c>=Math.ceil(it.length*0.5)){S.tab='sum';show('work');refresh();tmMerge(d);return}}
+  start(String(d.sheet||'Partner stock check'),it,0,false);
+  S.excess=[];S.idate=isoDate(+d.at||Date.now());
+  if(d.acol)Object.keys(d.acol).forEach(function(n){if(S.acol[n]==null)S.acol[n]=d.acol[n]});
+  var res=tmCore(d);S.tmLog.push({label:res.label,added:res.added,same:res.same,exAdd:res.exAdd,un:res.un,cl:0,at:Date.now()});
+  save();refresh();try{$('#q').blur()}catch(e){}
+  var tot=+d.total||0;toast('Opened '+res.label+'\'s stock check: '+res.added+(tot>it.length?' of '+tot:'')+' LRs. Weights and stations are not in this file.');
+}
 function tmMerge(d){
   if(!d||d.app!=='stock-verify-work'||!Array.isArray(d.items)){toast('This is not a Stock Verify check file');return}
   var map={},matched=0;S.items.forEach(function(i){map[tmKey(i)]=i});
@@ -3413,15 +3433,15 @@ function wgRows(kind){
   if(cur)src.push(cur);
   src.forEach(function(g){
     g.items.forEach(function(i){
-      if(!i.cft||!cftDims(i))return;
-      var p=physOf(i),cpk=cftPerKg(i),cat=cftCat(cpk);
+      var hc=!!cftDims(i),p=physOf(i);if(!hc&&!(p>0))return;
+      var cpk=cftPerKg(i),cat=cftCat(cpk);
       var fg=lrFlags(i),wf=fg.w,af=fg.a,sf=fg.s;
       if(!(wf||sf||af||cat==='w'))return;
       if(kind==='w'&&!(wf||sf||cat==='w'))return;
       if(kind==='a'&&!af)return;
       var d=(i.pw&&i.pw.at)?isoDate(i.pw.at):g.idate;
       var tg=[];if(wf)tg.push('W');if(af)tg.push('A');
-      out.push({br:g.br,grp:wf?0:af?1:2,tag:tg.length>0,date:d,lr:lrBase(i.lr),gc:gcOf(i),mode:({T:'TOPAY',P:'PAID',A:'A/C'})[i.md]||i.md||'',art:i.noa,from:i.stn||'',desc:i.desc||'',wt:p>0?rd2(p):'',dims:wgDims(i),cpk:cpk>0?cpk:'',rem:cat==='w'?'WEIGHTY':cat==='s'?'SEMI WEIGHTY':cat==='n'?'NORMAL':'WEIGHT NOT TAKEN',sl:i.sl||0});
+      out.push({br:g.br,grp:wf?0:af?1:2,tag:tg.length>0,date:d,lr:lrBase(i.lr),gc:gcOf(i),mode:({T:'TOPAY',P:'PAID',A:'A/C'})[i.md]||i.md||'',art:i.noa,from:i.stn||'',desc:i.desc||'',wt:p>0?rd2(p):'',dims:hc?wgDims(i):'',cpk:cpk>0?cpk:'',rem:cat==='w'?'WEIGHTY':cat==='s'?'SEMI WEIGHTY':cat==='n'?'NORMAL':hc?'WEIGHT NOT TAKEN':'CFT NOT TAKEN',sl:i.sl||0});
     });
   });
   out.sort(function(a,b){return a.br<b.br?-1:a.br>b.br?1:a.grp-b.grp||(a.date<b.date?-1:a.date>b.date?1:a.sl-b.sl)});
@@ -3461,7 +3481,7 @@ function wgBuild(rows,iaName,title,info){
 function wgMake(kind){
   if(hoMissing())return;
   var rows=wgRows(kind);
-  if(!rows.length){toast(kind==='a'?'No account party LRs with CFT yet':kind==='w'?'No weighty LRs with CFT yet':'No account party or weighty LRs with CFT yet');return}
+  if(!rows.length){toast(kind==='a'?'No account party (A) LR has a weight or CFT yet. Enter it in the Weight tab first.':'No weighty LR has a weight or CFT yet. Enter it in the Weight tab first.');return}
   if(typeof JSZip==='undefined'){toast('Could not make the Excel. Close the app, open it again and try once more.');return}
   if(!DL){toast('Saving is not available here');return}
   var nm=kind==='a'?'Details-of-account-party-goods-':'Details-of-weighty-goods-',tt=kind==='a'?'DETAILS OF ACCOUNT PARTY GOODS':'DETAILS OF WEIGHTY GOODS';
@@ -3472,7 +3492,7 @@ function wgMake(kind){
 function repSection(){
   var n=wtItems().length,rows=wgRows(),brs={};rows.forEach(function(r){brs[r.br]=1});var nb=Object.keys(brs).length;
   if(!n&&!rows.length)return '';
-  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and labour statements</span></header><div class="labbox"><div class="two" style="grid-template-columns:1fr 2fr"><label>Branch code*<input id="hobc" class="hobc" type="text" autocomplete="off" value="'+esc(S.bcode||'')+'" placeholder="e.g. 1234"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label></div><p class="hostate">'+stateNote()+'</p><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><div class="two" style="grid-template-columns:1fr 1.6fr"><label>Employee ID*<input id="hoeid" class="hoeid" type="text" autocomplete="off" value="'+esc(S.eid||'')+'" placeholder="e.g. 12345"></label><label>Name of IA*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the HO underweight format: S N, LR No, LR type, Art, branch code, branch name, inspection date, booking branch, actual, charged and physical weight, Diff, Employee ID and Name of IA.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgRows('w').length+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">CFT details in your DETAILS OF WEIGHTY GOODS format: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labxlsx">Labour statement (Excel) \u00b7 '+n+' LRs</button><p class="hint2">What labour actually lifted on the scale, line by line. To add a rate and see the amount, use Labour payment statement further down.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and labour statements</span></header><div class="labbox"><div class="two" style="grid-template-columns:1fr 2fr"><label>Branch code*<input id="hobc" class="hobc" type="text" autocomplete="off" value="'+esc(S.bcode||'')+'" placeholder="e.g. 1234"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label></div><p class="hostate">'+stateNote()+'</p><label>Inspection date<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><div class="two" style="grid-template-columns:1fr 1.6fr"><label>Employee ID*<input id="hoeid" class="hoeid" type="text" autocomplete="off" value="'+esc(S.eid||'')+'" placeholder="e.g. 12345"></label><label>Name of IA*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label></div><button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the HO underweight format: S N, LR No, LR type, Art, branch code, branch name, inspection date, booking branch, actual, charged and physical weight, Diff, Employee ID and Name of IA.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgRows('w').length+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">In your DETAILS OF WEIGHTY GOODS format, also for LRs weighed without CFT: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labxlsx">Labour statement (Excel) \u00b7 '+n+' LRs</button><p class="hint2">What labour actually lifted on the scale, line by line. To add a rate and see the amount, use Labour payment statement further down.</p></div></section>';
 }
 function hoSection(){
   var n=wtItems().length;if(!n)return '';
@@ -4102,8 +4122,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=145; /* internal build number; 59 is shown as V1.1 */
-  function vlabel(n){var v=n>144?(n-145)/10+10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
+  var APPV=146; /* internal build number; 59 is shown as V1.1 */
+  function vlabel(n){var v=n>145?(n-146)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
