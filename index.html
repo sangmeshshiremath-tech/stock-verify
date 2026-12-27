@@ -705,6 +705,17 @@ body[data-tab=wt] .fchip.addx{display:none}
 #qrow .qx{width:32px;height:32px;right:6px}
 
 .byl{margin:0;padding:8px 12px;border-radius:12px;background:var(--accent-bg);color:var(--ink);font-size:13.5px}
+.wbadge.pho{background:#ffc83d;color:#2b1d00}
+.phn{display:grid;gap:8px;margin-top:10px;padding:12px;border-radius:14px;background:#fff1cc;color:#3a2800;border:2px solid #ffc83d}
+.phn b{font-size:15px}.phn span{font-size:13.5px}
+.phn.ok{display:flex;align-items:center;justify-content:space-between;background:var(--ok-bg);color:var(--ok);border-color:var(--ok-line)}
+#phbox{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,16,50,.72)}
+#phbox .phx{width:100%;max-width:380px;max-height:100%;overflow:auto;background:var(--surface);color:var(--ink);border-radius:28px;padding:22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:grid;gap:12px;text-align:center;animation:rise .35s var(--ease) both}
+#phbox .phi{font-size:44px;line-height:1}#phbox h2{margin:0;font-size:22px;font-weight:600}#phbox p{margin:0}
+#phbox .phl{font-size:17px}#phbox .phd{font-size:18px}#phbox .phd b{color:var(--bad)}
+#phbox .phg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#phbox .phg div{background:var(--bg);border-radius:14px;padding:10px 4px;display:grid;gap:2px}
+#phbox .phg .hi{background:#fff1cc;color:#3a2800}#phbox .phg .hi small{color:#3a2800}
+#phbox .phg small{font-size:12.5px;color:var(--ink2)}#phbox .phg b{font-size:19px}
 #namebox{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,16,50,.72)}
 #namebox .nbx{width:100%;max-width:380px;background:var(--surface);color:var(--ink);border-radius:28px;padding:24px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:grid;gap:10px;animation:rise .35s var(--ease) both}
 #namebox h2{margin:0;font-size:22px;font-weight:500}
@@ -1110,7 +1121,7 @@ function carryOver(name,items){
     if(!d||d.fileName!==name||!Array.isArray(d.items)||d.items.length!==items.length)return null;
     crOff(d.items);var k;
     for(k=0;k<items.length;k++){if(d.items[k].lr!==items[k].lr)return null}
-    for(k=0;k<items.length;k++){(function(o,n){['found','hist','by','sc','remark','cft','pw','cwm'].forEach(function(f){if(o[f]!=null)n[f]=o[f]})})(d.items[k],items[k])}
+    for(k=0;k<items.length;k++){(function(o,n){['found','hist','by','sc','remark','cft','pw','cwm','ph'].forEach(function(f){if(o[f]!=null)n[f]=o[f]})})(d.items[k],items[k])}
     if(d.kgf)S.kgf=d.kgf;
     return {excess:d.excess||[]};
   }catch(e){return null}
@@ -2833,7 +2844,7 @@ function pwBlock(i){
     h+='<div class="pr">'+['w','q'].map(function(f){return '<input class="pd"'+(f==='q'?' placeholder="articles"':'')+' type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" data-r="'+k+'" data-f="'+f+'" value="'+esc(r[f])+'" aria-label="'+(f==='w'?'kg per article':'qty')+' row '+(k+1)+'">'}).join('')+(i.pw.rows.length>1?'<button type="button" class="cx" data-act="pdel" data-id="'+i.id+'" data-r="'+k+'" aria-label="Remove article">&times;</button>':'<span></span>')+'</div>';
   });
   h+='<button type="button" class="link" data-act="padd" data-id="'+i.id+'">+ Add another weighing / article</button>';
-  h+='<div class="pres" id="pr-'+i.id+'">'+pwResult(i)+'</div>';
+  h+='<div class="pres" id="pr-'+i.id+'">'+pwResult(i)+phNote(i,'w')+'</div>';
   h+='<div class="pstat" id="ps-'+i.id+'">'+pwStat(i)+'</div>';
   h+='<button type="button" class="btn ok" data-act="savepw" data-id="'+i.id+'">Save weight</button></div>';
   return h;
@@ -3028,7 +3039,7 @@ function bkLast(){try{return +localStorage.getItem(BKT)||0}catch(e){return 0}}
 /* short fingerprint of the entries, to know if anything changed after the last backup */
 function bkSig(items,ex){
   var h=5381,n=(ex||[]).length;function a(t){t=String(t);for(var k=0;k<t.length;k++)h=((h<<5)+h+t.charCodeAt(k))|0;h=((h<<5)+h+7)|0}
-  (items||[]).forEach(function(i){if(i.found==null&&!i.remark&&!i.pw&&!i.cft)return;a(i.lr);a(i.found==null?'-':i.found);a(0);a(i.remark||'');if(i.pw)(i.pw.rows||[]).forEach(function(r){a(r.w);a(r.q)});if(i.cft)(i.cft.rows||[]).forEach(function(r){a(r.l);a(r.w);a(r.h);a(r.q)})});
+  (items||[]).forEach(function(i){if(i.found==null&&!i.remark&&!i.pw&&!i.cft)return;a(i.lr);a(i.found==null?'-':i.found);a(0);a(i.remark||'');if(i.pw)(i.pw.rows||[]).forEach(function(r){a(r.w);a(r.q)});if(i.cft)(i.cft.rows||[]).forEach(function(r){a(r.l);a(r.w);a(r.h);a(r.q)});if(i.ph)a('ph')});
   (ex||[]).forEach(function(x){a(x.kind);a(x.lr||x.lr4);a(x.qty);a(x.note||'')});return h+'.'+n;
 }
 function bkSigs(d){var m={};d.branches.forEach(function(b){m[b.id]=bkSig(b.snap&&b.snap.items,b.snap&&b.snap.excess)});if(d.cur&&!d.cur.bid)m.cur=bkSig(d.cur.items,d.cur.excess);return m}
@@ -3135,6 +3146,8 @@ function leaveRows(c,g){
   if(ro.length)R.push({n:ro.length,t:'Scanned but not on the sheet',d:'Check if the CR is raised for these LRs',a:'rw'});
   if(S.tmC.length)R.push({n:S.tmC.length,t:'Merge questions not answered',d:'Two auditors gave different results',a:'team'});
   [['wty','Weighty (W)'],['sem','Semi Weighty (S)'],['acct','Account party (A)']].forEach(function(x){if(!tileData(x[0]).list.length)return;o=pw(x[0]);R.push({n:o.n,t:x[1]+' pending',d:o.n?pt(o):'Weight and CFT taken for all '+o.done.length,a:'tile',k:x[0]})});
+  var phA=S.items.filter(function(i){return phDiff(i)>0}),phN=phA.filter(phPend).length;
+  if(phA.length)R.push({n:phN,t:'\ud83d\udcf8 Photo pending',d:phN?'Weight is '+PHMIN+' kg or more over charged':'Photos taken for all '+phA.length,a:'tile',k:'pho'});
   var w=wtItems().length;
   if(w){var f=[[S.ia||TMN,'Internal auditor name'],[hoBranch(),'Branch name']].filter(function(x){return !String(x[0]||'').trim()}).map(function(x){return x[1]});R.push({n:f.length,t:'HO report details empty',d:f.length?f.join(', '):'All details filled',a:'ho'})}
   if(!S.sample){var nb=!bkFresh();R.push({n:nb?1:0,one:true,t:'Backup',d:nb?(l?'Work has changed since the last backup, '+brStamp(l):'Not taken yet'):'Taken '+brStamp(l),a:'bk'})}
@@ -3406,7 +3419,7 @@ function xmlEsc(s){return String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').
 function colLtr(n){var s='',m;n++;while(n>0){m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
 /* HO format of 03.09.2026: styles, colours, widths, heights and page setup are taken from that file */
 function hoXlsx(aoa){
-  var HS=[4,4,4,5,6,6,5,5,5,5,5,5,6,5,5,5,6,6,6],DS=[7,8,9,8,10,10,8,11,11,11,12,14,10,14,11,15,10,16,17];
+  var HS=[4,4,4,5,6,6,5,5,5,5,5,5,6,5,5,5,6,6,6],DS=[7,8,9,8,10,10,8,11,11,11,11,14,10,14,11,15,10,16,17];
   var rows=aoa.map(function(r,ri){
     var ht=36;if(ri){ht=Math.max(36,17*Math.max(Math.ceil(String(r[3]).length/19),Math.ceil(String(r[18]).length/21)))}
     return '<row r="'+(ri+1)+'" ht="'+ht+'" customHeight="1">'+r.map(function(v,ci){
@@ -3578,12 +3591,49 @@ function cftK(i){return (i.cft&&i.cft.k!=null&&i.cft.k!=='')?i.cft.k:S.kgf}
 function cftWt(i){return cftOf(i)*(parseFloat(cftK(i))||0)}
 function cftPerKg(i){var t=cftOf(i),p=physOf(i);return (t>0&&p>0)?Math.round(p/t*100)/100:0}
 function cftCat(v){return v<=0?'':v>=15?'w':v>=12?'s':'n'}
+/* 11 kg or more over the charged weight: remind to take a photo. phKind 'c' = CFT weight is the higher one (photo with the tape), 'w' = physical weight (photo with the weight).
+   The app keeps only i.ph = which photo was taken ('w', 'c' or the older 1 = 'c'); the photo itself is taken with the phone's own camera */
+var PHMIN=11,PHQ=null;
+function phKind(i){
+  var p=rd2(physOf(i)),c=cwtOf(i);if(!(p>0&&c>0))return '';
+  var w=(i.cft&&cftDims(i))?rd2(cftWt(i)):0;
+  return w>p?(rd2(w-c)>=PHMIN?'c':''):(rd2(p-c)>=PHMIN?'w':'');
+}
+function phDiff(i){var k=phKind(i);return k?rd2((k==='c'?rd2(cftWt(i)):rd2(physOf(i)))-cwtOf(i)):0}
+function phDone(i){return !!i.ph&&(i.ph!=='w'||phKind(i)!=='c')}
+function phPend(i){return !!phKind(i)&&!phDone(i)}
+function phT(k){return k==='c'?'Take photo with measurement':'Take photo with weight'}
+function phNote(i,k){
+  if(phKind(i)!==k)return '';
+  return phDone(i)?'<div class="phn ok"><span>\u2713 Photo taken</span><button type="button" class="link" data-act="phundo" data-id="'+i.id+'">Undo</button></div>'
+    :'<div class="phn"><b>\ud83d\udcf8 '+phT(k)+'</b><span>'+(k==='c'?'CFT':'Physical')+' weight is '+kgS(phDiff(i))+' kg more than charged</span><button type="button" class="btn warn" data-act="phok" data-id="'+i.id+'">Photo taken</button></div>';
+}
+function phAsk(id){
+  var i=S.items[id];if(!i||!phPend(i)||document.getElementById('phbox')||document.getElementById('namebox'))return;
+  try{if(document.activeElement)document.activeElement.blur()}catch(e){}
+  var d=document.createElement('div');d.id='phbox';d.setAttribute('role','alertdialog');var K=phKind(i),cw=(i.cft&&cftDims(i))?rd2(cftWt(i)):0;d.setAttribute('aria-label',phT(K));
+  d.innerHTML='<div class="phx"><div class="phi">\ud83d\udcf8</div><h2>'+phT(K)+'</h2><p class="phl">LR <b>'+esc(i.lr)+'</b></p><div class="phg"'+(cw?'':' style="grid-template-columns:1fr 1fr"')+'><div'+(K==='w'?' class="hi"':'')+'><small>Physical</small><b>'+kgS(physOf(i))+'</b></div>'+(cw?'<div'+(K==='c'?' class="hi"':'')+'><small>CFT weight</small><b>'+kgS(cw)+'</b></div>':'')+'<div><small>Charged</small><b>'+kgS(cwtOf(i))+'</b></div></div><p class="phd">Difference <b>'+kgS(phDiff(i))+' kg</b></p><button type="button" class="btn ok" data-ph="ok">Photo taken</button><button type="button" class="btn line" data-ph="later">Later</button></div>';
+  document.body.appendChild(d);try{if(navigator.vibrate)navigator.vibrate([120,80,120])}catch(e){}
+  d.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-ph]'):null;if(!b)return;e.stopPropagation();d.remove();
+    if(b.getAttribute('data-ph')==='ok'){i.ph=K;save();refresh();toast('Photo noted for LR \u2026'+lrBase(i.lr).slice(-4))}else{refresh();toast('Photo pending. It is in Summary, Before you leave')}});
+}
+/* asked when the auditor has finished with this LR's size boxes, never in the middle of typing */
+function phLeave(e){
+  if(PHQ==null)return;var t=e.target,id=PHQ;if(!t||!t.closest)return;
+  if(t.closest('#phbox'))return;
+  var bx=t.closest('.cftd');if(bx&&bx.getAttribute('data-cid')===String(id))return;
+  if(t.closest('.pw')&&t.closest('input,select,label,summary'))return;
+  if(e.type==='click'&&!t.closest('button,input,a,select,summary,[data-act]'))return;
+  PHQ=null;setTimeout(function(){phAsk(id)},450);
+}
+document.addEventListener('focusin',phLeave,true);document.addEventListener('click',phLeave,true);
+document.addEventListener('input',function(e){var c=e.target.classList;if(c&&(c.contains('cd')||c.contains('ck')||c.contains('cu')||c.contains('pd')||c.contains('pc'))){var n=parseInt(e.target.getAttribute('data-id'),10);if(S.items[n])PHQ=n}},true);
 function cftSummary(i){
   var t=cftOf(i),v=cftPerKg(i),cat=cftCat(v),h='';
   h+='<div class="cst"><div><small>Total CFT</small><b>'+t.toFixed(2)+'</b></div><div><small>CFT KG</small><b>'+cftWt(i).toFixed(2)+'</b></div><div><small>CFT / KG</small><b>'+(v>0?v.toFixed(2):'\u2013')+'</b></div></div>';
   if(cat){var nm={n:'NORMAL',s:'SEMI WEIGHTY',w:'WEIGHTY'}[cat];h+='<div class="cbanner k'+cat+'" role="status"><small>Category</small><b>'+nm+'</b></div>'}
   h+='<p class="hint2">'+(physOf(i)>0?(t>0?'CFT / KG = physical weight '+physOf(i).toFixed(2)+' kg \u00f7 Total CFT.':'Enter length, width and height to see CFT / KG.'):'CFT / KG uses the physical weight you read on the scale. Enter that weight first.')+' Normal: up to 11.9 \u00b7 Semi Weighty: 12 to 14.9 \u00b7 Weighty: 15 and above.</p>';
-  return h;
+  return h+phNote(i,'c');
 }
 function cftBlock(i){
   if(!i.cft)i.cft={u:'in',k:S.kgf,rows:[{l:'',w:'',h:'',q:String(i.noa)}]};
@@ -3608,6 +3658,7 @@ function extraHtml(i){
     var wb=wbadge(i);if(wb)p.push(wb);
     if(wByText(i))p.push('<b>Weighed by:</b> '+esc(wByText(i)));
     if(cftMissing(i)&&physOf(i)>0)p.push('<span class="wbadge bad">CFT needed</span>');
+    if(phPend(i))p.push('<span class="wbadge pho">\ud83d\udcf8 Photo pending</span>');
   }else{if(i.hist&&i.hist.length>1)p.push('<b>Found in rounds:</b> '+i.hist.join(' + '));if(i.by&&i.by.length)p.push('<b>Checked by:</b> '+byHtml(i))}
   return (p.length?'<p class="rmk">'+p.join(' &nbsp;·&nbsp; ')+'</p>':'')+(i.remark?'<p class="rnote"><b>REMARK</b>'+esc(i.remark)+'</p>':'');
 }
@@ -3646,7 +3697,7 @@ function sumSearchHtml(q){
   }
   return h+'</div>';
 }
-var TTITLE={total:'All LRs on the sheet',acct:'A · Account party LRs (CFT needed)',wty:'W · Weighty LRs',sem:'S · Semi Weighty LRs',aw:'A + W · Account party and weighty LRs',ok:'All found',warn:'Short',bad:'Not found',idle:'Not checked',wt:'Weights taken',lift:'Labour lifted on scale',loss:'Weight loss (physical more than charged)',rem:'LRs with a remark',excess:'Excess',crr:'CR raised',ho:'HO line stock'};
+var TTITLE={total:'All LRs on the sheet',acct:'A · Account party LRs (CFT needed)',wty:'W · Weighty LRs',sem:'S · Semi Weighty LRs',aw:'A + W · Account party and weighty LRs',ok:'All found',warn:'Short',bad:'Not found',idle:'Not checked',wt:'Weights taken',lift:'Labour lifted on scale',loss:'Weight loss (physical more than charged)',rem:'LRs with a remark',pho:'Photo pending',excess:'Excess',crr:'CR raised',ho:'HO line stock'};
 function tileData(k){
   var g=groups(),ex=k==='excess'||k==='crr'||k==='ho';
   if(ex){var kind=k==='crr'?'cr':k;return {ex:true,list:exList(kind)}}
@@ -3655,6 +3706,7 @@ function tileData(k){
   else if(k==='wt'||k==='lift')l=wtItems();
   else if(k==='loss')l=S.items.filter(function(i){return wlossOf(i)>0}).sort(function(a,b){return wlossOf(b)-wlossOf(a)});
   else if(k==='rem')l=S.items.filter(hasRem);
+  else if(k==='pho')l=S.items.filter(phPend).sort(function(a,b){return phDiff(b)-phDiff(a)});
   else if(k==='wty')l=S.items.filter(function(i){return lrFlags(i).w}).sort(function(a,b){return (cftDims(a)?1:0)-(cftDims(b)?1:0)});
   else if(k==='sem')l=S.items.filter(function(i){return lrFlags(i).s});
   else if(k==='aw')l=S.items.filter(function(i){var f=lrFlags(i);return f.w&&f.a}).sort(function(a,b){return (cftDims(a)?1:0)-(cftDims(b)?1:0)});
@@ -3669,6 +3721,7 @@ function tileChipSmall(k,i){
   if(k==='loss')return '+'+wlossOf(i).toFixed(2)+' kg';
   if(k==='rem')return String(i.remark).slice(0,40);
   if(k==='acct'||k==='wty'||k==='aw')return (cftDims(i)?'CFT '+cftOf(i).toFixed(2):'CFT pending')+' · '+(physOf(i)>0?kgS(physOf(i))+' kg':'not weighed');
+  if(k==='pho')return '+'+kgS(phDiff(i))+' kg \u00b7 '+(phKind(i)==='c'?'with measurement':'with weight')+(i.stn?' \u00b7 '+i.stn:'');
   if(k==='total')return stLab(i);
   return 'NOA '+i.noa;
 }
@@ -3696,7 +3749,7 @@ function tilePanel(){
   var tl=(S.tblN&&S.tblN.tile)||150;
   var h='<div class="tpanel tp-'+k+'" id="tpanel"><div class="tph"><b>'+(TTITLE[k]||k)+' · '+l.length+(d.ex?(l.length>1?' entries':' entry'):' LR'+(l.length>1?'s':''))+'</b><button type="button" class="link" data-act="tileclose">Close</button></div><div class="chiprow">';
   if(d.ex)h+=l.map(function(x){return '<div class="lrchip"><span class="lrh">'+(x.lr||x.lr4?esc(x.lr||x.lr4):'No LR / name')+'</span><small>'+x.qty+' article'+(+x.qty>1?'s':'')+(x.crno?' · CR '+esc(x.crno):'')+(x.wt?' · '+esc(x.wt)+' kg':'')+(x.desc?' · '+esc(x.desc):'')+'</small>'+exActs(x,exKind(x))+'</div>'}).join('');
-  else h+=(l.length>tl?l.slice(0,tl):l).map(function(i){return '<button type="button" class="lrchip" data-act="gocheck" data-w="'+((k==='wt'||k==='lift'||k==='loss'||k==='acct'||k==='wty'||k==='aw')?1:0)+'" data-id="'+i.id+'"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>'+esc(tileChipSmall(k,i))+'</small></button>'}).join('');
+  else h+=(l.length>tl?l.slice(0,tl):l).map(function(i){return '<button type="button" class="lrchip" data-act="gocheck" data-w="'+((k==='wt'||k==='pho'||k==='lift'||k==='loss'||k==='acct'||k==='wty'||k==='aw')?1:0)+'" data-id="'+i.id+'"><span class="lrh">'+lrHtml(i.lr,i)+'</span><small>'+esc(tileChipSmall(k,i))+'</small></button>'}).join('');
   h+='</div>'+(!d.ex&&l.length>tl?'<button type="button" class="link" data-act="tmore" data-k="tile">Showing '+tl+' of '+l.length+' LRs. Show '+Math.min(300,l.length-tl)+' more</button>':'')+(d.ex?'':'<p class="hint2">Tap an LR to open it.</p>')+'</div>';
   return h;
 }
@@ -3857,6 +3910,7 @@ document.addEventListener('click',function(e){
       brRefresh();toast('Saved branch deleted');if(!$('#work').hidden)refresh();break;
     }
     case 'labxlsx':labourExport();break;
+    case 'phok':case 'phundo':{var ph=S.items[id];if(!ph)return;if(act==='phok'){ph.ph=phKind(ph)||'c';PHQ=null}else delete ph.ph;save();refresh();toast(ph.ph?'Photo noted for LR \u2026'+lrBase(ph.lr).slice(-4):'Photo pending again');break}
     case 'savepw':{
       var sp=S.items[id];if(!sp)return;
       if(physOf(sp)<=0){toast('Enter the weight first');return}
@@ -4022,14 +4076,14 @@ document.addEventListener('change',function(e){
     if(it&&it.pw){var r=it.pw.rows[parseInt(t.getAttribute('data-r'),10)];r.m=t.value;if(t.value==='each'&&!r.q)r.q=String(it.noa);save();renderResults()}
   }
 });
-function pwUpdate(id){var it=S.items[id],el=$('#pr-'+id),ps=$('#ps-'+id);if(it&&it.pw&&physOf(it)>0)it.pw.by=whoNow();if(it&&el)el.innerHTML=pwResult(it);if(it&&ps)ps.textContent=pwStat(it);var cx=$('#cs-'+id);if(it&&cx){cx.innerHTML=cftSummary(it);if(cx.closest){var b2=cx.closest('.cft');if(b2)b2.classList.toggle('need',cftMissing(it)&&physOf(it)>0)}}}
+function pwUpdate(id){var it=S.items[id],el=$('#pr-'+id),ps=$('#ps-'+id);if(it&&it.pw&&physOf(it)>0)it.pw.by=whoNow();if(it&&el)el.innerHTML=pwResult(it)+phNote(it,'w');if(it&&ps)ps.textContent=pwStat(it);var cx=$('#cs-'+id);if(it&&cx){cx.innerHTML=cftSummary(it);if(cx.closest){var b2=cx.closest('.cft');if(b2)b2.classList.toggle('need',cftMissing(it)&&physOf(it)>0)}}}
 document.addEventListener('input',function(e){
   var t=e.target,c=t.classList;if(!c)return;
   var it=S.items[parseInt(t.getAttribute('data-id'),10)];if(!it)return;
   if(c.contains('pd')&&it.pw){it.pw.rows[parseInt(t.getAttribute('data-r'),10)][t.getAttribute('data-f')]=t.value;it.pw.at=Date.now();save();pwUpdate(it.id)}
   else if(c.contains('pc')){it.cwm=t.value;save();pwUpdate(it.id)}
 });
-function cftUpdate(id){var it=S.items[id],el=$('#cs-'+id);if(!it)return;var ps2=$('#ps-'+id);if(ps2)ps2.textContent=pwStat(it);if(el){el.innerHTML=cftSummary(it);if(el.closest){var bx=el.closest('.cft');if(bx){bx.classList.toggle('need',cftMissing(it)&&physOf(it)>0);var sp=bx.querySelector('.cfts');if(sp)sp.textContent=cftDims(it)?cftOf(it).toFixed(2)+' CFT'+' \u00b7 '+cftWt(it).toFixed(2)+' CFT KG':(isW(it)?'Needed \u00b7 tap to enter':'Tap to enter')}}}}
+function cftUpdate(id){var it=S.items[id],el=$('#cs-'+id);if(!it)return;var pr2=$('#pr-'+id);if(pr2&&it.pw)pr2.innerHTML=pwResult(it)+phNote(it,'w');var ps2=$('#ps-'+id);if(ps2)ps2.textContent=pwStat(it);if(el){el.innerHTML=cftSummary(it);if(el.closest){var bx=el.closest('.cft');if(bx){bx.classList.toggle('need',cftMissing(it)&&physOf(it)>0);var sp=bx.querySelector('.cfts');if(sp)sp.textContent=cftDims(it)?cftOf(it).toFixed(2)+' CFT'+' \u00b7 '+cftWt(it).toFixed(2)+' CFT KG':(isW(it)?'Needed \u00b7 tap to enter':'Tap to enter')}}}}
 document.addEventListener('input',function(e){
   var t=e.target;
   if(t.classList&&t.classList.contains('ck')){var it=S.items[parseInt(t.getAttribute('data-id'),10)];if(it&&it.cft){it.cft.k=t.value;var f=parseFloat(t.value);if(f>0)S.kgf=f;save();cftUpdate(it.id)}}
@@ -4158,8 +4212,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=151; /* internal build number; 59 is shown as V1.1 */
-  function vlabel(n){var v=n>150?(n-151)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
+  var APPV=153; /* internal build number; 59 is shown as V1.1 */
+  function vlabel(n){var v=n>152?(n-153)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
