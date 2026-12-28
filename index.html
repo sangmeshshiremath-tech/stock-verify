@@ -1059,7 +1059,7 @@ body.scanning{overflow:hidden}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V10 · 28 Dec, 10:16 pm</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V10 · 28 Dec, 11:08 pm</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -1084,7 +1084,7 @@ body.scanning{overflow:hidden}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 10 · updated 28 Dec, 10:16 pm</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 10 · updated 28 Dec, 11:08 pm</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -3610,6 +3610,21 @@ var SHT=null;
 var HVW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 function pfT(s){return String(s==null?'':s).replace(/[\u2013\u2014]/g,'-').replace(/\s+/g,' ').replace(/[^\x20-\x7e]/g,'?')}
 function pfW(s,z,b){var w=0,i;for(i=0;i<s.length;i++)w+=HVW[s.charCodeAt(i)-32]||556;return w*z/1000*(b?1.06:1)}
+var PEN='#cc1221';
+/* one turn of a pen: starts anywhere, not a perfect round, its end crosses its start. ink = [[colour, articles], ...]: when auditors shared one LR, each gets a part of the round */
+function pfRound(cx,cy,rx,ry,seed,ink){
+  var r=function(){seed=(seed*16807+11)%2147483647;return seed/2147483647};r();r();r();
+  var one=ink.length<2,sum=0,seg=[],N=0;ink.forEach(function(x){sum+=x[1]});ink.forEach(function(x){var c=one?8:Math.max(3,Math.round(18*x[1]/(sum||1)));seg.push([x[0],c]);N+=c});
+  var a=-(1.2+r()*1.3),sw=one?6.28+.25+r()*.45:6.2,p=[],k,t,q,tl=(r()-.5)*.35,d0=.93+r()*.06,d1=1.02+r()*.12,ox=(r()-.5)*1.3,oy=(r()-.5)*.9,wb=r()*6,w=(one?.85:1.05)+r()*.35,out=[];
+  for(k=0;k<=N;k++){t=a+sw*k/N;q=d0+(d1-d0)*k/N+Math.sin(t*2+wb)*.035;var X=Math.cos(t)*rx*q,Y=Math.sin(t)*ry*q;p.push([cx+ox+X*Math.cos(tl)-Y*Math.sin(tl)*.6,cy+oy+Y*Math.cos(tl)+X*Math.sin(tl)*.4])}
+  k=0;seg.forEach(function(g){var c=[],s=p[k],e=k+g[1];for(;k<e;k++){var A=p[k?k-1:0],B=p[k],C=p[k+1],D=p[k+2>N?N:k+2];c.push([B[0]+(C[0]-A[0])/6,B[1]+(C[1]-A[1])/6,C[0]-(D[0]-B[0])/6,C[1]-(D[1]-B[1])/6,C[0],C[1]])}out.push({c:g[0],w:w,s:s,b:c})});
+  return out;
+}
+/* pen strokes for a short LR: / = 1 article found, X = 2 articles; every stroke in the colour of the auditor who found that article */
+function pfCross(x,y,z,seed,c1,c2){
+  var r=function(){seed=(seed*16807+11)%2147483647;return (seed/2147483647-.5)*z*.16};r();r();
+  var w=z*.78,L=function(c,a,b,e,d){return {c:c,w:1,s:[x+a+r(),y+b+r()],l:[x+e+r(),y+d+r()]}},o=[L(c1,w,0,0,z)];if(c2)o.push(L(c2,0,0,w,z));return o;
+}
 function pfDoc(){
   var pg=[],o=null,n=function(x){return String(Math.round(x*100)/100)};
   return {
@@ -3617,47 +3632,22 @@ function pfDoc(){
     /* al: 0 left, 1 centre, 2 right; w = room, text is made smaller to fit in it */
     text:function(s,x,y,z,b,al,w,red){s=pfT(s);if(!s)return;var t=pfW(s,z,b);if(w&&t>w){z=z*w/t;t=w}o.push('<text x="'+n(al===1?x-t/2:al===2?x-t:x)+'" y="'+n(y)+'" font-size="'+n(z)+'" textLength="'+n(t)+'" lengthAdjust="spacingAndGlyphs"'+(b?' font-weight="700"':'')+(red?' fill="#cc1221"':'')+'>'+esc(s)+'</text>')},
     line:function(x1,y1,x2,y2){o.push('<path d="M'+n(x1)+' '+n(y1)+'L'+n(x2)+' '+n(y2)+'"/>')},
-    /* one turn of a pen: starts anywhere, not a perfect round, its end crosses its start */
-    round:function(cx,cy,rx,ry,seed){
-      var r=function(){seed=(seed*16807+11)%2147483647;return seed/2147483647};r();r();r();
-      var a=-(1.2+r()*1.3),sw=6.28+.25+r()*.45,N=8,p=[],k,t,q,tl=(r()-.5)*.35,d0=.93+r()*.06,d1=1.02+r()*.12,ox=(r()-.5)*1.3,oy=(r()-.5)*.9,wb=r()*6;
-      for(k=0;k<=N;k++){t=a+sw*k/N;q=d0+(d1-d0)*k/N+Math.sin(t*2+wb)*.035;var X=Math.cos(t)*rx*q,Y=Math.sin(t)*ry*q;p.push([cx+ox+X*Math.cos(tl)-Y*Math.sin(tl)*.6,cy+oy+Y*Math.cos(tl)+X*Math.sin(tl)*.4])}
-      var s='<path class="rd" stroke-width="'+n(.85+r()*.35)+'" d="M'+n(p[0][0])+' '+n(p[0][1]);
-      for(k=0;k<N;k++){var A=p[k?k-1:0],B=p[k],C=p[k+1],D=p[k+2>N?N:k+2];s+='C'+[B[0]+(C[0]-A[0])/6,B[1]+(C[1]-A[1])/6,C[0]-(D[0]-B[0])/6,C[1]-(D[1]-B[1])/6,C[0],C[1]].map(n).join(' ')}
-      o.push(s+'"/>');
-    },
-    /* pen strokes for a short LR: / = 1 article found, X = 2 articles */
-    cross:function(n0,x,y,z,seed){
-      var r=function(){seed=(seed*16807+11)%2147483647;return (seed/2147483647-.5)*z*.16};r();r();
-      var s='<path class="rd" stroke-width="1" d="',w=z*.78,L=function(a,b,c,d){s+='M'+n(x+a+r())+' '+n(y+b+r())+'L'+n(x+c+r())+' '+n(y+d+r())};
-      L(w,0,0,z);if(n0>1)L(0,0,w,z);o.push(s+'"/>');
-    },
+    pen:function(a){a.forEach(function(g){o.push('<path class="rd" style="stroke:'+g.c+';stroke-width:'+n(g.w)+'" d="M'+n(g.s[0])+' '+n(g.s[1])+(g.l?'L'+n(g.l[0])+' '+n(g.l[1]):g.b.map(function(b){return 'C'+b.map(n).join(' ')}).join(''))+'"/>')})},
+    dot:function(x,y,c){o.push('<circle cx="'+n(x)+'" cy="'+n(y)+'" r="3.2" fill="'+c+'"/>')},
     out:function(){return pg}
   };
 }
 /* the same drawing as pfDoc, written as a PDF file */
 function pfPdf(){
+  var rgb=function(c){return [1,3,5].map(function(k){return Math.round(parseInt(c.substr(k,2),16)/2.55)/100}).join(' ')};
   var pg=[],o=null,H=842,n=function(x){return String(Math.round(x*100)/100)};
   return {
     page:function(){o=[];pg.push(o)},count:function(){return pg.length},
     /* al: 0 left, 1 centre, 2 right; w = room, text is made smaller to fit in it */
     text:function(s,x,y,z,b,al,w,red){s=pfT(s);if(!s)return;var t=pfW(s,z,b);if(w&&t>w){z=z*w/t;t=w}o.push((red?'0.80 0.07 0.13 rg ':'')+'BT /F'+(b?2:1)+' '+n(z)+' Tf '+n(al===1?x-t/2:al===2?x-t:x)+' '+n(H-y)+' Td ('+s.replace(/([\\()])/g,'\\$1')+') Tj ET'+(red?' 0 g':''))},
     line:function(x1,y1,x2,y2){o.push(n(x1)+' '+n(H-y1)+' m '+n(x2)+' '+n(H-y2)+' l S')},
-    /* one turn of a pen: starts anywhere, not a perfect round, its end crosses its start */
-    round:function(cx,cy,rx,ry,seed){
-      var r=function(){seed=(seed*16807+11)%2147483647;return seed/2147483647};r();r();r();
-      var a=-(1.2+r()*1.3),sw=6.28+.25+r()*.45,N=8,p=[],k,t,q,tl=(r()-.5)*.35,d0=.93+r()*.06,d1=1.02+r()*.12,ox=(r()-.5)*1.3,oy=(r()-.5)*.9,wb=r()*6;
-      for(k=0;k<=N;k++){t=a+sw*k/N;q=d0+(d1-d0)*k/N+Math.sin(t*2+wb)*.035;var X=Math.cos(t)*rx*q,Y=Math.sin(t)*ry*q;p.push([cx+ox+X*Math.cos(tl)-Y*Math.sin(tl)*.6,cy+oy+Y*Math.cos(tl)+X*Math.sin(tl)*.4])}
-      var s='0.80 0.07 0.13 RG '+n(.85+r()*.35)+' w 1 J 1 j '+n(p[0][0])+' '+n(H-p[0][1])+' m';
-      for(k=0;k<N;k++){var A=p[k?k-1:0],B=p[k],C=p[k+1],D=p[k+2>N?N:k+2];s+=' '+[B[0]+(C[0]-A[0])/6,H-(B[1]+(C[1]-A[1])/6),C[0]-(D[0]-B[0])/6,H-(C[1]-(D[1]-B[1])/6),C[0],H-C[1]].map(n).join(' ')+' c'}
-      o.push(s+' S 0 G 0.5 w 0 J');
-    },
-    /* pen strokes for a short LR: / = 1 article found, X = 2 articles */
-    cross:function(n0,x,y,z,seed){
-      var r=function(){seed=(seed*16807+11)%2147483647;return (seed/2147483647-.5)*z*.16};r();r();
-      var s='0.80 0.07 0.13 RG 1 w 1 J',w=z*.78,L=function(a,b,c,d){s+=' '+n(x+a+r())+' '+n(H-(y+b+r()))+' m '+n(x+c+r())+' '+n(H-(y+d+r()))+' l S'};
-      L(w,0,0,z);if(n0>1)L(0,0,w,z);o.push(s+' 0 G 0.5 w 0 J');
-    },
+    pen:function(a){a.forEach(function(g){o.push(rgb(g.c)+' RG '+n(g.w)+' w 1 J 1 j '+n(g.s[0])+' '+n(H-g.s[1])+' m'+(g.l?' '+n(g.l[0])+' '+n(H-g.l[1])+' l':g.b.map(function(b){return ' '+b.map(function(v,k){return n(k%2?H-v:v)}).join(' ')+' c'}).join(''))+' S 0 G 0.5 w 0 J')})},
+    dot:function(x,y,c){o.push(rgb(c)+' rg '+n(x-3)+' '+n(H-y-3)+' 6 6 re f 0 g')},
     out:function(title){
       var parts=[],len=0,off=[],add=function(s){parts.push(s);len+=s.length},obj=function(i,s){off[i]=len;add(i+' 0 obj\n'+s+'\nendobj\n')},P=pg.length,k;
       add('%PDF-1.4\n');
@@ -3681,8 +3671,18 @@ function svPages(pdf){
   /* left edge of every column, in the order of the printed sheet */
   var cx=[32,49,107,133,173,216,243,300,415,434,498,538,563],hd=['#','LRNO','NOA','BDATE','INTSDT','DAYS','BKGSTN','DESCRIPTION','MD','AWT/CWT','VALUE',''];
   function grid(a,b){cx.forEach(function(x){D.line(x,a,x,b)})}
-  function newPage(){D.page();y=26;top=y;D.line(X0,y,X1,y)}
-  D.page();y=26;
+  function newPage(){D.page();names();y=26;top=y;D.line(X0,y,X1,y)}
+  /* two or more auditors: every mark is in the colour of the auditor who found it, the same colours as in the rest of the app. One auditor: red */
+  var solo=TMN&&!S.tmLog.length,nm=function(b){return (!b.n||b.n==='Auditor')&&solo?TMN:b.n||'Auditor'},NM=[],has={};
+  L.forEach(function(i){if(i.found>0)(i.by||[]).forEach(function(b){var k=nm(b);if(b.q>0&&!has[k]){has[k]=1;NM.push(k)}})});
+  var team=NM.length>1;
+  function ink(i){
+    if(!team||!i.by)return [[PEN,i.found]];
+    var o=[],m={},left=i.found;i.by.forEach(function(b){var k=nm(b),q=Math.min(left,b.q>0?b.q:0);if(!q)return;left-=q;if(m[k])m[k][1]+=q;else{m[k]=[acolor(k),q];o.push(m[k])}});
+    if(!o.length)return [[PEN,i.found]];if(left>0)o[o.length-1][1]+=left;return o;
+  }
+  function names(){if(!team)return;var x=X0+4;NM.forEach(function(k){var t=pfT(k),w=pfW(t,8,1);if(x+w+12>X1)return;D.dot(x,16,acolor(k));D.text(t,x+6,18.8,8,1);x+=w+20})}
+  D.page();names();y=26;
   D.line(X0,y,X1,y);D.text('VRL LOGISTICS LIMITED',297.5,y+10,8.5,1,1);y+=14;
   D.line(X0,y,X1,y);D.text('Stock Statement-ALL [HEAD OFFICE]',297.5,y+10,8.2,1,1);y+=14;
   D.line(X0,y,X1,y);D.text('Branch : '+(S.sbr||hoBranch()),X0+8,y+10,8,1);if(sh.d)D.text('Stock Date : '+sh.d,X1-8,y+10,8,1,2);y+=14;
@@ -3699,8 +3699,8 @@ function svPages(pdf){
     if(y+h>808){grid(top,y);newPage();b=y+10.2}
     D.text(i.sl,cx[0]+3,b,Z,0,0,13);D.text(m?m[1]:i.lr,cx[1]+4,b,Z,0,0,52);if(m)D.text(m[2],cx[1]+4,b+8.6,Z);
     var nx=(cx[2]+cx[3])/2;D.text(i.noa,nx,b,Z,0,1);
-    if(s==='ok')D.round(nx,b-2.8,Math.max(6.6,pfW(String(i.noa),Z)/2+3.6),6.1,(parseInt(lrBase(i.lr).replace(/\D/g,'').slice(-8),10)||7)+ix*7919+1);
-    if(M)for(var q=0,F=i.found;F>0;q++,F-=2)D.cross(F,M.x+(q%M.k)*M.z*1.12,y+M.y+Math.floor(q/M.k)*(M.z+1.2),M.z,ix*7919+q*131+17);
+    if(s==='ok')D.pen(pfRound(nx,b-2.8,Math.max(6.6,pfW(String(i.noa),Z)/2+3.6),6.1,(parseInt(lrBase(i.lr).replace(/\D/g,'').slice(-8),10)||7)+ix*7919+1,ink(i)));
+    if(M)for(var q=0,F=i.found,K=[],I=ink(i).forEach(function(x){for(var u=0;u<x[1];u++)K.push(x[0])});F>0;q++,F-=2)D.pen(pfCross(M.x+(q%M.k)*M.z*1.12,y+M.y+Math.floor(q/M.k)*(M.z+1.2),M.z,ix*7919+q*131+17,K[q*2],K[q*2+1]));
     D.text(i.bd||'',cx[3]+4,b,Z,0,0,35);D.text(svDate(i.indt),cx[4]+4,b,Z,0,0,37);D.text(i.days,(cx[5]+cx[6])/2,b,Z,0,1,24);
     D.text(i.stn,cx[6]+4,b,Z,0,0,51);D.text(i.desc,cx[7]+4,b,Z,0,0,109);D.text(i.md,(cx[8]+cx[9])/2,b,Z,0,1);D.text(i.wt,cx[9]+4,b,Z,0,0,58);D.text(i.val,cx[11]-3,b,Z,0,2,35);D.text(i.cc,cx[11]+3,b,Z,0,0,20);
     y+=h;D.line(X0,y,X1,y);
@@ -4498,8 +4498,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=166,BUILT='28 Dec, 10:16 pm'; /* internal build number; 59 is shown as V1.1 */
-  function vlabel(n){var v=n>165?(n-166)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
+  var APPV=167,BUILT='28 Dec, 11:08 pm'; /* internal build number; 59 is shown as V1.1 */
+  function vlabel(n){var v=n>166?(n-167)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
