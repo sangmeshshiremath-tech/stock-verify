@@ -1152,18 +1152,21 @@ function brOf(rows){
 }
 var SBR='';
 function brKey(){return S.sbr?'#'+S.sbr.toLowerCase():brGuess(S.fileName).toLowerCase()}
-function brRemember(){if(S.sample||!S.fileName)return;var m=meGet(),b=m.br||(m.br={}),k=brKey(),ks;if(!k)return;b[k]={n:S.hobr||'',c:S.bcode||'',t:Date.now()};ks=Object.keys(b);if(ks.length>300){ks.sort(function(x,y){return b[x].t-b[y].t});delete b[ks[0]]}mePut(m)}
+function brRemember(){if(S.sample||!S.fileName)return;var m=meGet(),b=m.br||(m.br={}),k=brKey(),ks;if(!k)return;b[k]={n:isCode(S.hobr,S.sbr)?'':S.hobr||'',c:S.bcode||'',t:Date.now()};ks=Object.keys(b);if(ks.length>300){ks.sort(function(x,y){return b[x].t-b[y].t});delete b[ks[0]]}mePut(m)}
+function isCode(n,c){n=String(n||'').trim().toLowerCase();return !!n&&n===String(c||'').trim().toLowerCase()}
 function meFill(){
   var m=meGet();if(!S.eid&&m.eid)S.eid=m.eid;if(!S.ia&&m.ia)S.ia=m.ia;if((S.eid&&!m.eid)||(S.ia&&!m.ia)){m.eid=m.eid||S.eid;m.ia=m.ia||S.ia;mePut(m)}
   if(!TMN&&m.ia){TMN=m.ia;try{localStorage.setItem('lrchk.tmname.v1',TMN)}catch(e){}}
-  if(S.hobr||S.bname)return;
+  if(isCode(S.hobr,S.sbr))S.hobr='';
+  if(S.hobr||S.bname&&!isCode(S.bname,S.sbr))return;
   if(S.sample){S.hobr='Shiroli';return}
   var all=m.br||{},b=all[brKey()];
   if(S.sbr){
     if(!b){var o=all[brGuess(S.fileName).toLowerCase()];if(o&&o.n&&String(o.c||'').toLowerCase()===S.sbr.toLowerCase())b=o}
-    S.hobr=(b&&b.n)||S.sbr;if(!S.bcode)S.bcode=(b&&b.c)||S.sbr;return;
+    /* the sheet has only the short code: the name is left blank for the auditor to type */
+    S.hobr=(b&&!isCode(b.n,S.sbr)&&b.n)||'';if(!S.bcode)S.bcode=(b&&b.c)||S.sbr;return;
   }
-  if(b){S.hobr=b.n;if(!S.bcode)S.bcode=b.c}else S.hobr=brGuess(S.fileName);
+  if(b){S.hobr=b.n;if(!S.bcode)S.bcode=b.c}
 }
 function load(){try{var r=localStorage.getItem(KEY);if(!r)return false;var d=JSON.parse(r);if(!d||!Array.isArray(d.items)||!d.items.length)return false;S.fileName=d.fileName||'Stock sheet';S.sample=!!d.sample;S.items=crOff(d.items);S.excess=d.excess||[];S.dups=d.dups||0;S.kgf=d.kgf||8;S.rate=d.rate||'';S.rateU=d.rateU||'tonne';S.bid=d.bid||null;S.bname=d.bname||'';S.idate=d.idate||'';S.idate2=d.idate2||'';S.sbr=d.sbr||'';S.ia=(d.ia&&d.ia!=='Sangmesh Hiremath')?d.ia:'';S.hobr=d.hobr||'';S.savedAt=d.savedAt?new Date(d.savedAt):null;S.saveOk=true;S.wtUpto=d.wtUpto||'';S.wtHide=d.wtHide===true&&!!S.wtUpto;S.wtMin=d.wtMin===true;S.wtBr=d.wtBr||'';S.wtBrOn=d.wtBrOn===true;S.tab=d.tab==='sum'?'sum':(d.tab==='wt'||d.tab==='early')?'wt':'check';S.filter=(d.filter&&d.filter!=='mine'&&d.filter!=='cr')?d.filter:'all';S.q=d.q||'';S.numeric=S.items.every(function(i){return /^\d+$/.test(lrBase(i.lr))});S.tmC=(d.tmC||[]).filter(function(c){return c.type!=='weight'&&!(c.th&&c.th.cr)});S.tmLog=d.tmLog||[];S.bcode=d.bcode||'';S.eid=d.eid||'';S.acol=d.acol||{};S.rw=d.rw||null;meFill();return true}catch(e){return false}}
 function wipe(){backupPrev();clearTimeout(SVT);SVT=null;try{localStorage.removeItem(KEY)}catch(e){}}
@@ -3380,7 +3383,8 @@ function fullExport(ts){
 function isoDate(t){var d=new Date(t);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function isoToday(){return isoDate(Date.now())}
 function dmy(iso){var p=String(iso||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:String(iso||'')}
-function hoBranch(){return String(S.hobr||S.bname||'').trim()}
+/* a branch code is never used as the branch name */
+function hoBranch(){return isCode(S.hobr,S.sbr)||!S.hobr?(isCode(S.bname,S.sbr)?'':String(S.bname||'').trim()):String(S.hobr).trim()}
 function hoHead(){return ['S N','LR No','Art','Branch &\nInspection Date','Total LR No \nas per Stock','Total Articles \nas per Stock','Default / BKG\nBranch','Actual\nWeight','Charged\nWeight','Physical\nWeight','CFT\nWeight','Diff\n(Kg)','Card\nRate','Diff\nFreight','Double\nFreight','Loss\nRecovery','Total Loss\nRecovery','Concern\nStaff / Agent','Name of IA']}
 /* one day: 12/08/2026. Two days: 12 & 13/08/2026. More: 12 to 14/08/2026 */
 function hoTo(){var a=S.idate||isoToday(),b=S.idate2||'';return b>a?b:a}
@@ -3391,7 +3395,7 @@ function hoRange(){
 }
 function hoDays(){var a=S.idate||isoToday(),b=hoTo();return dmy(a)+(a===b?'':' to '+dmy(b))}
 function hoDateHtml(){return '<div class="two" style="grid-template-columns:1fr 1fr"><label>Inspection from<input id="hodate" class="hodate" type="date" value="'+esc(S.idate||isoToday())+'"></label><label>Inspection to<input id="hodate2" class="hodate2" type="date" min="'+esc(S.idate||isoToday())+'" value="'+esc(hoTo())+'"></label></div><p class="hint2 hoprev">'+hoPrev()+'</p>'}
-function hoPrev(){return 'In the report: <b>'+esc((hoBranch()||'Branch')+' ('+hoRange()+')')+'</b>. One day only? Keep both dates the same. The branch comes from the stock sheet. Type the full name once and the app remembers it.'}
+function hoPrev(){return 'In the report: <b>'+esc((hoBranch()||'type the branch name')+' ('+hoRange()+')')+'</b>. One day only? Keep both dates the same. Type the full branch name, not the code'+(S.sbr?' '+esc(S.sbr):'')+'. The app remembers it for this branch.'}
 function hoPrevUp(){document.querySelectorAll('.hoprev').forEach(function(e){e.innerHTML=hoPrev()})}
 var LFC={};
 function lrFlags(i){var a=i.md==='A',k=(a?'A':'_')+i.lr,c=LFC[k];if(!c)c=LFC[k]=lrFlags0(i);return c}
@@ -3455,6 +3459,7 @@ function hoMissing(){
   if(!miss.length)return false;
   miss.forEach(function(m){document.querySelectorAll('.'+m[0]).forEach(function(e){e.style.borderColor='#d32f2f';e.style.background='#fdecea'})});
   var el=document.querySelector('.'+miss[0][0]);if(el){unfold(el);try{el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true})}catch(e){}}
+  if(miss.length===1&&miss[0][0]==='hobr'){toast(isCode(S.hobr,S.sbr)?'"'+S.hobr+'" is the branch code. Type the full branch name.':'Type the branch name to download');return true}
   toast('Fill in '+miss.map(function(m){return m[2]}).join(', ')+' to download');
   return true;
 }
@@ -3487,13 +3492,14 @@ function wgDims(i,sep){sep=sep||'X';
   return i.cft.rows.filter(function(r){return parseFloat(r.l)>0&&parseFloat(r.w)>0&&parseFloat(r.h)>0}).map(function(r){return [r.l,r.w,r.h].map(function(v){return wgNum(wgConv(u,v))}).join(sep)}).join(' + ');
 }
 function wgSerial(iso){var p=String(iso||'').split('-');if(p.length!==3)return '';return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000)+25569}
+function brOfSnap(s,b){var c=s.sbr,k=c?(meGet().br||{})['#'+c.toLowerCase()]:null;return s.hobr&&!isCode(s.hobr,c)?String(s.hobr).trim():(k&&k.n&&!isCode(k.n,c)?k.n:isCode(b.name,c)?'':String(b.name||'(branch)').trim())}
 function wgN(rows){var h={},n=0;rows.forEach(function(o){var k=o.br+'|'+o.sl+'|'+o.lr;if(!h[k]){h[k]=1;n++}});return n}
 function wgRows(kind){
   var out=[],src=[];
   var cur=S.items.length?{items:S.items,br:hoBranch()||'(branch)',idate:S.idate||isoToday()}:null;
   brList().forEach(function(b){
     if(b.id&&b.id===S.bid&&cur){src.push(cur);cur=null;return}
-    var s=b.snap||{};if(Array.isArray(s.items))src.push({items:s.items,br:String(s.hobr||b.name||'(branch)').trim(),idate:s.idate||isoDate(b.savedAt)});
+    var s=b.snap||{};if(Array.isArray(s.items))src.push({items:s.items,br:brOfSnap(s,b),idate:s.idate||isoDate(b.savedAt)});
   });
   if(cur)src.push(cur);
   src.forEach(function(g){
@@ -3570,11 +3576,11 @@ function wgMake(kind){
 function repSection(){
   var n=wtItems().length,rows=wgRows(),brs={};rows.forEach(function(r){brs[r.br]=1});var nb=Object.keys(brs).length;
   if(!n&&!rows.length)return '';
-  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and labour statements</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the new HO format (03.09.2026). Diff = physical weight − charged weight. If CFT weight is more than physical, Diff = CFT weight − charged weight. Minus is shown when it is less than charged. Total LR and Total Articles come in every row. Card rate, freight, recovery and staff columns stay empty for you to fill.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgN(wgRows('w'))+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">In your DETAILS OF WEIGHTY GOODS format, also for LRs weighed without CFT: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labxlsx">Labour statement (Excel) \u00b7 '+n+' LRs</button><p class="hint2">What labour actually lifted on the scale, line by line. To add a rate and see the amount, use Labour payment statement further down.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and labour statements</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||hoBranch())+'" placeholder="Full name, e.g. Bhandara"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the new HO format (03.09.2026). Diff = physical weight − charged weight. If CFT weight is more than physical, Diff = CFT weight − charged weight. Minus is shown when it is less than charged. Total LR and Total Articles come in every row. Card rate, freight, recovery and staff columns stay empty for you to fill.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgN(wgRows('w'))+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">In your DETAILS OF WEIGHTY GOODS format, also for LRs weighed without CFT: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labxlsx">Labour statement (Excel) \u00b7 '+n+' LRs</button><p class="hint2">What labour actually lifted on the scale, line by line. To add a rate and see the amount, use Labour payment statement further down.</p></div></section>';
 }
 function hoSection(){
   var n=wtItems().length;if(!n)return '';
-  return '<section class="grp st-info"><header><h3>HO weight report</h3><span>'+n+' weighed LRs, in the HO underweight format</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||S.bname||'')+'" placeholder="e.g. GKP"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel)</button><p class="hint2">Fills S N, LR No, LR type, Art, branch code, branch name, inspection date, stock totals (on the last LR row only), booking branch, actual, charged and physical weight, Diff (physical minus charged) and Name of IA.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>HO weight report</h3><span>'+n+' weighed LRs, in the HO underweight format</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||hoBranch())+'" placeholder="Full name, e.g. Bhandara"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel)</button><p class="hint2">Fills S N, LR No, LR type, Art, branch code, branch name, inspection date, stock totals (on the last LR row only), booking branch, actual, charged and physical weight, Diff (physical minus charged) and Name of IA.</p></div></section>';
 }
 function weightDash(){
   var w=wtItems();if(!w.length)return '';
@@ -4270,8 +4276,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=159; /* internal build number; 59 is shown as V1.1 */
-  function vlabel(n){var v=n>158?(n-159)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
+  var APPV=160; /* internal build number; 59 is shown as V1.1 */
+  function vlabel(n){var v=n>159?(n-160)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
