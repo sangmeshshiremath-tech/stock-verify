@@ -256,7 +256,7 @@ button{cursor:pointer}
 .cft-h b{font-size:13px}
 .cu{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 8px;font-size:14px}
 .ch,.cr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 40px;gap:6px}
-.cft .kf.ckg{margin:8px 12px 14px;font-size:13.5px}.cft .ckg input.cd{width:112px;flex:none}
+.cft .szb{margin:10px 12px 12px;padding:10px 10px 12px;border:1.5px solid var(--line);border-left:5px solid var(--info,#2f55d4);border-radius:14px;background:var(--bg)}.cft .szb .ch,.cft .szb .cr{margin-left:0;margin-right:0}.cft .szb input{background:var(--surface)}.szh{font-size:15px;font-weight:700;margin-bottom:6px}.cft .kf.ckg{margin:10px 0 0;font-size:14px}.cft .ckg input.cd{width:112px;flex:none}
 .csz{display:grid;gap:8px;margin-top:10px}
 .csz>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);border-left:6px solid var(--ok);background:var(--surface)}
 .csz>.kw{border-left-color:var(--bad)}.csz>.ks{border-left-color:#ffc83d}
@@ -3637,10 +3637,10 @@ function cftFill(i){
   var e=document.querySelector('.pd[data-f="w"][data-r="0"][data-id="'+i.id+'"]');if(e)e.value=t||'';
 }
 function cftSizes(i){
-  var x=cftSplit(i),N={w:'WEIGHTY',s:'SEMI WEIGHTY',n:'NORMAL'};
+  var x=cftSplit(i),ok=i.cft?i.cft.rows:[],N={w:'WEIGHTY',s:'SEMI WEIGHTY',n:'NORMAL'};
   if(!x)return cftOk(i).length>1&&cftOk(i).some(function(r){return parseFloat(r.kg)>0})?'<p class="hint2">Enter the Qty and weight of every size to get a separate result for each.</p>':'';
   var t=cftSum(i),p=rd2(physOf(i)),q=x.reduce(function(s,y){return s+y.q},0);
-  return '<div class="csz">'+x.map(function(y){return '<div class="k'+y.cat+'"><span>'+esc(y.r.l+' × '+y.r.w+' × '+y.r.h)+'<small>'+y.q+' Art · '+kgS(y.kg)+' kg</small></span><b>'+y.v+'<small>'+N[y.cat]+'</small></b></div>'}).join('')+'</div>'
+  return '<div class="csz">'+x.map(function(y){return '<div class="k'+y.cat+'"><span>Size '+(ok.indexOf(y.r)+1)+': '+esc(y.r.l+' × '+y.r.w+' × '+y.r.h)+'<small>'+y.q+' Art · '+kgS(y.kg)+' kg</small></span><b>'+y.v+'<small>'+N[y.cat]+'</small></b></div>'}).join('')+'</div>'
     +(Math.abs(t-p)>0.05?'<p class="cszw">The sizes add up to '+kgS(t)+' kg, but the LR weight above is '+kgS(p)+' kg. Please check.</p>':'')
     +(q!==i.noa?'<p class="cszw">The Qty of the sizes is '+q+', but this LR has '+i.noa+' articles. Please check.</p>':'');
 }
@@ -3697,10 +3697,12 @@ function cftBlock(i){
   var sm=cftDims(i)?cftOf(i).toFixed(2)+' CFT'+' \u00b7 '+cftWt(i).toFixed(2)+' CFT KG':(isW(i)?'Needed · tap to enter':'Tap to enter');
   var h='<details class="cft cftd'+(cftMissing(i)&&physOf(i)>0?' need':'')+'" data-cid="'+i.id+'"'+(op?' open':'')+'><summary><b>CFT'+(isW(i)?' (needed for '+(reqWhy(i)==='A'?'A · account party':'W')+')':'')+'</b><span class="cfts">'+sm+'</span></summary><div class="cft-h"><b>Length × width × height</b><select class="cu" id="cu-'+i.id+'" data-id="'+i.id+'" aria-label="Unit">'+[['in','Inches'],['ft','Feet'],['cm','cm']].map(function(u){return '<option value="'+u[0]+'"'+(c.u===u[0]?' selected':'')+'>'+u[1]+'</option>'}).join('')+'</select></div>';
   h+='<p class="hint">Measure one article. Same size for all? Keep Qty as the NOA. Different size? Add another size. With two or more sizes you can also enter the weight of each size, all its articles together, to get a separate result for each.</p>';
-  h+='<div class="ch"><span>Length</span><span>Width</span><span>Height</span><span>Qty</span><span></span></div>';
+  var CH='<div class="ch"><span>Length</span><span>Width</span><span>Height</span><span>Qty</span><span></span></div>',mt=c.rows.length>1;
+  if(!mt)h+=CH;
   c.rows.forEach(function(r,k){
+    if(mt)h+='<div class="szb"><div class="szh">Size '+(k+1)+'</div>'+CH;
     h+='<div class="cr">'+['l','w','h','q'].map(function(f){return '<input class="cd" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" data-r="'+k+'" data-f="'+f+'" value="'+esc(r[f])+'" aria-label="'+f+' row '+(k+1)+'">'}).join('')+(c.rows.length>1?'<button type="button" class="cx" data-act="cdel" data-id="'+i.id+'" data-r="'+k+'" aria-label="Remove size">&times;</button>':'<span></span>')+'</div>';
-    if(c.rows.length>1)h+='<label class="kf ckg">Weight of this size, kg<input class="cd" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" data-r="'+k+'" data-f="kg" value="'+esc(r.kg||'')+'" placeholder="optional"></label>';
+    if(c.rows.length>1)h+='<label class="kf ckg"><span>Weight of Size '+(k+1)+', kg</span><input class="cd" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" data-r="'+k+'" data-f="kg" value="'+esc(r.kg||'')+'" placeholder="optional"></label></div>';
   });
   h+='<button type="button" class="link" data-act="cadd" data-id="'+i.id+'">+ Add another size</button>';
   h+='<label class="kf">Weight factor, kg per CFT<input class="ck" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" value="'+esc(cftK(i))+'"></label>';
@@ -4268,8 +4270,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=158; /* internal build number; 59 is shown as V1.1 */
-  function vlabel(n){var v=n>157?(n-158)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
+  var APPV=159; /* internal build number; 59 is shown as V1.1 */
+  function vlabel(n){var v=n>158?(n-159)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
