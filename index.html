@@ -256,7 +256,12 @@ button{cursor:pointer}
 .cft-h b{font-size:13px}
 .cu{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 8px;font-size:14px}
 .ch,.cr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 40px;gap:6px}
-.cft .szb{margin:10px 12px 12px;padding:10px 10px 12px;border:1.5px solid var(--line);border-left:5px solid var(--info,#2f55d4);border-radius:14px;background:var(--bg)}.cft .szb .ch,.cft .szb .cr{margin-left:0;margin-right:0}.cft .szb input{background:var(--surface)}.szh{font-size:15px;font-weight:700;margin-bottom:6px}.cft .kf.ckg{margin:10px 0 0;font-size:14px}.cft .ckg input.cd{width:112px;flex:none}
+.cft .szb{margin:10px 12px 12px;padding:10px 10px 12px;border:1.5px solid var(--line);border-left:5px solid var(--info,#2f55d4);border-radius:14px;background:var(--bg)}.cft .szb .ch,.cft .szb .cr{margin-left:0;margin-right:0}.cft .szb input{background:var(--surface)}.sept{display:flex;gap:12px;align-items:flex-start;margin:12px 0;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+.sept input{width:24px;height:24px;min-height:0;flex:none;margin:0;accent-color:#1c7f3c}.sept small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--ink2)}
+.szr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:12px;color:#fff;background:#1E8E4E}
+.szr.ks{background:#B45F00}.szr.kw{background:#C62828}.szr b{font-size:19px;letter-spacing:.02em}.szr span{font-size:19px;font-weight:700;text-align:right}.szr small{display:block;font-size:12.5px;font-weight:500}
+.szp{margin:10px 0 0;font-size:13.5px;color:var(--ink2)}.cft .sra{margin:0 12px}.cft .sepsv{margin:12px 12px 4px}.sepsv .btn{width:100%}
+.szh{font-size:15px;font-weight:700;margin-bottom:6px}.cft .kf.ckg{margin:10px 0 0;font-size:14px}.cft .ckg input.cd{width:112px;flex:none}
 .csz{display:grid;gap:8px;margin-top:10px}
 .csz>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);border-left:6px solid var(--ok);background:var(--surface)}
 .csz>.kw{border-left-color:var(--bad)}.csz>.ks{border-left-color:#ffc83d}
@@ -1127,7 +1132,7 @@ function carryOver(name,items){
     if(!d||d.fileName!==name||!Array.isArray(d.items)||d.items.length!==items.length)return null;
     crOff(d.items);var k;
     for(k=0;k<items.length;k++){if(d.items[k].lr!==items[k].lr)return null}
-    for(k=0;k<items.length;k++){(function(o,n){['found','hist','by','sc','remark','cft','pw','cwm','ph'].forEach(function(f){if(o[f]!=null)n[f]=o[f]})})(d.items[k],items[k])}
+    for(k=0;k<items.length;k++){(function(o,n){['found','hist','by','sc','remark','cft','pw','cwm','ph','sep'].forEach(function(f){if(o[f]!=null)n[f]=o[f]})})(d.items[k],items[k])}
     if(d.kgf)S.kgf=d.kgf;
     return {excess:d.excess||[]};
   }catch(e){return null}
@@ -2835,7 +2840,7 @@ function wlossOf(i){if(physOf(i)<=0||cwtOf(i)<=0)return 0;var d=wdiff(i);return 
 function wbadge(i){var p=physOf(i);if(p<=0||cwtOf(i)<=0)return '';var d=wlossOf(i);return d?'<span class="wbadge loss">LOSS +'+d.toFixed(2)+' kg</span>':'<span class="wbadge ok">Weight OK</span>'}
 function pwResult(i){
   var p=physOf(i),c=cwtOf(i);
-  if(p<=0)return '<span style="color:var(--ink2)">Enter the physical weight.</span>';
+  if(p<=0)return '<span style="color:var(--ink2)">'+(sepOn(i)?'Total weight comes here when every size is complete.':'Enter the physical weight.')+'</span>';
   var lf=liftedOf(i);
   return 'Physical <b>'+p.toFixed(2)+'</b> kg · Lifted on scale <b>'+lf.toFixed(2)+'</b> kg · '+(c>0?'Charged <b>'+c.toFixed(2)+'</b> kg ':'Charged weight not set ')+wbadge(i)+artsLine(i);
 }
@@ -2846,6 +2851,9 @@ function pwBlock(i){
   if(cwtSheet(i)>0)h+='<div class="kf kflock" aria-label="Charged weight, fixed from the stock sheet"><span>Charged, kg<small>Fixed from the stock sheet</small></span><b>'+esc(cwtSheet(i))+'</b></div>';
   else h+='<label class="kf">Charged, kg<input class="pc" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" value="'+(cwtOf(i)>0?esc(cwtOf(i)):'')+'" placeholder="Not on sheet"></label>';
   h+=minNote(i);
+  var so=sepOn(i);if(so&&!i.pw.auto&&cftSum(i)>0)cftFill(i);
+  if(so||i.noa>1)h+='<label class="sept"><input type="checkbox" class="sepc" data-id="'+i.id+'"'+(so?' checked':'')+'><span>Different sizes: weigh each one separately<small>'+(so?'Enter the size and weight of each one below. The total comes by itself.':'Tick this if the articles are not the same size')+'</small></span></label>';
+  if(so)return h+'<div class="pres" id="pr-'+i.id+'">'+pwResult(i)+phNote(i,'w')+'</div></div>';
   h+='<details class="hintd"><summary>How to enter weight</summary><p class="hint">Weighed all together? Choose Total and enter the kg. Weighed one article of a same-size lot? Choose One article and enter its kg and Qty. Big lot weighed in parts? Add a line for each weighing: choose Total, enter the kg of that weighing and how many articles were on the scale. The app adds them up and shows how many are still to weigh.</p></details>';
   h+='<div class="ph"><span>Weight, kg</span><span>Qty</span><span></span></div>';
   i.pw.rows.forEach(function(r,k){
@@ -3048,7 +3056,7 @@ function bkLast(){try{return +localStorage.getItem(BKT)||0}catch(e){return 0}}
 /* short fingerprint of the entries, to know if anything changed after the last backup */
 function bkSig(items,ex){
   var h=5381,n=(ex||[]).length;function a(t){t=String(t);for(var k=0;k<t.length;k++)h=((h<<5)+h+t.charCodeAt(k))|0;h=((h<<5)+h+7)|0}
-  (items||[]).forEach(function(i){if(i.found==null&&!i.remark&&!i.pw&&!i.cft)return;a(i.lr);a(i.found==null?'-':i.found);a(0);a(i.remark||'');if(i.pw)(i.pw.rows||[]).forEach(function(r){a(r.w);a(r.q)});if(i.cft)(i.cft.rows||[]).forEach(function(r){a(r.l);a(r.w);a(r.h);a(r.q);if(r.kg)a(r.kg)});if(i.ph)a('ph')});
+  (items||[]).forEach(function(i){if(i.found==null&&!i.remark&&!i.pw&&!i.cft)return;a(i.lr);a(i.found==null?'-':i.found);a(0);a(i.remark||'');if(i.pw)(i.pw.rows||[]).forEach(function(r){a(r.w);a(r.q)});if(i.cft)(i.cft.rows||[]).forEach(function(r){a(r.l);a(r.w);a(r.h);a(r.q);if(r.kg)a(r.kg)});if(i.ph)a('ph');if(i.sep)a('sep')});
   (ex||[]).forEach(function(x){a(x.kind);a(x.lr||x.lr4);a(x.qty);a(x.note||'')});return h+'.'+n;
 }
 function bkSigs(d){var m={};d.branches.forEach(function(b){m[b.id]=bkSig(b.snap&&b.snap.items,b.snap&&b.snap.excess)});if(d.cur&&!d.cur.bid)m.cur=bkSig(d.cur.items,d.cur.excess);return m}
@@ -3629,26 +3637,56 @@ function cftWt(i){return cftOf(i)*(parseFloat(cftK(i))||0)}
 function cftPerKg(i){var t=cftOf(i),p=physOf(i);return (t>0&&p>0)?Math.round(p/t*100)/100:0}
 /* two or more sizes, each with its own weight: a separate result for each. null = one result for the full LR */
 function cftOk(i){return i.cft?i.cft.rows.filter(function(r){return parseFloat(r.l)>0&&parseFloat(r.w)>0&&parseFloat(r.h)>0}):[]}
+/* i.sep = the auditor ticked "weigh each size separately": the main weight box is hidden and the LR weight is the total of the sizes */
+function sepOn(i){return i.sep===1||(i.sep==null&&!!i.cft&&i.cft.rows.length>1&&i.cft.rows.some(function(r){return parseFloat(r.kg)>0}))}
+function szMiss(r,sep){var m=[];[['l','Length'],['w','Width'],['h','Height'],['q','Qty']].concat(sep?[['kg','Weight']]:[]).forEach(function(f){if(!(parseFloat(r[f[0]])>0))m.push(f[1])});return m}
+function szBlank(r){return !(r.l||r.w||r.h||r.kg)}
 function cftSplit(i){
-  var l=cftOk(i),d;if(l.length<2||!l.every(function(r){return parseFloat(r.kg)>0&&parseFloat(r.q)>0}))return null;d=DIV[i.cft.u]||1728;
-  return l.map(function(r){var q=parseFloat(r.q),kg=parseFloat(r.kg),c=parseFloat(r.l)*parseFloat(r.w)*parseFloat(r.h)/d*q,v=Math.round(kg/c*100)/100;return {r:r,q:q,kg:rd2(kg),v:v,cat:cftCat(v)}});
+  if(!i.cft||!sepOn(i))return null;var l=i.cft.rows,d=DIV[i.cft.u]||1728;
+  if(!l.length||!l.every(function(r){return !szMiss(r,true).length}))return null;
+  return l.map(function(r){return szOne(r,d)});
+}
+function szOne(r,d){var q=parseFloat(r.q),kg=parseFloat(r.kg),c=parseFloat(r.l)*parseFloat(r.w)*parseFloat(r.h)/d*q,v=Math.round(kg/c*100)/100;return {r:r,q:q,kg:rd2(kg),v:v,cat:cftCat(v)}}
+var SZN={w:'WEIGHTY',s:'SEMI WEIGHTY',n:'NORMAL'};
+function szBar(v,cat,t){return '<div class="szr k'+cat+'" role="status"><b>'+SZN[cat]+'</b><span>'+v+(t?'<small>'+t+'</small>':'')+'</span></div>'}
+/* the result of one size, shown inside its own box as soon as it is complete */
+function szRes(i,k){
+  var r=i.cft&&i.cft.rows[k];if(!r||szBlank(r))return '';var m=szMiss(r,true);
+  if(m.length)return '<p class="szp">Still to enter: '+m.join(', ')+'</p>';
+  var x=szOne(r,DIV[i.cft.u]||1728);return szBar(x.v,x.cat,kgS(x.kg)+' kg \u00b7 '+x.q+' Art');
+}
+/* the result of the full LR, right under the size boxes */
+function szAll(i){
+  if(!i.cft||sepOn(i)||!i.cft.rows.some(function(r){return !szBlank(r)}))return '';
+  var bad=-1,m=[];i.cft.rows.forEach(function(r,k){if(bad<0){var x=szMiss(r,false);if(x.length){bad=k;m=x}}});
+  if(bad>=0)return '<p class="szp">Still to enter'+(i.cft.rows.length>1?' in Size '+(bad+1):'')+': '+m.join(', ')+'</p>';
+  if(!(physOf(i)>0))return '<p class="szp">Enter the physical weight above to see Weighty or Normal</p>';
+  var v=cftPerKg(i),c=cftCat(v);return c?szBar(v,c,kgS(physOf(i))+' kg \u00b7 '+i.noa+' Art'):'';
+}
+function szUp(i){if(!i.cft)return;i.cft.rows.forEach(function(r,k){var e=$('#sr-'+i.id+'-'+k);if(e)e.innerHTML=szRes(i,k)});var a=$('#sr-'+i.id+'-a');if(a)a.innerHTML=szAll(i)}
+function sepSet(i,on){
+  if(!i.cft)i.cft={u:'in',k:S.kgf,rows:[{l:'',w:'',h:'',q:String(i.noa)}]};var R=i.cft.rows;
+  if(on){
+    if(i.pw&&!i.pw.auto&&physOf(i)>0)i.pwm=JSON.stringify(i.pw.rows);
+    i.sep=1;if(R.length===1&&i.noa>1){if(parseFloat(R[0].q)===i.noa)R[0].q=i.noa===2?'1':'';R.push({l:'',w:'',h:'',q:i.noa===2?'1':''})}
+    cftFill(i);
+  }else{
+    i.sep=0;if(i.pw){delete i.pw.auto;if(i.pwm)try{i.pw.rows=JSON.parse(i.pwm)}catch(e){}}delete i.pwm;
+    i.cft.rows=R.filter(function(r,k){return !k||!szBlank(r)});if(i.cft.rows.length===1)i.cft.rows[0].q=String(i.noa);
+  }
 }
 function cftSum(i){return rd2((cftSplit(i)||[]).reduce(function(s,x){return s+x.kg},0))}
 /* the LR weight is filled from the sizes while the auditor has not typed one himself */
 function cftFill(i){
   if(!i.pw)i.pw={rows:[{w:'',q:String(i.noa),m:'total'}]};
-  if(!i.pw.auto&&physOf(i)>0)return;
-  var t=cftSum(i);if(!t&&!i.pw.auto)return;
+  if(!sepOn(i))return;
+  var t=cftSum(i);
   i.pw.rows=[{w:t?String(t):'',q:String(i.noa),m:'total'}];i.pw.auto=1;if(t){i.pw.at=Date.now();i.pw.by=whoNow()}
   var e=document.querySelector('.pd[data-f="w"][data-r="0"][data-id="'+i.id+'"]');if(e)e.value=t||'';
 }
 function cftSizes(i){
-  var x=cftSplit(i),ok=i.cft?i.cft.rows:[],N={w:'WEIGHTY',s:'SEMI WEIGHTY',n:'NORMAL'};
-  if(!x)return cftOk(i).length>1&&cftOk(i).some(function(r){return parseFloat(r.kg)>0})?'<p class="hint2">Enter the Qty and weight of every size to get a separate result for each.</p>':'';
-  var t=cftSum(i),p=rd2(physOf(i)),q=x.reduce(function(s,y){return s+y.q},0);
-  return '<div class="csz">'+x.map(function(y){return '<div class="k'+y.cat+'"><span>Size '+(ok.indexOf(y.r)+1)+': '+esc(y.r.l+' × '+y.r.w+' × '+y.r.h)+'<small>'+y.q+' Art · '+kgS(y.kg)+' kg</small></span><b>'+y.v+'<small>'+N[y.cat]+'</small></b></div>'}).join('')+'</div>'
-    +(Math.abs(t-p)>0.05?'<p class="cszw">The sizes add up to '+kgS(t)+' kg, but the LR weight above is '+kgS(p)+' kg. Please check.</p>':'')
-    +(q!==i.noa?'<p class="cszw">The Qty of the sizes is '+q+', but this LR has '+i.noa+' articles. Please check.</p>':'');
+  var x=cftSplit(i);if(!x)return '';var q=x.reduce(function(s,y){return s+y.q},0);
+  return q!==i.noa?'<p class="cszw">The Qty of the sizes is '+q+', but this LR has '+i.noa+' articles. Please check.</p>':'';
 }
 function cftCat(v){return v<=0?'':v>=15?'w':v>=12?'s':'n'}
 /* 11 kg or more over the charged weight: remind to take a photo. phKind 'c' = CFT weight is the higher one (photo with the tape), 'w' = physical weight (photo with the weight).
@@ -3681,7 +3719,7 @@ function phAsk(id){
 function phLeave(e){
   if(PHQ==null)return;var t=e.target,id=PHQ;if(!t||!t.closest)return;
   if(t.closest('#phbox'))return;
-  var bx=t.closest('.cftd');if(bx&&bx.getAttribute('data-cid')===String(id))return;
+  var bx=t.closest('.cftd');if(bx&&bx.getAttribute('data-cid')===String(id)&&!t.closest('[data-act=savepw]'))return;
   if(t.closest('.pw')&&t.closest('input,select,label,summary'))return;
   if(e.type==='click'&&!t.closest('button,input,a,select,summary,[data-act]'))return;
   PHQ=null;setTimeout(function(){phAsk(id)},450);
@@ -3689,30 +3727,31 @@ function phLeave(e){
 document.addEventListener('focusin',phLeave,true);document.addEventListener('click',phLeave,true);
 document.addEventListener('input',function(e){var c=e.target.classList;if(c&&(c.contains('cd')||c.contains('ck')||c.contains('cu')||c.contains('pd')||c.contains('pc'))){var n=parseInt(e.target.getAttribute('data-id'),10);if(S.items[n])PHQ=n}},true);
 function cftSummary(i){
-  var t=cftOf(i),v=cftPerKg(i),cat=cftCat(v),h='';
-  h+='<div class="cst"><div><small>Total CFT</small><b>'+t.toFixed(2)+'</b></div><div><small>CFT KG</small><b>'+cftWt(i).toFixed(2)+'</b></div><div><small>CFT / KG</small><b>'+(v>0?v.toFixed(2):'\u2013')+'</b></div></div>';
+  var t=cftOf(i),v=cftPerKg(i),sp=sepOn(i),h='';
+  h+='<div class="cst"><div><small>Total CFT</small><b>'+t.toFixed(2)+'</b></div><div><small>CFT KG</small><b>'+cftWt(i).toFixed(2)+'</b></div>'+(sp?'<div><small>Total weight</small><b>'+(physOf(i)>0?kgS(physOf(i)):'\u2013')+'</b></div>':'<div><small>CFT / KG</small><b>'+(v>0?v.toFixed(2):'\u2013')+'</b></div>')+'</div>';
   var sz=cftSizes(i);h+=sz;
-  if(cat&&!cftSplit(i)){var nm={n:'NORMAL',s:'SEMI WEIGHTY',w:'WEIGHTY'}[cat];h+='<div class="cbanner k'+cat+'" role="status"><small>Category</small><b>'+nm+'</b></div>'}
-  h+='<p class="hint2">'+(physOf(i)>0?(t>0?'CFT / KG = physical weight '+physOf(i).toFixed(2)+' kg \u00f7 Total CFT.':'Enter length, width and height to see CFT / KG.'):'CFT / KG uses the physical weight you read on the scale. Enter that weight first.')+' Normal: up to 11.9 \u00b7 Semi Weighty: 12 to 14.9 \u00b7 Weighty: 15 and above.</p>';
+  h+='<p class="hint2">'+(sp?'Each size has its own result, in its box above.':physOf(i)>0?(t>0?'CFT / KG = physical weight '+physOf(i).toFixed(2)+' kg \u00f7 Total CFT.':'Enter length, width and height to see CFT / KG.'):'CFT / KG uses the physical weight you read on the scale. Enter that weight first.')+' Normal: up to 11.9 \u00b7 Semi Weighty: 12 to 14.9 \u00b7 Weighty: 15 and above.</p>';
   return h+phNote(i,'c');
 }
 function cftBlock(i){
   if(!i.cft)i.cft={u:'in',k:S.kgf,rows:[{l:'',w:'',h:'',q:String(i.noa)}]};
   var c=i.cft;
-  var op=!!(S.cftOpen&&S.cftOpen[i.id])||!!cftDims(i)||(cftMissing(i)&&physOf(i)>0);
+  var so=sepOn(i),op=so||!!(S.cftOpen&&S.cftOpen[i.id])||!!cftDims(i)||(cftMissing(i)&&physOf(i)>0);
   var sm=cftDims(i)?cftOf(i).toFixed(2)+' CFT'+' \u00b7 '+cftWt(i).toFixed(2)+' CFT KG':(isW(i)?'Needed · tap to enter':'Tap to enter');
   var h='<details class="cft cftd'+(cftMissing(i)&&physOf(i)>0?' need':'')+'" data-cid="'+i.id+'"'+(op?' open':'')+'><summary><b>CFT'+(isW(i)?' (needed for '+(reqWhy(i)==='A'?'A · account party':'W')+')':'')+'</b><span class="cfts">'+sm+'</span></summary><div class="cft-h"><b>Length × width × height</b><select class="cu" id="cu-'+i.id+'" data-id="'+i.id+'" aria-label="Unit">'+[['in','Inches'],['ft','Feet'],['cm','cm']].map(function(u){return '<option value="'+u[0]+'"'+(c.u===u[0]?' selected':'')+'>'+u[1]+'</option>'}).join('')+'</select></div>';
-  h+='<p class="hint">Measure one article. Same size for all? Keep Qty as the NOA. Different size? Add another size. With two or more sizes you can also enter the weight of each size, all its articles together, to get a separate result for each.</p>';
-  var CH='<div class="ch"><span>Length</span><span>Width</span><span>Height</span><span>Qty</span><span></span></div>',mt=c.rows.length>1;
+  h+='<p class="hint">'+(so?'Enter the size, Qty and weight of each one. If a size has more than one article, enter the weight of all of them together.':'Measure one article. Same size for all? Keep Qty as the NOA.')+'</p>';
+  var CH='<div class="ch"><span>Length</span><span>Width</span><span>Height</span><span>Qty</span><span></span></div>',mt=so||c.rows.length>1;
   if(!mt)h+=CH;
   c.rows.forEach(function(r,k){
     if(mt)h+='<div class="szb"><div class="szh">Size '+(k+1)+'</div>'+CH;
     h+='<div class="cr">'+['l','w','h','q'].map(function(f){return '<input class="cd" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" data-r="'+k+'" data-f="'+f+'" value="'+esc(r[f])+'" aria-label="'+f+' row '+(k+1)+'">'}).join('')+(c.rows.length>1?'<button type="button" class="cx" data-act="cdel" data-id="'+i.id+'" data-r="'+k+'" aria-label="Remove size">&times;</button>':'<span></span>')+'</div>';
-    if(c.rows.length>1)h+='<label class="kf ckg"><span>Weight of Size '+(k+1)+', kg</span><input class="cd" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" data-r="'+k+'" data-f="kg" value="'+esc(r.kg||'')+'" placeholder="optional"></label></div>';
+    if(so)h+='<label class="kf ckg"><span>Weight of Size '+(k+1)+', kg</span><input class="cd" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" data-r="'+k+'" data-f="kg" value="'+esc(r.kg||'')+'" ></label><div id="sr-'+i.id+'-'+k+'">'+szRes(i,k)+'</div>';
+    if(mt)h+='</div>';
   });
+  h+='<div class="sra" id="sr-'+i.id+'-a">'+szAll(i)+'</div>';
   h+='<button type="button" class="link" data-act="cadd" data-id="'+i.id+'">+ Add another size</button>';
   h+='<label class="kf">Weight factor, kg per CFT<input class="ck" type="number" inputmode="decimal" step="any" min="0" data-id="'+i.id+'" value="'+esc(cftK(i))+'"></label>';
-  h+='<div class="csum" id="cs-'+i.id+'">'+cftSummary(i)+'</div></details>';
+  h+='<div class="csum" id="cs-'+i.id+'">'+cftSummary(i)+'</div>'+(so?'<div class="sepsv"><button type="button" class="btn ok" data-act="savepw" data-id="'+i.id+'">Save weight</button></div>':'')+'</details>';
   return h;
 }
 function extraHtml(i){
@@ -3977,7 +4016,7 @@ document.addEventListener('click',function(e){
     case 'phok':case 'phundo':{var ph=S.items[id];if(!ph)return;if(act==='phok'){ph.ph=phKind(ph)||'c';PHQ=null}else delete ph.ph;save();refresh();toast(ph.ph?'Photo noted for LR \u2026'+lrBase(ph.lr).slice(-4):'Photo pending again');break}
     case 'savepw':{
       var sp=S.items[id];if(!sp)return;
-      if(physOf(sp)<=0){toast('Enter the weight first');return}
+      if(sepOn(sp))cftFill(sp);if(physOf(sp)<=0){toast(sepOn(sp)?'Complete every size first, or remove the extra one with ×':'Enter the weight first');return}
       if(sp.pw){sp.pw.at=Date.now();sp.pw.by=whoNow()}
       save();
       toast('Weight saved: LR …'+lrBase(sp.lr).slice(-4)+' · '+physOf(sp).toFixed(2)+' kg'+(cftMissing(sp)?' · CFT still needed':''));wtSay(physOf(sp),cftMissing(sp));
@@ -4051,7 +4090,7 @@ document.addEventListener('click',function(e){
     }
     case 'padd':{var pi=S.items[id];if(pi&&pi.pw){if(pi.pw.rows.length===1&&pi.pw.rows[0].m!=='each'&&String(pi.pw.rows[0].q)===String(pi.noa))pi.pw.rows[0].q='';pi.pw.rows.push({w:'',q:'',m:'total'});save();renderResults()}break}
     case 'pdel':{var pj=S.items[id],pr=parseInt(el.getAttribute('data-r'),10);if(pj&&pj.pw&&pj.pw.rows.length>1){pj.pw.rows.splice(pr,1);save();renderResults()}break}
-    case 'cadd':{var ci=S.items[id];if(ci&&ci.cft){ci.cft.rows.push({l:'',w:'',h:'',q:''});save();renderResults()}break}
+    case 'cadd':{var ci=S.items[id];if(ci&&ci.cft){var lq=ci.noa-ci.cft.rows.reduce(function(s,r){return s+(parseFloat(r.q)||0)},0);ci.cft.rows.push({l:'',w:'',h:'',q:lq>0?String(lq):''});cftFill(ci);save();renderResults()}break}
     case 'cdel':{var cj=S.items[id],rr=parseInt(el.getAttribute('data-r'),10);if(cj&&cj.cft&&cj.cft.rows.length>1){cj.cft.rows.splice(rr,1);cftFill(cj);save();renderResults()}break}
     case 'tag':{
       var it2=S.items[id],tg=el.getAttribute('data-t'),cur=(it2.remark||'').trim();
@@ -4140,14 +4179,15 @@ document.addEventListener('change',function(e){
     if(it&&it.pw){var r=it.pw.rows[parseInt(t.getAttribute('data-r'),10)];r.m=t.value;if(t.value==='each'&&!r.q)r.q=String(it.noa);save();renderResults()}
   }
 });
-function pwUpdate(id){var it=S.items[id],el=$('#pr-'+id),ps=$('#ps-'+id);if(it&&it.pw&&physOf(it)>0)it.pw.by=whoNow();if(it&&el)el.innerHTML=pwResult(it)+phNote(it,'w');if(it&&ps)ps.textContent=pwStat(it);var cx=$('#cs-'+id);if(it&&cx){cx.innerHTML=cftSummary(it);if(cx.closest){var b2=cx.closest('.cft');if(b2)b2.classList.toggle('need',cftMissing(it)&&physOf(it)>0)}}}
+function pwUpdate(id){var it=S.items[id],el=$('#pr-'+id),ps=$('#ps-'+id);if(it&&it.pw&&physOf(it)>0)it.pw.by=whoNow();if(it&&el)el.innerHTML=pwResult(it)+phNote(it,'w');if(it&&ps)ps.textContent=pwStat(it);var cx=$('#cs-'+id);if(it)szUp(it);if(it&&cx){cx.innerHTML=cftSummary(it);if(cx.closest){var b2=cx.closest('.cft');if(b2)b2.classList.toggle('need',cftMissing(it)&&physOf(it)>0)}}}
 document.addEventListener('input',function(e){
   var t=e.target,c=t.classList;if(!c)return;
   var it=S.items[parseInt(t.getAttribute('data-id'),10)];if(!it)return;
+  if(c.contains('sepc')){sepSet(it,t.checked);save();renderResults();return}
   if(c.contains('pd')&&it.pw){it.pw.rows[parseInt(t.getAttribute('data-r'),10)][t.getAttribute('data-f')]=t.value;delete it.pw.auto;it.pw.at=Date.now();save();pwUpdate(it.id)}
   else if(c.contains('pc')){it.cwm=t.value;save();pwUpdate(it.id)}
 });
-function cftUpdate(id){var it=S.items[id],el=$('#cs-'+id);if(!it)return;var pr2=$('#pr-'+id);if(pr2&&it.pw)pr2.innerHTML=pwResult(it)+phNote(it,'w');var ps2=$('#ps-'+id);if(ps2)ps2.textContent=pwStat(it);if(el){el.innerHTML=cftSummary(it);if(el.closest){var bx=el.closest('.cft');if(bx){bx.classList.toggle('need',cftMissing(it)&&physOf(it)>0);var sp=bx.querySelector('.cfts');if(sp)sp.textContent=cftDims(it)?cftOf(it).toFixed(2)+' CFT'+' \u00b7 '+cftWt(it).toFixed(2)+' CFT KG':(isW(it)?'Needed \u00b7 tap to enter':'Tap to enter')}}}}
+function cftUpdate(id){var it=S.items[id],el=$('#cs-'+id);if(!it)return;szUp(it);var pr2=$('#pr-'+id);if(pr2&&it.pw)pr2.innerHTML=pwResult(it)+phNote(it,'w');var ps2=$('#ps-'+id);if(ps2)ps2.textContent=pwStat(it);if(el){el.innerHTML=cftSummary(it);if(el.closest){var bx=el.closest('.cft');if(bx){bx.classList.toggle('need',cftMissing(it)&&physOf(it)>0);var sp=bx.querySelector('.cfts');if(sp)sp.textContent=cftDims(it)?cftOf(it).toFixed(2)+' CFT'+' \u00b7 '+cftWt(it).toFixed(2)+' CFT KG':(isW(it)?'Needed \u00b7 tap to enter':'Tap to enter')}}}}
 document.addEventListener('input',function(e){
   var t=e.target;
   if(t.classList&&t.classList.contains('ck')){var it=S.items[parseInt(t.getAttribute('data-id'),10)];if(it&&it.cft){it.cft.k=t.value;var f=parseFloat(t.value);if(f>0)S.kgf=f;save();cftUpdate(it.id)}}
@@ -4276,8 +4316,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=160; /* internal build number; 59 is shown as V1.1 */
-  function vlabel(n){var v=n>159?(n-160)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
+  var APPV=161; /* internal build number; 59 is shown as V1.1 */
+  function vlabel(n){var v=n>160?(n-161)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
