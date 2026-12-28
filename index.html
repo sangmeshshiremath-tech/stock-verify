@@ -1059,7 +1059,7 @@ body.scanning{overflow:hidden}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V10 · 28 Dec, 11:08 pm</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V10 · 28 Dec, 11:23 pm</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -1084,7 +1084,7 @@ body.scanning{overflow:hidden}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 10 · updated 28 Dec, 11:08 pm</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 10 · updated 28 Dec, 11:23 pm</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -3237,6 +3237,30 @@ function tmSend(share){
     return DL.save({filename:fname,data:new TextEncoder().encode(txt)}).then(function(){toast('File saved: '+list.length+' LRs'+'. Send it on WhatsApp.')},function(e){if(e&&e.code==='declined')return;toast('Could not save the file')});
   });
 }
+/* both phones have part of one LR. Counts are put together auditor by auditor, so the same file merged twice, or a file that already has my own count in it, is never added twice.
+   gives: same = nothing new, theirs = their entry already includes mine, sum = new articles from both */
+function tmJoin(i,th,lab){
+  var sum=function(b){return (b||[]).reduce(function(m,x){return m+(x.q>0?x.q:0)},0)},cp=function(b){return b.map(function(x){return {n:x.n||'Auditor',q:x.q,at:x.at}})};
+  if(!i.by||!th.by||sum(i.by)!==i.found||sum(th.by)!==th.found){
+    var mb=i.by&&i.by.length?cp(i.by):[{n:whoNow(),q:i.found,at:0}],tb=th.by&&th.by.length?cp(th.by):[{n:lab,q:th.found,at:0}];return {k:'sum',by:mb.concat(tb),q:i.found+th.found};
+  }
+  var a=cp(i.by),b=cp(th.by),A={},B={},last=function(l){return l.reduce(function(m,x){return Math.max(m,+x.at||0)},0)},sig=function(l){return l.map(function(x){return x.q+'@'+x.at}).join()},ord=[],out=[],nA=false,nB=false;
+  a.forEach(function(x){if(!A[x.n]){A[x.n]=[];ord.push(x.n)}A[x.n].push(x)});b.forEach(function(x){if(!B[x.n]){B[x.n]=[];if(!A[x.n])ord.push(x.n)}B[x.n].push(x)});
+  ord.forEach(function(n){
+    var x=A[n],y=B[n];
+    if(!y){out=out.concat(x);nA=true}
+    else if(!x){out=out.concat(y);nB=true}
+    else if(sig(x)===sig(y))out=out.concat(x);
+    else if(n===whoNow()&&n===lab&&!x.some(function(u){return y.some(function(v){return v.at===u.at})})){out=out.concat(x,y);nA=nB=true} /* two phones with one name */
+    else if(last(y)>last(x)){out=out.concat(y);nB=true}
+    else{out=out.concat(x);nA=true}
+  });
+  return {k:!nB?'same':!nA?'theirs':'sum',by:out,q:sum(out)};
+}
+function tmBoth(it,c){
+  if(it.found>=it.noa)return;var u=tmJoin(it,c.th,c.from||'Partner');if(u.k==='same')return;
+  it.found=Math.min(it.noa,u.q);it.by=u.by;it.sc=null;var h=byAgg(it).map(function(x){return x.q}).filter(function(q){return q>0});it.hist=h.length>1?h:null;
+}
 function tmCore(d){
   crOff(d.items);
   var map={};S.items.forEach(function(i){map[tmKey(i)]=i});
@@ -3255,14 +3279,14 @@ function tmCore(d){
         if(!nw.length)same++;
         else{var ad=Math.min(i.noa,i.found+nw.length)-i.found;i.sc=i.sc.concat(nw);i.found+=ad;i.hist=null;if(ad>0){i.by=(i.by||[]).concat({n:(th.by&&th.by.length&&th.by[th.by.length-1].n)||d.label||'Partner',q:ad,at:Date.now()});added++}else same++}
       }
-      else if(ms===ts)same++;
+      else if(ms===ts&&!(i.found>0&&i.found<i.noa))same++;
       else{
         var m=i.found,tf=th.found;
         if(tf<=0)same++;
         else if(m<=0){i.found=th.found;i.hist=th.hist;i.by=th.by;i.sc=th.sc;added++}
         else if(m>=i.noa)same++;
         else if(tf>=i.noa){i.found=th.found;i.hist=th.hist;i.by=th.by;i.sc=th.sc;added++}
-        else clashes.push({id:i.id,type:'stock',th:th,sum:true});
+        else{var jn=tmJoin(i,th,d.label||'Partner');if(jn.k==='same')same++;else if(jn.k==='theirs'){i.found=th.found;i.hist=th.hist;i.by=th.by;i.sc=th.sc;added++}else clashes.push({id:i.id,type:'stock',th:th,sum:true})}
       }
     }
   });
@@ -3306,7 +3330,7 @@ function tmApply(){
   backupPrev();S.tmUndo=snap;try{localStorage.setItem(KEY+'.tmundo',snap)}catch(e){}
   if(p.d.acol){var uv={};Object.keys(S.acol).forEach(function(k){uv[S.acol[k]]=k});Object.keys(p.d.acol).forEach(function(n){var v=p.d.acol[n];if(S.acol[n]==null&&uv[v]==null&&v>=0&&v<ACOLS.length){S.acol[n]=v;uv[v]=n}})}
   var res=tmCore(p.d);
-  res.clashes.forEach(function(c){c.from=res.label;S.tmC=S.tmC.filter(function(x){return !(x.id===c.id&&x.type===c.type)});S.tmC.push(c)});
+  res.clashes.forEach(function(c){c.from=res.label;S.tmC=S.tmC.filter(function(x){return !(x.id===c.id&&x.type===c.type&&(x.from||'')===(c.from||''))});S.tmC.push(c)});
   S.tmLog.push({label:res.label,added:res.added,same:res.same,exAdd:res.exAdd,un:res.un,cl:res.clashes.length,at:Date.now()});
   S.tmPend=null;save();toast('Merged from '+res.label);refresh();
 }
@@ -3315,7 +3339,6 @@ function tmUndoNow(){
   if(!r){toast('Nothing to undo');return}
   try{var b=JSON.parse(r);S.items=crOff(b.i);S.excess=b.e;S.tmC=b.c||[];S.tmLog=b.l||[];S.tmPend=null;S.tmUndo=null;try{localStorage.removeItem(KEY+'.tmundo')}catch(e){}save();toast('Last merge undone');refresh()}catch(e){toast('Could not undo')}
 }
-function tmClear(id,type){S.tmC=S.tmC.filter(function(c){return !(c.id===id&&c.type===type)});save()}
 function tmCanUndo(){if(S.tmUndo)return true;try{return !!localStorage.getItem(KEY+'.tmundo')}catch(e){return false}}
 function tmPanel(){
   var h='';
@@ -3328,11 +3351,11 @@ function tmPanel(){
   }
   if(S.tmC.length){
     h+='<p class="tmnote"><b>'+S.tmC.length+' clash'+(S.tmC.length===1?'':'es')+' waiting.</b> They stay here, even after you merge the next file, until you choose. If each of you counted different articles of the same LR (for example 2 and 3 of 5), tap Add both.</p>';
-    S.tmC.forEach(function(c){var i=S.items[c.id];if(!i)return;
+    S.tmC.forEach(function(c,ci){var i=S.items[c.id];if(!i)return;
       var mine,theirs,both='',lab=c.from||'Partner';
       if(c.type==='weight'){mine=physOf(i).toFixed(2)+' kg';theirs=tmPhys(c.th.pw).toFixed(2)+' kg';both='<button type="button" data-act="tmboth" data-id="'+i.id+'">Add both (parts of one lot)</button>'}
-      else{mine=tmLab(i,i.noa);theirs=tmLab(c.th,i.noa);if(c.sum){var sm=Math.min(i.noa,(i.found||0)+(c.th.found||0));both='<button type="button" data-act="tmboth" data-id="'+i.id+'" data-t="stock">Add both: '+(i.found||0)+' + '+(c.th.found||0)+' = '+sm+' of '+i.noa+'</button>'}}
-      h+='<div class="tmcl"><div><b>'+lrHtml(i.lr,i)+'</b> · NOA '+i.noa+' · '+(c.type==='weight'?'Physical weight':'Stock check')+'</div><div class="vs"><span>Mine: <b>'+esc(mine)+'</b></span><span>'+esc(lab)+': <b>'+esc(theirs)+'</b></span></div><div class="acts2"><button type="button" data-act="tmmine" data-id="'+i.id+'" data-t="'+c.type+'">Keep mine</button><button type="button" data-act="tmtheirs" data-id="'+i.id+'" data-t="'+c.type+'">Use '+esc(lab)+'</button>'+both+'</div></div>';
+      else{mine=tmLab(i,i.noa);theirs=tmLab(c.th,i.noa);if(c.sum){var jq=tmJoin(i,c.th,lab),sm=Math.min(i.noa,jq.q),bt=byAgg({by:jq.by}).filter(function(x){return x.q>0}).map(function(x){return adot(x.n)+esc(x.n)+' '+x.q}).join(' + ');both='<button type="button" data-act="tmboth" data-id="'+i.id+'" data-t="stock" data-c="'+ci+'">Add both: '+bt+' = '+sm+' of '+i.noa+'</button>'}}
+      h+='<div class="tmcl"><div><b>'+lrHtml(i.lr,i)+'</b> · NOA '+i.noa+' · '+(c.type==='weight'?'Physical weight':'Stock check')+'</div><div class="vs"><span>Mine: <b>'+esc(mine)+'</b></span><span>'+esc(lab)+': <b>'+esc(theirs)+'</b></span></div><div class="acts2"><button type="button" data-act="tmmine" data-id="'+i.id+'" data-t="'+c.type+'" data-c="'+ci+'">Keep mine</button><button type="button" data-act="tmtheirs" data-id="'+i.id+'" data-t="'+c.type+'" data-c="'+ci+'">Use '+esc(lab)+'</button>'+both+'</div></div>';
     });
     var nb=S.tmC.filter(function(c){return c.type==='stock'&&c.sum}).length;
     if(nb>1)h+='<button type="button" class="btn info" data-act="tmbothall" style="margin-bottom:8px">Add both for all '+nb+' partial clashes</button>';
@@ -4244,20 +4267,20 @@ document.addEventListener('click',function(e){
     case 'bkapply':bkApply();break;
     case 'bkcancel':S.bkPend=null;brRefresh();break;
     case 'tmpick':{var tf=$('#tmfile');if(tf)tf.click();break}
-    case 'tmmine':tmClear(id,el.getAttribute('data-t'));refresh();break;
+    case 'tmmine':S.tmC.splice(+el.getAttribute('data-c'),1);save();refresh();break;
     case 'tmapply':tmApply();break;
     case 'tmcancel':S.tmPend=null;refresh();break;
     case 'tmundo':tmUndoNow();break;
     case 'tmmineall':S.tmC=[];save();refresh();break;
     case 'audopen':{var an=el.getAttribute('data-n');S.audOpen=S.audOpen===an?null:an;renderSummary();setTimeout(function(){var ap=$('#apanel');if(ap)ap.scrollIntoView({block:'nearest',behavior:'smooth'})},50);break}
     case 'audclose':S.audOpen=null;renderSummary();break;
-    case 'tmbothall':{S.tmC.filter(function(c){return c.type==='stock'&&c.sum}).forEach(function(c){var it=S.items[c.id];if(!it)return;var m9=it.found||0,t9=c.th.found||0;it.hist=((it.hist&&it.hist.length)?it.hist:[m9]).concat(t9);it.found=Math.min(it.noa,m9+t9);it.by=(it.by||[]).concat(c.th.by||[])});S.tmC=S.tmC.filter(function(c){return !(c.type==='stock'&&c.sum)});save();refresh();toast('Added both for all partial clashes');break}
-    case 'tmtheirs':case 'tmboth':if(S.tmC){var ty=el.getAttribute('data-t')||'weight',cc=S.tmC.filter(function(c){return c.id===id&&c.type===ty})[0];if(cc){var it9=S.items[id];
-      if(ty==='stock'&&act==='tmboth'){var m9=it9.found||0,t9=cc.th.found||0;it9.hist=((it9.hist&&it9.hist.length)?it9.hist:[m9]).concat(t9);it9.found=Math.min(it9.noa,m9+t9);it9.sc=null;it9.by=(it9.by||[]).concat(cc.th.by||[])}
+    case 'tmbothall':{S.tmC.filter(function(c){return c.type==='stock'&&c.sum}).forEach(function(c){var it=S.items[c.id];if(it)tmBoth(it,c)});S.tmC=S.tmC.filter(function(c){return !(c.type==='stock'&&c.sum)});save();refresh();toast('Added both for all partial clashes');break}
+    case 'tmtheirs':case 'tmboth':if(S.tmC){var ty=el.getAttribute('data-t')||'weight',cc=S.tmC[+el.getAttribute('data-c')]||S.tmC.filter(function(c){return c.id===id&&c.type===ty})[0];if(cc){var it9=S.items[id];
+      if(ty==='stock'&&act==='tmboth')tmBoth(it9,cc);
       else if(ty==='stock'){it9.found=cc.th.found;it9.sc=cc.th.sc||null;it9.hist=cc.th.hist;it9.by=cc.th.by}
       else if(act==='tmboth'){var base=tmRows(it9.pw);it9.pw={rows:base.concat(cc.th.pw.rows),by:[it9.pw&&it9.pw.by,cc.th.pw.by].filter(Boolean).join(' + ')}}
       else it9.pw={rows:cc.th.pw.rows,by:cc.th.pw.by||''};
-      tmClear(id,ty);save();refresh()}}break;
+      S.tmC=S.tmC.filter(function(c){return c!==cc});save();refresh()}}break;
     case 'part':mark(id,parseInt(el.getAttribute('data-n'),10));break;
     case 'partnum':{
       var it=S.items[id],v=parseInt(($('#pn-'+id)||{}).value,10);
@@ -4498,8 +4521,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=167,BUILT='28 Dec, 11:08 pm'; /* internal build number; 59 is shown as V1.1 */
-  function vlabel(n){var v=n>166?(n-167)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
+  var APPV=168,BUILT='28 Dec, 11:23 pm'; /* internal build number; 59 is shown as V1.1 */
+  function vlabel(n){var v=n>167?(n-168)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
