@@ -1066,7 +1066,7 @@ body.scanning{overflow:hidden}
 <section id="work" hidden>
   <div class="deck">
     <div class="deck-top">
-      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V10 · 30 Dec, 4:23 pm</button></div>
+      <div class="brand"><b>Stock Verify</b><span class="by"><span class="lbl">for</span><span class="nm">Internal Audit Department</span></span><span id="saved" class="saved"></span><button type="button" id="verbtn" class="verbtn">V10 · 31 Dec, 11:23 am</button></div>
       <div class="tabs" role="group" aria-label="View" hidden>
         <button type="button" data-act="tab" data-tab="check" class="on" aria-pressed="true">Check</button>
         <button type="button" data-act="tab" data-tab="sum" aria-pressed="false">Summary</button>
@@ -1091,7 +1091,7 @@ body.scanning{overflow:hidden}
   </div>
   <div id="pane-sum" hidden></div>
 </section>
-<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 10 · updated 30 Dec, 4:23 pm</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
+<div class="credit">by <span class="nm">Sangmesh Hiremath</span><div class="ver">Version 10 · updated 31 Dec, 11:23 am</div><button type="button" class="funbtn" id="funbtn" data-act="fun"></button> <button type="button" class="funbtn" id="vobtn" data-act="voice"></button></div>
 
 </div></div>
 <nav id="botnav" class="botnav" hidden><div class="in">
@@ -3538,16 +3538,10 @@ function wgDims(i,sep){sep=sep||'X';
   return i.cft.rows.filter(function(r){return parseFloat(r.l)>0&&parseFloat(r.w)>0&&parseFloat(r.h)>0}).map(function(r){return [r.l,r.w,r.h].map(function(v){return wgNum(wgConv(u,v))}).join(sep)}).join(' + ');
 }
 function wgSerial(iso){var p=String(iso||'').split('-');if(p.length!==3)return '';return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000)+25569}
-function brOfSnap(s,b){var c=s.sbr,k=c?(meGet().br||{})['#'+c.toLowerCase()]:null;return s.hobr&&!isCode(s.hobr,c)?String(s.hobr).trim():(k&&k.n&&!isCode(k.n,c)?k.n:isCode(b.name,c)?'':String(b.name||'(branch)').trim())}
 function wgN(rows){var h={},n=0;rows.forEach(function(o){var k=o.br+'|'+o.sl+'|'+o.lr;if(!h[k]){h[k]=1;n++}});return n}
 function wgRows(kind){
-  var out=[],src=[];
-  var cur=S.items.length?{items:S.items,br:hoBranch()||'(branch)',idate:S.idate||isoToday()}:null;
-  brList().forEach(function(b){
-    if(b.id&&b.id===S.bid&&cur){src.push(cur);cur=null;return}
-    var s=b.snap||{};if(Array.isArray(s.items))src.push({items:s.items,br:brOfSnap(s,b),idate:s.idate||isoDate(b.savedAt)});
-  });
-  if(cur)src.push(cur);
+  /* only the branch that is open: every branch gets its own file */
+  var out=[],src=S.items.length?[{items:S.items,br:hoBranch()||'(branch)',idate:S.idate||isoToday()}]:[];
   src.forEach(function(g){
     g.items.forEach(function(i){
       var hc=!!cftDims(i),p=physOf(i);if(!hc&&!(p>0))return;
@@ -3616,7 +3610,7 @@ function wgMake(kind){
   var nl=wgN(rows);
   var nm=kind==='a'?'Details-of-account-party-goods-':'Details-of-weighty-goods-',tt=kind==='a'?'DETAILS OF ACCOUNT PARTY GOODS':'DETAILS OF WEIGHTY GOODS';
   wgBuild(rows,String(S.ia||TMN||'').trim(),tt,{br:hoBranch(),dt:hoRange(),nw:kind!=='a'}).then(function(buf){
-    return DL.save({filename:nm+isoToday()+'.xlsx',data:buf}).then(function(){toast((kind==='a'?'Account party details':'Weighty goods details')+' saved ('+nl+' LR'+(nl===1?'':'s')+')')},function(e){if(e&&e.code==='declined')return;toast('Could not save the file')});
+    return DL.save({filename:nm+(hoBranch().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'branch')+'-'+hoDays().replace(/ /g,'-')+'.xlsx',data:buf}).then(function(){toast((kind==='a'?'Account party details':'Weighty goods details')+' saved ('+nl+' LR'+(nl===1?'':'s')+')')},function(e){if(e&&e.code==='declined')return;toast('Could not save the file')});
   },function(){toast('Could not build the file')});
 }
 /* ---------- Stock verification report: the printed stock statement with a red pen round on NOA of every LR found in full. Seen on the screen, and saved as PDF only when asked; works offline ---------- */
@@ -3899,9 +3893,9 @@ function svView(){
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#svv')){e.stopPropagation();svClose()}},true);
 function repSection(){
-  var n=wtItems().length,rows=wgRows(),brs={};rows.forEach(function(r){brs[r.br]=1});var nb=Object.keys(brs).length;
+  var n=wtItems().length,rows=wgRows();
   if(!n&&!rows.length)return '';
-  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and hamali statements</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||hoBranch())+'" placeholder="Full name, e.g. Bhandara"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the new HO format (03.09.2026). Diff = physical weight − charged weight. If CFT weight is more than physical, Diff = CFT weight − charged weight. Minus is shown when it is less than charged. Total LR and Total Articles come in every row. Card rate, freight, recovery and staff columns stay empty for you to fill.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgN(wgRows('w'))+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">In your DETAILS OF WEIGHTY GOODS format, also for LRs weighed without CFT: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Branch wise'+(nb?' ('+nb+' branch'+(nb>1?'es':'')+')':'')+', collected automatically from this branch and your saved branches. Save each branch (Save this branch) so it is included.</p><button type="button" class="btn line" data-act="labpdf">Hamali statement (PDF, ready to print)</button><p class="hint2">Hamali statement asks per article or per tonne, and how much, before the download.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and hamali statements</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||hoBranch())+'" placeholder="Full name, e.g. Bhandara"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the new HO format (03.09.2026). Diff = physical weight − charged weight. If CFT weight is more than physical, Diff = CFT weight − charged weight. Minus is shown when it is less than charged. Total LR and Total Articles come in every row. Card rate, freight, recovery and staff columns stay empty for you to fill.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgN(wgRows('w'))+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">In your DETAILS OF WEIGHTY GOODS format, also for LRs weighed without CFT: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Only the branch that is open now comes in the file. For another branch, open that saved branch and download again.</p><button type="button" class="btn line" data-act="labpdf">Hamali statement (PDF, ready to print)</button><p class="hint2">Hamali statement asks per article or per tonne, and how much, before the download.</p></div></section>';
 }
 function hoSection(){
   var n=wtItems().length;if(!n)return '';
@@ -4632,8 +4626,8 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=172,BUILT='30 Dec, 4:23 pm'; /* internal build number; 59 is shown as V1.1 */
-  function vlabel(n){var v=n>171?(n-172)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
+  var APPV=173,BUILT='31 Dec, 11:23 am'; /* internal build number; 59 is shown as V1.1 */
+  function vlabel(n){var v=n>172?(n-173)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
     try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})})}catch(e){}
