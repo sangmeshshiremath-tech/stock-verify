@@ -3450,10 +3450,11 @@ function gcOf(i){var f=lrFlags(i),k=f.w?'Weighty':f.s?'Semi Weighty':'';return f
 function hoType(i){var f=lrFlags(i),k=f.w?'W':f.s?'S':'';return f.a?(k?'A+'+k:'A'):(k||'N')}
 function hoAoa(){
   var bd=hoBranch()+' ('+hoRange()+')',tl=S.items.length,ta=sumNoa(S.items),ia=String(S.ia||TMN||'').trim(),out=[hoHead()];
-  wtItems().forEach(function(i,k){
-    /* Diff = physical - charged; when the CFT weight is more than the physical weight: CFT - charged. Minus figures are shown too */
-    var a=awtOf(i),c=cwtOf(i),p=physOf(i),cw=(i.cft&&cftDims(i))?cftWt(i):0,df=rd2(rd2(Math.max(cw,p))-c),b=lrBase(i.lr);
-    out.push([k+1,/^\d{1,15}$/.test(b)?+b:String(i.lr),i.noa,bd,tl,ta,i.stn||'',a>0?rd2(a):'',c>0?rd2(c):'',rd2(p),cw>0?rd2(cw):'',c>0?df:'','','','','','','',ia]);
+  wtItems().forEach(function(i,k,all){
+    /* Only the higher of physical and CFT weight is shown. Diff = that weight - charged, shown only when it is 11 kg or more. Stock totals: last row only */
+    var last=k===all.length-1;
+    var a=awtOf(i),c=cwtOf(i),p=physOf(i),cw=(i.cft&&cftDims(i))?cftWt(i):0,df=rd2(rd2(Math.max(cw,p))-c),b=lrBase(i.lr),byC=rd2(cw)>rd2(p);
+    out.push([k+1,/^\d{1,15}$/.test(b)?+b:String(i.lr),i.noa,bd,last?tl:'',last?ta:'',i.stn||'',a>0?rd2(a):'',c>0?rd2(c):'',byC||!(p>0)?'':rd2(p),byC?rd2(cw):'',c>0&&df>=11?df:'','','','','','','',ia]);
   });
   return out;
 }
@@ -3895,11 +3896,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#svv')){
 function repSection(){
   var n=wtItems().length,rows=wgRows();
   if(!n&&!rows.length)return '';
-  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and hamali statements</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||hoBranch())+'" placeholder="Full name, e.g. Bhandara"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the new HO format (03.09.2026). Diff = physical weight − charged weight. If CFT weight is more than physical, Diff = CFT weight − charged weight. Minus is shown when it is less than charged. Total LR and Total Articles come in every row. Card rate, freight, recovery and staff columns stay empty for you to fill.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgN(wgRows('w'))+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">In your DETAILS OF WEIGHTY GOODS format, also for LRs weighed without CFT: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Only the branch that is open now comes in the file. For another branch, open that saved branch and download again.</p><button type="button" class="btn line" data-act="labpdf">Hamali statement (PDF, ready to print)</button><p class="hint2">Hamali statement asks per article or per tonne, and how much, before the download.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>Reports</h3><span>HO weight, weighty goods and hamali statements</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||hoBranch())+'" placeholder="Full name, e.g. Bhandara"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel) · '+n+' LRs</button><p class="hint2">In the new HO format (03.09.2026). Only the higher of physical and CFT weight is shown. Diff = that weight − charged weight, shown only for 11 kg or more. Total LR and Total Articles come in the last row only. Card rate, freight, recovery and staff columns stay empty for you to fill.</p><button type="button" class="btn info" data-act="wgmake" data-k="w">Weighty goods only (Excel) · '+wgN(wgRows('w'))+' LRs</button><button type="button" class="btn info" data-act="wgmake" data-k="a" style="margin-top:8px">Account party only (Excel) · '+wgRows('a').length+' LRs</button><p class="hint2">In your DETAILS OF WEIGHTY GOODS format, also for LRs weighed without CFT: one file for weighty LRs and one for account party (A) LRs. A weighty account party LR (A+W) is in both files. Only the branch that is open now comes in the file. For another branch, open that saved branch and download again.</p><button type="button" class="btn line" data-act="labpdf">Hamali statement (PDF, ready to print)</button><p class="hint2">Hamali statement asks per article or per tonne, and how much, before the download.</p></div></section>';
 }
 function hoSection(){
   var n=wtItems().length;if(!n)return '';
-  return '<section class="grp st-info"><header><h3>HO weight report</h3><span>'+n+' weighed LRs, in the HO underweight format</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||hoBranch())+'" placeholder="Full name, e.g. Bhandara"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel)</button><p class="hint2">Fills S N, LR No, LR type, Art, branch code, branch name, inspection date, stock totals (on the last LR row only), booking branch, actual, charged and physical weight, Diff (physical minus charged) and Name of IA.</p></div></section>';
+  return '<section class="grp st-info"><header><h3>HO weight report</h3><span>'+n+' weighed LRs, in the HO underweight format</span></header><div class="labbox"><label>Internal auditor name*<input id="hoia" class="hoia" type="text" autocomplete="off" placeholder="Your name" value="'+esc(S.ia||TMN||'')+'"></label><label>Branch name*<input id="hobr" class="hobr" type="text" autocomplete="off" value="'+esc(S.hobr||hoBranch())+'" placeholder="Full name, e.g. Bhandara"></label>'+hoDateHtml()+'<button type="button" class="btn ok" data-act="hoxlsx">HO weight report (Excel)</button><p class="hint2">Fills S N, LR No, LR type, Art, branch code, branch name, inspection date, stock totals (on the last LR row only), booking branch, actual, charged and physical weight, Diff (11 kg or more) and Name of IA.</p></div></section>';
 }
 function weightDash(){
   var w=wtItems();if(!w.length)return '';
@@ -4626,7 +4627,7 @@ else{show('upload');updRestore()}
 })();
 
 (function(){
-  var APPV=173,BUILT='31 Dec, 11:23 am'; /* internal build number; 59 is shown as V1.1 */
+  var APPV=174,BUILT='01 Jan, 04:55 pm'; /* internal build number; 59 is shown as V1.1 */
   function vlabel(n){var v=n>172?(n-173)/10+10:n>144?10:n>141?(n-42)/10:(n>133?n-70:n-69)/10+2.1;return 'V'+(v%1?v.toFixed(1):v)}
   var vb=document.getElementById('verbtn');
   function hard(){
